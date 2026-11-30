@@ -113,7 +113,7 @@ export function SettingsModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label={t.close}
+            aria-label={t.closeDialog}
             className="rounded-lg p-1 text-outline transition-colors hover:bg-surface-container hover:text-on-surface"
           >
             <X className="h-4 w-4" />
@@ -197,6 +197,7 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setShowKey((prev) => !prev)}
+                  aria-label={showKey ? t.hideApiKey : t.showApiKey}
                   className="absolute top-1/2 right-2.5 -translate-y-1/2 text-outline hover:text-on-surface"
                 >
                   {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}

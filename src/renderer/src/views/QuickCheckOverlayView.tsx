@@ -203,6 +203,7 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
                 <button
                   type="button"
                   onClick={() => void recorder.toggleRecording()}
+                  aria-label={recorder.isRecording ? t.stopAria : t.recordAria}
                   className={`flex h-8 w-8 items-center justify-center rounded-full shadow transition-transform active:scale-95 ${
                     recorder.isRecording
                       ? 'animate-pulse bg-error-container text-on-error-container'

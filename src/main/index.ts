@@ -153,6 +153,10 @@ if (!gotSingleInstanceLock) {
   })
 
   app.whenReady().then(() => {
+    if (process.env['ENGLISH_CHECKS_A11Y'] === '1') {
+      app.setAccessibilitySupportEnabled(true)
+    }
+
     initDatabase()
     seedPracticeItems()
     registerDbHandlers()

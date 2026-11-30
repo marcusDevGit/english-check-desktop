@@ -38,17 +38,9 @@ export function TrackCardGrid({
             : track.totalItems > 0 && track.completedItems === track.totalItems
 
         return (
-          <div
+          <article
             key={track.id}
             onClick={() => onSelectTrack(track.id)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                onSelectTrack(track.id)
-              }
-            }}
             className={`flex cursor-pointer flex-col justify-between gap-2 rounded-2xl border p-3 text-left shadow-lg transition-all ${
               isSelected
                 ? 'border-primary/60 bg-surface-container-low ring-1 ring-primary/30'
@@ -82,7 +74,17 @@ export function TrackCardGrid({
                 </span>
               </div>
 
-              <h2 className="mt-1.5 text-xs font-semibold text-on-surface">{title}</h2>
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSelectTrack(track.id)
+                }}
+                className="mt-1.5 block w-full text-left text-xs font-semibold text-on-surface hover:text-primary focus:outline-none focus-visible:underline"
+              >
+                {title}
+              </button>
               <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-on-surface-variant">
                 {description}
               </p>
@@ -99,6 +101,7 @@ export function TrackCardGrid({
               {track.totalItems > 0 && (
                 <button
                   type="button"
+                  aria-label={`${isDone ? t.reviewTrack : t.continueTrack}: ${title}`}
                   onClick={(e) => {
                     e.stopPropagation()
                     onOpenTrackDrills(track.id, track.nextItemId)
@@ -110,7 +113,7 @@ export function TrackCardGrid({
                 </button>
               )}
             </div>
-          </div>
+          </article>
         )
       })}
     </section>
