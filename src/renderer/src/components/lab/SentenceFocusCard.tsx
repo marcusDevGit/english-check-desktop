@@ -300,11 +300,12 @@ export function SentenceFocusCard({
             disabled={!hasAudioBytes || isRecording}
             onClick={onRetry}
             title="R"
+            aria-label={t.retryAria}
             className="flex items-center gap-1 rounded-lg bg-surface-container px-2.5 py-1.5 text-xs font-medium text-on-surface transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RotateCcw className="h-3.5 w-3.5 text-outline" />
             <span>{t.retry}</span>
-            <kbd className="ml-0.5 font-mono text-[9px] opacity-60">R</kbd>
+            <kbd aria-hidden="true" className="ml-0.5 font-mono text-[9px] opacity-60">R</kbd>
           </button>
         </div>
 
@@ -320,7 +321,7 @@ export function SentenceFocusCard({
             <button
               type="button"
               onClick={onToggleRecording}
-              aria-label={isRecording ? t.toStop : t.toRecord}
+              aria-label={isRecording ? t.stopAria : t.recordAria}
               className={`relative flex h-11 w-11 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 ${
                 isRecording
                   ? 'bg-error-container text-on-error-container'

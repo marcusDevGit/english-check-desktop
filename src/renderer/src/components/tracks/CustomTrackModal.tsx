@@ -81,6 +81,7 @@ export function CustomTrackModal({
             type="button"
             onClick={onClose}
             disabled={isGenerating}
+            aria-label={t.closeCustomModal}
             className="rounded-lg p-1 text-outline transition-colors hover:bg-surface-container hover:text-on-surface disabled:opacity-50"
           >
             <X className="h-4 w-4" />
@@ -90,10 +91,14 @@ export function CustomTrackModal({
         <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-[11px] font-medium text-on-surface-variant">
+              <label
+                htmlFor="custom-track-title"
+                className="mb-1 block text-[11px] font-medium text-on-surface-variant"
+              >
                 {t.customTitleLabel}
               </label>
               <input
+                id="custom-track-title"
                 type="text"
                 value={titleHint}
                 onChange={(e) => setTitleHint(e.target.value)}
@@ -104,10 +109,15 @@ export function CustomTrackModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-on-surface-variant">
+              <label
+                htmlFor="custom-track-level"
+                className="mb-1 block text-[11px] font-medium text-on-surface-variant"
+              >
                 {t.customLevelLabel}
               </label>
               <select
+                id="custom-track-level"
+                aria-label={t.customLevelLabel}
                 value={level}
                 onChange={(e) => setLevel(e.target.value as CefrLevel)}
                 disabled={isGenerating}
@@ -124,7 +134,10 @@ export function CustomTrackModal({
 
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <label className="text-[11px] font-medium text-on-surface-variant">
+              <label
+                htmlFor="custom-track-source"
+                className="text-[11px] font-medium text-on-surface-variant"
+              >
                 {t.customSourceLabel}
               </label>
               <span className="font-mono text-[10px] text-outline">
@@ -132,6 +145,7 @@ export function CustomTrackModal({
               </span>
             </div>
             <textarea
+              id="custom-track-source"
               value={sourceText}
               onChange={(e) => setSourceText(e.target.value)}
               rows={8}

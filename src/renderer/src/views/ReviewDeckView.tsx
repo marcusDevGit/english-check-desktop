@@ -283,6 +283,7 @@ export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps
 
                     <button
                       type="button"
+                      aria-label={`${t.practiceInLab}: ${item.sentence}`}
                       onClick={() => onPracticeItem(item.id)}
                       className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-[11px] font-semibold text-on-primary-container transition-all hover:brightness-110"
                     >

@@ -183,6 +183,7 @@ export function LabToolbar({
           type="button"
           onClick={onShuffle}
           title={t.shuffleTitle}
+          aria-label={t.shuffleTitle}
           className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant shadow-sm transition-colors hover:bg-surface-container-high hover:text-on-surface"
         >
           <Shuffle className="h-3.5 w-3.5" />
@@ -190,10 +191,11 @@ export function LabToolbar({
         <button
           type="button"
           onClick={onNext}
+          aria-label={t.nextAria}
           className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-110 active:scale-95"
         >
           <span>{t.next}</span>
-          <kbd className="rounded bg-on-primary/20 px-1 py-0.5 font-mono text-[9px] text-on-primary">
+          <kbd aria-hidden="true" className="rounded bg-on-primary/20 px-1 py-0.5 font-mono text-[9px] text-on-primary">
             Enter
           </kbd>
         </button>

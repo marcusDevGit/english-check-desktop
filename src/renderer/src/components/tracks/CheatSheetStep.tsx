@@ -45,6 +45,7 @@ export function CheatSheetStep({
                 <span className="text-sm font-bold text-primary">{card.term}</span>
                 <button
                   type="button"
+                  aria-label={`${t.listenNative}: ${card.term}`}
                   onClick={() => onSpeak(`${card.term}. ${card.example}`)}
                   className="flex items-center gap-1 rounded-md bg-surface-container px-2 py-1 text-[10px] font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
                 >
