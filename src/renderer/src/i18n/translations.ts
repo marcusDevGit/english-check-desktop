@@ -45,6 +45,9 @@ export interface Translations {
     removeStoredKey: string
     neverLeavesMain: string
     close: string
+    closeDialog: string
+    showApiKey: string
+    hideApiKey: string
     saveKey: string
     saving: string
     keySavedSuccess: string
@@ -73,6 +76,10 @@ export interface Translations {
     spacebar: string
     toRecord: string
     toStop: string
+    recordAria: string
+    stopAria: string
+    retryAria: string
+    nextAria: string
     analyze: string
     analyzing: string
     scoreTitle: string
@@ -198,6 +205,8 @@ export interface Translations {
     copied: string
     emptyPron: string
     emptyGrammar: string
+    recordAria: string
+    stopAria: string
   }
   hooks: {
     voiceUnavailable: string
@@ -265,6 +274,7 @@ export interface Translations {
     customCancel: string
     customGenerateBtn: string
     customGeneratingBtn: string
+    closeCustomModal: string
   }
 }
 
@@ -309,6 +319,9 @@ const PT_BR: Translations = {
     removeStoredKey: 'Remover chave salva',
     neverLeavesMain: 'A chave nunca sai do Main Process',
     close: 'Fechar',
+    closeDialog: 'Fechar janela de configurações',
+    showApiKey: 'Mostrar chave API',
+    hideApiKey: 'Ocultar chave API',
     saveKey: 'Salvar chave',
     saving: 'Salvando...',
     keySavedSuccess: 'Gemini API Key criptografada e salva com sucesso via Windows DPAPI.',
@@ -337,6 +350,10 @@ const PT_BR: Translations = {
     spacebar: 'Espaço',
     toRecord: 'para gravar',
     toStop: 'para parar',
+    recordAria: 'Gravar pronúncia (Espaço)',
+    stopAria: 'Parar gravação (Espaço)',
+    retryAria: 'Refazer gravação (atalho R)',
+    nextAria: 'Próxima frase (atalho Enter)',
     analyze: 'Analisar Pronúncia',
     analyzing: 'Analisando...',
     scoreTitle: 'Nota Acústica IA',
@@ -466,7 +483,9 @@ const PT_BR: Translations = {
     copyFix: 'Copiar Correção',
     copied: 'Copiado',
     emptyPron: 'Resultado instantâneo — grave a frase acima para ver a nota por palavra e a dica em português.',
-    emptyGrammar: 'Digite ou cole uma frase em inglês e pressione Enter para corrigir na hora.'
+    emptyGrammar: 'Digite ou cole uma frase em inglês e pressione Enter para corrigir na hora.',
+    recordAria: 'Gravar pronúncia',
+    stopAria: 'Parar gravação'
   },
   hooks: {
     voiceUnavailable: 'SpeechSynthesis indisponível neste ambiente.',
@@ -538,7 +557,8 @@ const PT_BR: Translations = {
     customSourceMinError: 'Cole pelo menos 80 caracteres para gerar uma trilha relevante.',
     customCancel: 'Cancelar',
     customGenerateBtn: 'Gerar Trilha Completa',
-    customGeneratingBtn: 'Gerando trilha com IA...'
+    customGeneratingBtn: 'Gerando trilha com IA...',
+    closeCustomModal: 'Fechar modal de trilha personalizada'
   }
 }
 
@@ -583,6 +603,9 @@ const EN: Translations = {
     removeStoredKey: 'Remove Stored Key',
     neverLeavesMain: 'Key never leaves Main Process',
     close: 'Close',
+    closeDialog: 'Close settings dialog',
+    showApiKey: 'Show API key',
+    hideApiKey: 'Hide API key',
     saveKey: 'Save Key',
     saving: 'Saving...',
     keySavedSuccess: 'Gemini API Key encrypted and saved via Windows DPAPI.',
@@ -611,6 +634,10 @@ const EN: Translations = {
     spacebar: 'Spacebar',
     toRecord: 'to Record',
     toStop: 'to Stop',
+    recordAria: 'Record pronunciation (Spacebar)',
+    stopAria: 'Stop recording (Spacebar)',
+    retryAria: 'Retry recording (shortcut R)',
+    nextAria: 'Next sentence (shortcut Enter)',
     analyze: 'Analyze Pronunciation',
     analyzing: 'Analyzing...',
     scoreTitle: 'AI Acoustic Score',
@@ -740,7 +767,9 @@ const EN: Translations = {
     copyFix: 'Copy Fix',
     copied: 'Copied',
     emptyPron: 'Instant feedback drawer — record the phrase above to inspect word accuracy and articulatory guidance.',
-    emptyGrammar: 'Type or paste a sentence and press Enter for an instant naturalness and grammar check.'
+    emptyGrammar: 'Type or paste a sentence and press Enter for an instant naturalness and grammar check.',
+    recordAria: 'Record pronunciation',
+    stopAria: 'Stop recording'
   },
   hooks: {
     voiceUnavailable: 'SpeechSynthesis is unavailable in this environment.',
@@ -812,7 +841,8 @@ const EN: Translations = {
     customSourceMinError: 'Paste at least 80 characters to generate a rich track.',
     customCancel: 'Cancel',
     customGenerateBtn: 'Generate Full Track',
-    customGeneratingBtn: 'Generating track with AI...'
+    customGeneratingBtn: 'Generating track with AI...',
+    closeCustomModal: 'Close custom track modal'
   }
 }
 
