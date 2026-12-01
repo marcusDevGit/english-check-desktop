@@ -18,6 +18,7 @@ import {
   type EvaluateOpenQaResponse,
   type EvaluateRecallRequest,
   type EvaluateRecallResponse,
+  type GeminiModelInfo,
   type GenerateCustomTrackRequest,
   type GeneratedTrack,
   type PhonemeError,
@@ -28,11 +29,20 @@ import {
   formatGeminiError,
   normalizeAudioMimeType,
   parseJsonResponse,
-  withTransientRetry
+  withModelFallback
 } from './ai-utils'
-import { getAppLanguage, getGeminiApiKey, getGeminiModel } from './settings-store'
+import {
+  getAppLanguage,
+  getGeminiApiKey,
+  getGeminiModelConfig
+} from './settings-store'
 
-function getAiClient(): { client: GoogleGenAI; model: string; language: AppLanguage } {
+function getAiClient(): {
+  client: GoogleGenAI
+  model: string
+  fallbackModel: string | null
+  language: AppLanguage
+} {
   const language = getAppLanguage()
   const apiKey = getGeminiApiKey()
   if (!apiKey) {
@@ -42,17 +52,104 @@ function getAiClient(): { client: GoogleGenAI; model: string; language: AppLangu
         : 'Gemini API Key not configured. Open Studio Settings (gear icon) to save your key securely.'
     )
   }
+  const { model, fallbackModel } = getGeminiModelConfig()
   return {
     client: new GoogleGenAI({ apiKey }),
-    model: getGeminiModel(),
+    model,
+    fallbackModel,
     language
+  }
+}
+
+async function generateStructuredJson<T>(options: {
+  contents: Parameters<GoogleGenAI['models']['generateContent']>[0]['contents']
+  temperature: number
+  schema: z.ZodType<T>
+  responseJsonSchema?: unknown
+}): Promise<T> {
+  const { client, model, fallbackModel, language } = getAiClient()
+  let lastAttemptedModel = model
+
+  try {
+    const { value: response } = await withModelFallback({
+      primaryModel: model,
+      fallbackModel,
+      execute: (targetModel) => {
+        lastAttemptedModel = targetModel
+        return client.models.generateContent({
+          model: targetModel,
+          contents: options.contents,
+          config: {
+            responseMimeType: 'application/json',
+            temperature: options.temperature,
+            ...(options.responseJsonSchema !== undefined
+              ? { responseJsonSchema: options.responseJsonSchema }
+              : {})
+          }
+        })
+      }
+    })
+
+    const parsed = parseJsonResponse(response.text)
+    return options.schema.parse(parsed)
+  } catch (error) {
+    throw formatGeminiError(error, language, lastAttemptedModel)
+  }
+}
+
+function isSupportedTextOrAudioModel(id: string, supportedActions?: string[]): boolean {
+  const lower = id.toLowerCase()
+  if (!lower.includes('gemini')) return false
+  if (
+    lower.includes('embedding') ||
+    lower.includes('imagen') ||
+    lower.includes('veo') ||
+    lower.includes('aqa') ||
+    lower.includes('tts')
+  ) {
+    return false
+  }
+  if (!supportedActions || supportedActions.length === 0) {
+    return true
+  }
+  return supportedActions.includes('generateContent')
+}
+
+export async function listAvailableGeminiModels(): Promise<GeminiModelInfo[]> {
+  const { client, language } = getAiClient()
+
+  try {
+    const pager = await client.models.list({
+      config: { queryBase: true, pageSize: 50 }
+    })
+
+    const byId = new Map<string, GeminiModelInfo>()
+    for await (const entry of pager) {
+      const cleanId = (entry.name ?? '').replace(/^models\//, '').trim()
+      if (!cleanId || !isSupportedTextOrAudioModel(cleanId, entry.supportedActions)) {
+        continue
+      }
+      if (!byId.has(cleanId)) {
+        byId.set(cleanId, {
+          id: cleanId,
+          displayName: entry.displayName?.trim() || cleanId
+        })
+      }
+      if (byId.size >= 50) break
+    }
+
+    return Array.from(byId.values()).sort((a, b) =>
+      b.id.localeCompare(a.id, undefined, { numeric: true })
+    )
+  } catch (error) {
+    throw formatGeminiError(error, language)
   }
 }
 
 export async function analyzePronunciation(
   input: AnalyzePronunciationRequest
 ): Promise<AnalyzePronunciationResponse> {
-  const { client, model, language } = getAiClient()
+  const language = getAppLanguage()
   const cleanMimeType = normalizeAudioMimeType(input.mimeType)
   const audioBase64 = Buffer.from(input.audio).toString('base64')
 
@@ -95,37 +192,25 @@ Return ONLY a valid JSON object matching this exact TypeScript structure:
   ]
 }`
 
-  try {
-    const response = await withTransientRetry(() =>
-      client.models.generateContent({
-        model,
-        contents: [
-          {
-            inlineData: {
-              data: audioBase64,
-              mimeType: cleanMimeType
-            }
-          },
-          prompt
-        ],
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.2
+  return generateStructuredJson({
+    contents: [
+      {
+        inlineData: {
+          data: audioBase64,
+          mimeType: cleanMimeType
         }
-      })
-    )
-
-    const parsed = parseJsonResponse(response.text)
-    return AnalyzePronunciationResponseSchema.parse(parsed)
-  } catch (error) {
-    throw formatGeminiError(error, language)
-  }
+      },
+      prompt
+    ],
+    temperature: 0.2,
+    schema: AnalyzePronunciationResponseSchema
+  })
 }
 
 export async function checkWriting(
   input: CheckGrammarRequest
 ): Promise<CheckGrammarResponse> {
-  const { client, model, language } = getAiClient()
+  const language = getAppLanguage()
 
   const contextLabelMap: Record<CheckGrammarRequest['context'], string> = {
     email: 'Professional Email',
@@ -161,29 +246,17 @@ Return ONLY a valid JSON object matching this exact TypeScript structure:
   ]
 }`
 
-  try {
-    const response = await withTransientRetry(() =>
-      client.models.generateContent({
-        model,
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.3
-        }
-      })
-    )
-
-    const parsed = parseJsonResponse(response.text)
-    return CheckGrammarResponseSchema.parse(parsed)
-  } catch (error) {
-    throw formatGeminiError(error, language)
-  }
+  return generateStructuredJson({
+    contents: prompt,
+    temperature: 0.3,
+    schema: CheckGrammarResponseSchema
+  })
 }
 
 export async function evaluateActiveRecall(
   input: EvaluateRecallRequest
 ): Promise<EvaluateRecallResponse> {
-  const { client, model, language } = getAiClient()
+  const language = getAppLanguage()
   const feedbackLang =
     language === 'pt-BR'
       ? 'Write "feedback" and "grammarNote" in clear, encouraging Brazilian Portuguese (pt-BR). Keep "betterPhrasing" in natural English.'
@@ -206,23 +279,11 @@ Return ONLY valid JSON:
   "grammarNote": string (concise tip on any error or why their phrasing works)
 }`
 
-  try {
-    const response = await withTransientRetry(() =>
-      client.models.generateContent({
-        model,
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.25
-        }
-      })
-    )
-
-    const parsed = parseJsonResponse(response.text)
-    return EvaluateRecallResponseSchema.parse(parsed)
-  } catch (error) {
-    throw formatGeminiError(error, language)
-  }
+  return generateStructuredJson({
+    contents: prompt,
+    temperature: 0.25,
+    schema: EvaluateRecallResponseSchema
+  })
 }
 
 export async function generateCustomDrills(
@@ -238,7 +299,6 @@ export async function generateCustomDrills(
     activityType: 'pronunciation' | 'minimal_pair'
   }>
 > {
-  const { client, model, language } = getAiClient()
   const errorContext =
     topErrors.length > 0
       ? topErrors
@@ -270,29 +330,18 @@ Return ONLY valid JSON:
   ]
 }`
 
-  try {
-    const response = await withTransientRetry(() =>
-      client.models.generateContent({
-        model,
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.7
-        }
-      })
-    )
-
-    const parsed = parseJsonResponse(response.text)
-    return GeneratedDrillsPayloadSchema.parse(parsed).drills
-  } catch (error) {
-    throw formatGeminiError(error, language)
-  }
+  const payload = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.7,
+    schema: GeneratedDrillsPayloadSchema
+  })
+  return payload.drills
 }
 
 export async function evaluateOpenQa(
   input: EvaluateOpenQaRequest
 ): Promise<EvaluateOpenQaResponse> {
-  const { client, model, language } = getAiClient()
+  const language = getAppLanguage()
   const base64Audio = Buffer.from(input.audio).toString('base64')
   const mimeType = normalizeAudioMimeType(input.mimeType)
   const feedbackLang =
@@ -323,42 +372,30 @@ Return ONLY valid JSON:
   "improvedAnswer": string
 }`
 
-  try {
-    const response = await withTransientRetry(() =>
-      client.models.generateContent({
-        model,
-        contents: [
+  return generateStructuredJson({
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          { text: prompt },
           {
-            role: 'user',
-            parts: [
-              { text: prompt },
-              {
-                inlineData: {
-                  data: base64Audio,
-                  mimeType
-                }
-              }
-            ]
+            inlineData: {
+              data: base64Audio,
+              mimeType
+            }
           }
-        ],
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.3
-        }
-      })
-    )
-
-    const parsed = parseJsonResponse(response.text)
-    return EvaluateOpenQaResponseSchema.parse(parsed)
-  } catch (error) {
-    throw formatGeminiError(error, language)
-  }
+        ]
+      }
+    ],
+    temperature: 0.3,
+    schema: EvaluateOpenQaResponseSchema
+  })
 }
 
 export async function evaluateRoleplayTurn(
   input: RoleplayTurnRequest
 ): Promise<RoleplayTurnResponse> {
-  const { client, model, language } = getAiClient()
+  const language = getAppLanguage()
   const feedbackLang =
     language === 'pt-BR'
       ? 'Write "turnFeedback" as 1-2 short coaching sentences in Brazilian Portuguese (pt-BR). Keep "userTranscript" and "assistantReply" in natural conversational English.'
@@ -407,23 +444,11 @@ Return ONLY valid JSON:
     })
   }
 
-  try {
-    const response = await withTransientRetry(() =>
-      client.models.generateContent({
-        model,
-        contents: [{ role: 'user', parts }],
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.45
-        }
-      })
-    )
-
-    const parsed = parseJsonResponse(response.text)
-    return RoleplayTurnResponseSchema.parse(parsed)
-  } catch (error) {
-    throw formatGeminiError(error, language)
-  }
+  return generateStructuredJson({
+    contents: [{ role: 'user', parts }],
+    temperature: 0.45,
+    schema: RoleplayTurnResponseSchema
+  })
 }
 
 const CustomTrackAiPayloadSchema = z.object({
@@ -438,7 +463,6 @@ const CustomTrackAiPayloadSchema = z.object({
 export async function generateCustomTrackFromContent(
   input: GenerateCustomTrackRequest
 ): Promise<GeneratedTrack> {
-  const { client, model, language } = getAiClient()
   const responseSchema = z.toJSONSchema(CustomTrackAiPayloadSchema)
   const slugBase = `custom-${Date.now().toString(36)}`
 
@@ -461,57 +485,47 @@ Requirements:
    - stepOrder 5: payload.type = "roleplay" (realistic persona discussing the content topic with openingLine, 3 verifiable objectives, 3 starterChips, maxTurns: 4).
 3. Write Portuguese explanations cleanly in Brazilian Portuguese (pt-BR) and English lines cleanly at CEFR ${input.level}.`
 
-  try {
-    const response = await withTransientRetry(() =>
-      client.models.generateContent({
-        model,
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          responseJsonSchema: responseSchema,
-          temperature: 0.6
-        }
-      })
-    )
+  const parsed = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.6,
+    responseJsonSchema: responseSchema,
+    schema: CustomTrackAiPayloadSchema
+  })
 
-    const parsed = CustomTrackAiPayloadSchema.parse(parseJsonResponse(response.text))
-    const expectedOrder = [
-      'shadowing',
-      'listening_repeat',
-      'open_qa',
-      'micro_writing',
-      'roleplay'
-    ] as const
-    const sortedActivities = [...parsed.lesson.activities].sort(
-      (a, b) => a.stepOrder - b.stepOrder
-    )
-    for (let idx = 0; idx < expectedOrder.length; idx++) {
-      if (
-        sortedActivities[idx]?.payload.type !== expectedOrder[idx] ||
-        sortedActivities[idx]?.stepOrder !== idx + 1
-      ) {
-        throw new Error('Generated lesson activities did not match expected 5-step order.')
-      }
+  const expectedOrder = [
+    'shadowing',
+    'listening_repeat',
+    'open_qa',
+    'micro_writing',
+    'roleplay'
+  ] as const
+  const sortedActivities = [...parsed.lesson.activities].sort(
+    (a, b) => a.stepOrder - b.stepOrder
+  )
+  for (let idx = 0; idx < expectedOrder.length; idx++) {
+    if (
+      sortedActivities[idx]?.payload.type !== expectedOrder[idx] ||
+      sortedActivities[idx]?.stepOrder !== idx + 1
+    ) {
+      throw new Error('Generated lesson activities did not match expected 5-step order.')
     }
-
-    return GeneratedTrackSchema.parse({
-      slug: slugBase,
-      level: input.level,
-      category: parsed.category,
-      titlePt: parsed.titlePt,
-      titleEn: parsed.titleEn,
-      descriptionPt: parsed.descriptionPt,
-      descriptionEn: parsed.descriptionEn,
-      orderIndex: 99,
-      lessons: [
-        {
-          ...parsed.lesson,
-          slug: `${slugBase}-lesson-1`,
-          activities: sortedActivities
-        }
-      ]
-    })
-  } catch (error) {
-    throw formatGeminiError(error, language)
   }
+
+  return GeneratedTrackSchema.parse({
+    slug: slugBase,
+    level: input.level,
+    category: parsed.category,
+    titlePt: parsed.titlePt,
+    titleEn: parsed.titleEn,
+    descriptionPt: parsed.descriptionPt,
+    descriptionEn: parsed.descriptionEn,
+    orderIndex: 99,
+    lessons: [
+      {
+        ...parsed.lesson,
+        slug: `${slugBase}-lesson-1`,
+        activities: sortedActivities
+      }
+    ]
+  })
 }

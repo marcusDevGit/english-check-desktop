@@ -102,6 +102,12 @@ const englishChecksApi: EnglishChecksApi = {
   saveLanguage: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_SAVE_LANGUAGE, payload),
 
+  saveAiSettings: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_SAVE_AI_SETTINGS, payload),
+
+  listGeminiModels: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_LIST_GEMINI_MODELS),
+
   onSettingsUpdated: (callback) => {
     const listener = (_event: IpcRendererEvent, status: SettingsStatus): void => {
       callback(status)

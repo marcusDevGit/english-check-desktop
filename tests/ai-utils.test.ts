@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   formatGeminiError,
+  isQuotaOrModelUnavailableError,
   isTransientNetworkError,
   normalizeAudioMimeType,
   parseJsonResponse,
+  withModelFallback,
   withTransientRetry
 } from '../src/main/services/ai-utils.ts'
 
@@ -45,6 +47,10 @@ describe('AI Evaluator Utilities', () => {
     const errEn = formatGeminiError(new Error('429 RESOURCE_EXHAUSTED'), 'en')
     assert.match(errEn.message, /credits depleted|rate limit/i)
 
+    const err404Pt = formatGeminiError(new Error('404 NOT_FOUND'), 'pt-BR', 'gemini-2.5-flash')
+    assert.match(err404Pt.message, /gemini-2\.5-flash/)
+    assert.match(err404Pt.message, /404/)
+
     let nonTransientCalls = 0
     await assert.rejects(
       () =>
@@ -55,5 +61,46 @@ describe('AI Evaluator Utilities', () => {
       /PERMISSION_DENIED/
     )
     assert.equal(nonTransientCalls, 1)
+  })
+
+  it('switches to fallback model on 429/404 errors and skips fallback on auth/billing errors', async () => {
+    assert.equal(isQuotaOrModelUnavailableError(new Error('429 RESOURCE_EXHAUSTED')), true)
+    assert.equal(isQuotaOrModelUnavailableError(new Error('404 NOT_FOUND')), true)
+    assert.equal(isQuotaOrModelUnavailableError(new Error('401 API_KEY_INVALID')), false)
+    assert.equal(isQuotaOrModelUnavailableError(new Error('402 billing depleted')), false)
+
+    const calledModels: string[] = []
+    const fallbackResult = await withModelFallback({
+      primaryModel: 'gemini-3.8-flash',
+      fallbackModel: 'gemini-2.5-flash',
+      retryDelayMs: 1,
+      execute: async (model) => {
+        calledModels.push(model)
+        if (model === 'gemini-3.8-flash') {
+          throw new Error('429 RESOURCE_EXHAUSTED')
+        }
+        return 'fallback-ok'
+      }
+    })
+    assert.equal(fallbackResult.value, 'fallback-ok')
+    assert.equal(fallbackResult.usedFallback, true)
+    assert.equal(fallbackResult.usedModel, 'gemini-2.5-flash')
+    assert.deepEqual(calledModels, ['gemini-3.8-flash', 'gemini-2.5-flash'])
+
+    const authCalls: string[] = []
+    await assert.rejects(
+      () =>
+        withModelFallback({
+          primaryModel: 'gemini-3.8-flash',
+          fallbackModel: 'gemini-2.5-flash',
+          retryDelayMs: 1,
+          execute: async (model) => {
+            authCalls.push(model)
+            throw new Error('401 API_KEY_INVALID')
+          }
+        }),
+      /API_KEY_INVALID/
+    )
+    assert.deepEqual(authCalls, ['gemini-3.8-flash'])
   })
 })

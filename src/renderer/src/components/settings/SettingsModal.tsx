@@ -6,16 +6,20 @@ import {
   EyeOff,
   Globe,
   KeyRound,
+  RefreshCw,
   ShieldCheck,
   Trash2,
   Upload,
   X
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import type {
-  AppLanguage,
-  BackupFormat,
-  SettingsStatus
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  DEFAULT_GEMINI_MODEL,
+  GEMINI_MODEL_PRESETS,
+  type AppLanguage,
+  type BackupFormat,
+  type GeminiModelInfo,
+  type SettingsStatus
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
 
@@ -42,19 +46,64 @@ export function SettingsModal({
   const [isSaving, setIsSaving] = useState(false)
   const [isBackingUp, setIsBackingUp] = useState(false)
   const [confirmRestore, setConfirmRestore] = useState(false)
+  const [availableModels, setAvailableModels] = useState<GeminiModelInfo[]>([])
+  const [isLoadingModels, setIsLoadingModels] = useState(false)
+  const [isCustomModelMode, setIsCustomModelMode] = useState(false)
+  const [customModelInput, setCustomModelInput] = useState('')
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  const selectableModels = useMemo<GeminiModelInfo[]>(() => {
+    const byId = new Map<string, GeminiModelInfo>()
+    for (const item of availableModels) {
+      byId.set(item.id, item)
+    }
+    for (const preset of GEMINI_MODEL_PRESETS) {
+      if (!byId.has(preset)) {
+        byId.set(preset, { id: preset, displayName: preset })
+      }
+    }
+    if (status?.model && !byId.has(status.model)) {
+      byId.set(status.model, { id: status.model, displayName: status.model })
+    }
+    if (status?.fallbackModel && !byId.has(status.fallbackModel)) {
+      byId.set(status.fallbackModel, {
+        id: status.fallbackModel,
+        displayName: status.fallbackModel
+      })
+    }
+    return Array.from(byId.values())
+  }, [availableModels, status?.fallbackModel, status?.model])
+
+  const loadAvailableModels = useCallback(async (showErrors = false): Promise<void> => {
+    setIsLoadingModels(true)
+    const res = await window.englishChecks.listGeminiModels()
+    setIsLoadingModels(false)
+
+    if (res.ok) {
+      setAvailableModels(res.data)
+      if (res.data.length > 0) {
+        setIsCustomModelMode(false)
+      }
+    } else if (showErrors) {
+      setFeedback({ type: 'error', text: res.error })
+    }
+  }, [])
 
   useEffect(() => {
     if (!isOpen) return
     setFeedback(null)
     setApiKeyInput('')
     setConfirmRestore(false)
+    setIsCustomModelMode(false)
     void window.englishChecks.getSettingsStatus().then((res) => {
       if (res.ok) {
         setStatus(res.data)
+        if (res.data.hasApiKey) {
+          void loadAvailableModels(false)
+        }
       }
     })
-  }, [isOpen])
+  }, [isOpen, loadAvailableModels])
 
   if (!isOpen) return null
 
@@ -90,6 +139,31 @@ export function SettingsModal({
       setStatus(res.data)
       setApiKeyInput('')
       setFeedback({ type: 'success', text: t.keySavedSuccess })
+      void loadAvailableModels(false)
+    } else {
+      setFeedback({ type: 'error', text: res.error })
+    }
+  }
+
+  const handleSaveAiModelSettings = async (
+    nextModel: string,
+    nextFallback: string | null
+  ): Promise<void> => {
+    if (isSaving || isBackingUp) return
+    setIsSaving(true)
+    setFeedback(null)
+    const normalizedFallback = nextFallback && nextFallback !== nextModel ? nextFallback : null
+    const res = await window.englishChecks.saveAiSettings({
+      model: nextModel,
+      fallbackModel: normalizedFallback
+    })
+    setIsSaving(false)
+
+    if (res.ok) {
+      setStatus(res.data)
+      setIsCustomModelMode(false)
+      setCustomModelInput('')
+      setFeedback({ type: 'success', text: t.modelSavedSuccess })
     } else {
       setFeedback({ type: 'error', text: res.error })
     }
@@ -269,9 +343,129 @@ export function SettingsModal({
                   {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
               </div>
-              <p className="mt-1.5 font-mono text-[10px] text-outline">
-                {t.activeModel}:{' '}
-                <span className="text-on-surface">{status?.model ?? 'gemini-3.8-flash'}</span>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-[10px] text-outline">
+                  {t.activeModel}:{' '}
+                  <span className="text-on-surface">
+                    {status?.model ?? DEFAULT_GEMINI_MODEL}
+                  </span>
+                </p>
+                {status?.hasApiKey && (
+                  <button
+                    type="button"
+                    disabled={isLoadingModels || isSaving || isBackingUp}
+                    onClick={() => void loadAvailableModels(true)}
+                    className="inline-flex items-center gap-1 rounded-md border border-surface-container-high bg-surface-container px-2 py-0.5 text-[10px] font-medium text-on-surface-variant transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3 w-3 ${isLoadingModels ? 'animate-spin' : ''}`}
+                    />
+                    <span>{isLoadingModels ? t.detectingModelsBtn : t.detectModelsBtn}</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="gemini-primary-model"
+                    className="block text-[11px] font-medium text-on-surface-variant"
+                  >
+                    {t.primaryModelLabel}
+                  </label>
+                  <select
+                    id="gemini-primary-model"
+                    disabled={isSaving || isBackingUp}
+                    value={
+                      isCustomModelMode
+                        ? '__custom__'
+                        : (status?.model ?? DEFAULT_GEMINI_MODEL)
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value
+                      if (val === '__custom__') {
+                        setIsCustomModelMode(true)
+                        setCustomModelInput(status?.model ?? '')
+                        return
+                      }
+                      setIsCustomModelMode(false)
+                      void handleSaveAiModelSettings(val, status?.fallbackModel ?? null)
+                    }}
+                    className="mt-1 w-full rounded-lg border border-surface-container-high bg-surface-container px-2.5 py-1.5 font-mono text-xs text-on-surface focus:border-primary focus:outline-none"
+                  >
+                    {selectableModels.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.displayName !== entry.id
+                          ? `${entry.displayName} (${entry.id})`
+                          : entry.id}
+                      </option>
+                    ))}
+                    <option value="__custom__">{t.customModelOption}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="gemini-fallback-model"
+                    className="block text-[11px] font-medium text-on-surface-variant"
+                  >
+                    {t.fallbackModelLabel}
+                  </label>
+                  <select
+                    id="gemini-fallback-model"
+                    disabled={isSaving || isBackingUp}
+                    value={status?.fallbackModel ?? ''}
+                    onChange={(e) => {
+                      const nextFallback = e.target.value || null
+                      void handleSaveAiModelSettings(
+                        status?.model ?? DEFAULT_GEMINI_MODEL,
+                        nextFallback
+                      )
+                    }}
+                    className="mt-1 w-full rounded-lg border border-surface-container-high bg-surface-container px-2.5 py-1.5 font-mono text-xs text-on-surface focus:border-primary focus:outline-none"
+                  >
+                    <option value="">{t.fallbackDisabledOption}</option>
+                    {selectableModels
+                      .filter((entry) => entry.id !== status?.model)
+                      .map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.displayName !== entry.id
+                            ? `${entry.displayName} (${entry.id})`
+                            : entry.id}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              {isCustomModelMode && (
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="text"
+                    aria-label={t.customModelOption}
+                    value={customModelInput}
+                    onChange={(e) => setCustomModelInput(e.target.value)}
+                    placeholder={t.customModelPlaceholder}
+                    className="min-w-0 flex-1 rounded-lg border border-surface-container-high bg-surface-container px-2.5 py-1.5 font-mono text-xs text-on-surface placeholder:text-outline/60 focus:border-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={isSaving || isBackingUp || customModelInput.trim().length < 3}
+                    onClick={() =>
+                      void handleSaveAiModelSettings(
+                        customModelInput.trim(),
+                        status?.fallbackModel ?? null
+                      )
+                    }
+                    className="rounded-lg bg-surface-container-high px-3 py-1.5 text-xs font-medium text-on-surface hover:text-primary disabled:opacity-40"
+                  >
+                    {t.applyCustomModelBtn}
+                  </button>
+                </div>
+              )}
+
+              <p className="mt-2 text-[10px] leading-relaxed text-outline">
+                {t.modelFallbackHint}
               </p>
             </div>
           </div>

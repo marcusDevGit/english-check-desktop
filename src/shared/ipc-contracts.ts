@@ -259,10 +259,30 @@ export type PomodoroState = z.infer<typeof PomodoroStateSchema>
 export const AppLanguageSchema = z.enum(['pt-BR', 'en'])
 export type AppLanguage = z.infer<typeof AppLanguageSchema>
 
+export const GEMINI_MODEL_PRESETS = ['gemini-3.8-flash'] as const
+
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash'
+export const DEFAULT_GEMINI_FALLBACK_MODEL: string | null = null
+
+export const GeminiModelInfoSchema = z.object({
+  id: z.string().trim().min(1),
+  displayName: z.string().trim().min(1)
+})
+export type GeminiModelInfo = z.infer<typeof GeminiModelInfoSchema>
+
+export const GeminiModelIdSchema = z
+  .string()
+  .trim()
+  .min(3, 'Model ID is too short')
+  .max(80, 'Model ID is too long')
+  .regex(/^[a-zA-Z0-9._-]+$/, 'Model ID contains invalid characters')
+
 export const SettingsStatusSchema = z.object({
   hasApiKey: z.boolean(),
   source: z.enum(['safeStorage', 'env', 'none']),
   model: z.string(),
+  fallbackModel: z.string().nullable(),
+  modelSource: z.enum(['preferences', 'env', 'default']),
   safeStorageAvailable: z.boolean(),
   language: AppLanguageSchema
 })
@@ -277,6 +297,12 @@ export const SaveLanguageRequestSchema = z.object({
   language: AppLanguageSchema
 })
 export type SaveLanguageRequest = z.infer<typeof SaveLanguageRequestSchema>
+
+export const SaveAiSettingsRequestSchema = z.object({
+  model: GeminiModelIdSchema,
+  fallbackModel: GeminiModelIdSchema.nullable()
+})
+export type SaveAiSettingsRequest = z.infer<typeof SaveAiSettingsRequestSchema>
 
 /**
  * Typed bridge exposed on `window.englishChecks` via Electron contextBridge.
@@ -338,5 +364,7 @@ export interface EnglishChecksApi {
   saveApiKey: (payload: SaveApiKeyRequest) => Promise<IpcResult<SettingsStatus>>
   clearApiKey: () => Promise<IpcResult<SettingsStatus>>
   saveLanguage: (payload: SaveLanguageRequest) => Promise<IpcResult<SettingsStatus>>
+  saveAiSettings: (payload: SaveAiSettingsRequest) => Promise<IpcResult<SettingsStatus>>
+  listGeminiModels: () => Promise<IpcResult<GeminiModelInfo[]>>
   onSettingsUpdated: (callback: (status: SettingsStatus) => void) => () => void
 }
