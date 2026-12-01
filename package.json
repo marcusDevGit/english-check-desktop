@@ -10,6 +10,8 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "test": "node --test tests/*.test.ts",
+    "test:integration": "tsx --test tests/integration/*.test.ts",
+    "test:smoke:e2e": "powershell -ExecutionPolicy Bypass -File scripts/smoke-e2e.ps1",
     "dist:dir": "npm run build && electron-builder --win --dir",
     "dist:win": "npm run build && electron-builder --win nsis",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
