@@ -1,10 +1,15 @@
 import {
   CompleteLessonActivityRequestSchema,
+  ExportBackupRequestSchema,
   GetTrackLessonsRequestSchema,
   IPC_CHANNELS,
   SaveSessionRequestSchema,
   UpdatePracticeReviewRequestSchema
 } from '../../shared/ipc-contracts'
+import {
+  exportDatabaseBackup,
+  restoreDatabaseBackup
+} from '../database/backup'
 import {
   completeLessonActivity,
   getLearningTracksProgress,
@@ -54,5 +59,15 @@ export function registerDbHandlers(): void {
 
   registerValidatedHandler(IPC_CHANNELS.DB_GET_PHONEME_ERRORS, null, () =>
     getPhonemeErrors()
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_EXPORT_BACKUP,
+    ExportBackupRequestSchema,
+    (input) => exportDatabaseBackup(input.format)
+  )
+
+  registerValidatedHandler(IPC_CHANNELS.DB_RESTORE_BACKUP, null, () =>
+    restoreDatabaseBackup()
   )
 }

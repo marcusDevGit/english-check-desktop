@@ -18,6 +18,12 @@ function resolveMigrationsFolder(): string {
   return join(app.getAppPath(), 'src/main/database/migrations')
 }
 
+export function getDatabaseFilePath(): string {
+  const userDataDir = app.getPath('userData')
+  mkdirSync(userDataDir, { recursive: true })
+  return join(userDataDir, 'english-checks.db')
+}
+
 /**
  * Opens SQLite in Electron userData, enables WAL mode, and runs bundled Drizzle migrations.
  */
@@ -26,10 +32,7 @@ export function initDatabase(): AppDatabase {
     return dbInstance
   }
 
-  const userDataDir = app.getPath('userData')
-  mkdirSync(userDataDir, { recursive: true })
-
-  const dbPath = join(userDataDir, 'english-checks.db')
+  const dbPath = getDatabaseFilePath()
   const sqlite = new Database(dbPath)
   sqlite.pragma('journal_mode = WAL')
   sqlite.pragma('foreign_keys = ON')
@@ -40,6 +43,13 @@ export function initDatabase(): AppDatabase {
   sqliteInstance = sqlite
   dbInstance = db
   return db
+}
+
+export function getSqliteInstance(): Database.Database {
+  if (!sqliteInstance) {
+    throw new Error('SQLite connection has not been initialized yet.')
+  }
+  return sqliteInstance
 }
 
 export function getDb(): AppDatabase {

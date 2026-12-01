@@ -1,12 +1,29 @@
-import { CheckCircle2, Eye, EyeOff, Globe, KeyRound, ShieldCheck, Trash2, X } from 'lucide-react'
+import {
+  CheckCircle2,
+  Database,
+  Download,
+  Eye,
+  EyeOff,
+  Globe,
+  KeyRound,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  X
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { AppLanguage, SettingsStatus } from '../../../../shared/ipc-contracts'
+import type {
+  AppLanguage,
+  BackupFormat,
+  SettingsStatus
+} from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
 
 interface SettingsModalProps {
   isOpen: boolean
   language: AppLanguage
   onLanguageChanged: (language: AppLanguage) => void
+  onDatabaseRestored?: () => void
   onClose: () => void
 }
 
@@ -14,6 +31,7 @@ export function SettingsModal({
   isOpen,
   language,
   onLanguageChanged,
+  onDatabaseRestored,
   onClose
 }: SettingsModalProps) {
   const t = getTranslations(language).settings
@@ -22,12 +40,15 @@ export function SettingsModal({
   const [apiKeyInput, setApiKeyInput] = useState('')
   const [showKey, setShowKey] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isBackingUp, setIsBackingUp] = useState(false)
+  const [confirmRestore, setConfirmRestore] = useState(false)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
     if (!isOpen) return
     setFeedback(null)
     setApiKeyInput('')
+    setConfirmRestore(false)
     void window.englishChecks.getSettingsStatus().then((res) => {
       if (res.ok) {
         setStatus(res.data)
@@ -88,6 +109,51 @@ export function SettingsModal({
     }
   }
 
+  const handleExportBackup = async (format: BackupFormat): Promise<void> => {
+    if (isBackingUp || isSaving) return
+    setIsBackingUp(true)
+    setConfirmRestore(false)
+    setFeedback(null)
+
+    const res = await window.englishChecks.exportDatabaseBackup({ format })
+    setIsBackingUp(false)
+
+    if (!res.ok) {
+      setFeedback({ type: 'error', text: res.error })
+      return
+    }
+    if (!res.data.cancelled) {
+      const unitLabel = language === 'pt-BR' ? 'registros' : 'records'
+      setFeedback({
+        type: 'success',
+        text: `${t.backupExportSuccess} (${res.data.recordCount} ${unitLabel} • .${res.data.format}).`
+      })
+    }
+  }
+
+  const handleRestoreBackup = async (): Promise<void> => {
+    if (isBackingUp || isSaving) return
+    setIsBackingUp(true)
+    setConfirmRestore(false)
+    setFeedback(null)
+
+    const res = await window.englishChecks.restoreDatabaseBackup()
+    setIsBackingUp(false)
+
+    if (!res.ok) {
+      setFeedback({ type: 'error', text: res.error })
+      return
+    }
+    if (!res.data.cancelled) {
+      const unitLabel = language === 'pt-BR' ? 'registros' : 'records'
+      onDatabaseRestored?.()
+      setFeedback({
+        type: 'success',
+        text: `${t.backupRestoreSuccess} (${res.data.recordCount} ${unitLabel} • .${res.data.format}).`
+      })
+    }
+  }
+
   const sourceLabel =
     status?.source === 'safeStorage'
       ? t.statusSafeStorage
@@ -102,7 +168,7 @@ export function SettingsModal({
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-surface-container-high bg-surface-container-low p-5 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-surface-container-high bg-surface-container-low p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3 border-b border-surface-container-high pb-3">
           <div>
             <h2 id="settings-modal-title" className="text-sm font-semibold text-on-surface">
@@ -208,6 +274,71 @@ export function SettingsModal({
                 <span className="text-on-surface">{status?.model ?? 'gemini-3.8-flash'}</span>
               </p>
             </div>
+          </div>
+
+          {/* Local Database Backup & Restore */}
+          <div className="rounded-xl border border-surface-container-high bg-surface-container-lowest p-3.5">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-on-surface">
+              <Database className="h-3.5 w-3.5 text-primary" />
+              {t.backupTitle}
+            </span>
+            <p className="mt-1 text-[11px] text-outline">{t.backupHelp}</p>
+
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={isBackingUp || isSaving}
+                onClick={() => void handleExportBackup('db')}
+                className="flex items-center gap-1.5 rounded-lg border border-surface-container-high bg-surface-container px-2.5 py-1.5 text-xs font-medium text-on-surface transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{t.exportDbBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isBackingUp || isSaving}
+                onClick={() => void handleExportBackup('json')}
+                className="flex items-center gap-1.5 rounded-lg border border-surface-container-high bg-surface-container px-2.5 py-1.5 text-xs font-medium text-on-surface transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{t.exportJsonBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isBackingUp || isSaving}
+                onClick={() => setConfirmRestore(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-tertiary/40 bg-tertiary-container/20 px-2.5 py-1.5 text-xs font-medium text-tertiary transition-colors hover:bg-tertiary-container/35 disabled:opacity-50"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>{isBackingUp ? t.backupRunning : t.restoreBackupBtn}</span>
+              </button>
+            </div>
+
+            {confirmRestore && (
+              <div className="mt-2.5 rounded-lg border border-tertiary/40 bg-tertiary-container/15 p-2.5 text-[11px]">
+                <p className="text-on-surface">{t.confirmRestorePrompt}</p>
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isBackingUp}
+                    onClick={() => void handleRestoreBackup()}
+                    className="rounded-md bg-tertiary px-2.5 py-1 font-semibold text-on-tertiary hover:brightness-110 disabled:opacity-50"
+                  >
+                    {t.confirmRestoreBtn}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBackingUp}
+                    onClick={() => setConfirmRestore(false)}
+                    className="rounded-md px-2.5 py-1 text-on-surface-variant hover:bg-surface-container"
+                  >
+                    {t.cancelRestoreBtn}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {feedback && (

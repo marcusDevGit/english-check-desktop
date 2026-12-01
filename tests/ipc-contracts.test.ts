@@ -3,8 +3,11 @@ import { describe, it } from 'node:test'
 import {
   ActivityAttemptDataSchema,
   AnalyzePronunciationRequestSchema,
+  BackupActionResultSchema,
   CheckGrammarRequestSchema,
   CompleteLessonActivityRequestSchema,
+  DatabaseBackupPayloadSchema,
+  ExportBackupRequestSchema,
   GenerateCustomTrackRequestSchema,
   LessonActivityRecordSchema,
   RoleplayTurnRequestSchema,
@@ -155,5 +158,59 @@ describe('IPC Zod Contracts', () => {
       updatedAt: null
     })
     assert.deepEqual(parsedRecord.attempts, [])
+  })
+
+  it('validates backup format requests, results, and versioned JSON backup payloads', () => {
+    assert.equal(ExportBackupRequestSchema.safeParse({ format: 'db' }).success, true)
+    assert.equal(ExportBackupRequestSchema.safeParse({ format: 'json' }).success, true)
+    assert.equal(ExportBackupRequestSchema.safeParse({ format: 'csv' }).success, false)
+
+    assert.equal(
+      BackupActionResultSchema.safeParse({
+        cancelled: true,
+        format: null,
+        filePath: null,
+        recordCount: 0
+      }).success,
+      true
+    )
+
+    const validJsonBackup = DatabaseBackupPayloadSchema.safeParse({
+      version: 1,
+      exportedAt: '2026-12-01T15:00:00.000Z',
+      tables: {
+        studySessions: [
+          {
+            id: 1,
+            type: 'pronunciation',
+            durationSeconds: 45,
+            score: 84,
+            createdAt: '2026-12-01T14:55:00.000Z'
+          }
+        ],
+        learningTracks: [],
+        lessons: [],
+        lessonActivities: [],
+        lessonActivityAttempts: [],
+        practiceItems: [],
+        phonemeErrors: []
+      }
+    })
+    assert.equal(validJsonBackup.success, true)
+
+    const unsupportedVersion = DatabaseBackupPayloadSchema.safeParse({
+      version: 2,
+      exportedAt: '2026-12-01T15:00:00.000Z',
+      tables: {
+        studySessions: [],
+        learningTracks: [],
+        lessons: [],
+        lessonActivities: [],
+        lessonActivityAttempts: [],
+        practiceItems: [],
+        phonemeErrors: []
+      }
+    })
+    assert.equal(unsupportedVersion.success, false)
   })
 })
