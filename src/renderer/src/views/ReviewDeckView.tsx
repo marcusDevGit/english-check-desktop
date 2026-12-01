@@ -92,10 +92,27 @@ export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps
       ? items.filter((item) => item.trackId === null)
       : items
 
+    const nowMs = Date.now()
+    const getPriorityBucket = (item: PracticeItem): { bucket: number; sortKey: number } => {
+      if (item.nextReviewAt === null) {
+        return { bucket: 1, sortKey: item.trackId === null ? -item.id : item.orderIndex }
+      }
+      const dueMs = Date.parse(item.nextReviewAt)
+      if (!Number.isFinite(dueMs) || dueMs <= nowMs) {
+        return { bucket: 0, sortKey: Number.isFinite(dueMs) ? dueMs : 0 }
+      }
+      return { bucket: 2, sortKey: dueMs }
+    }
+
     return [...filtered].sort((a, b) => {
       const aRecent = recentSet.has(a.id) ? 0 : 1
       const bRecent = recentSet.has(b.id) ? 0 : 1
       if (aRecent !== bRecent) return aRecent - bRecent
+
+      const pa = getPriorityBucket(a)
+      const pb = getPriorityBucket(b)
+      if (pa.bucket !== pb.bucket) return pa.bucket - pb.bucket
+      if (pa.sortKey !== pb.sortKey) return pa.sortKey - pb.sortKey
 
       const aCustom = a.trackId === null ? 0 : 1
       const bCustom = b.trackId === null ? 0 : 1
@@ -267,6 +284,15 @@ export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps
                         <span className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-[9px] text-primary">
                           {item.category}
                         </span>
+                        {item.fsrsReps > 0 && (
+                          <span
+                            title={`${t.fsrsStability}: ${item.fsrsStability.toFixed(1)}${t.fsrsDaysSuffix}`}
+                            className="rounded bg-secondary-container/20 px-1.5 py-0.5 font-mono text-[9px] text-secondary"
+                          >
+                            {t.fsrsStates[item.fsrsState]} • {item.fsrsStability.toFixed(1)}
+                            {t.fsrsDaysSuffix}
+                          </span>
+                        )}
                         <span className="font-mono text-[10px] text-outline">
                           {t.attempts}: {item.attemptsCount} • {t.last}:{' '}
                           {item.lastScore !== null ? `${item.lastScore}%` : '—'}

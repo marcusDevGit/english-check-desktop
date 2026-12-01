@@ -28,18 +28,6 @@ import {
 } from '../services/ai-evaluator'
 import { registerValidatedHandler } from './safe-handle'
 
-function computeNextReviewIso(score: number): string {
-  const now = new Date()
-  if (score >= 85) {
-    now.setDate(now.getDate() + 3)
-  } else if (score >= 70) {
-    now.setDate(now.getDate() + 1)
-  } else {
-    now.setHours(now.getHours() + 4)
-  }
-  return now.toISOString()
-}
-
 export function registerAiHandlers(): void {
   registerValidatedHandler(
     IPC_CHANNELS.AUDIO_ANALYZE_PRONUNCIATION,
@@ -57,8 +45,7 @@ export function registerAiHandlers(): void {
       if (input.practiceItemId) {
         updatePracticeReview({
           itemId: input.practiceItemId,
-          score: roundedScore,
-          nextReviewAt: computeNextReviewIso(roundedScore)
+          score: roundedScore
         })
       }
 
@@ -100,8 +87,7 @@ export function registerAiHandlers(): void {
       if (input.practiceItemId) {
         updatePracticeReview({
           itemId: input.practiceItemId,
-          score: roundedScore,
-          nextReviewAt: computeNextReviewIso(roundedScore)
+          score: roundedScore
         })
       }
 

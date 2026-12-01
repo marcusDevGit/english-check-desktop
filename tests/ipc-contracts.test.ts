@@ -195,11 +195,30 @@ describe('IPC Zod Contracts', () => {
         lessons: [],
         lessonActivities: [],
         lessonActivityAttempts: [],
-        practiceItems: [],
+        practiceItems: [
+          {
+            id: 1,
+            trackId: 1,
+            activityType: 'pronunciation',
+            sentence: 'I thought about the schedule.',
+            ipa: '/aɪ θɔːt əˈbaʊt ðə ˈskɛdʒuːl/',
+            category: 'TH',
+            promptPt: null,
+            contrastHint: null,
+            orderIndex: 1,
+            attemptsCount: 2,
+            lastScore: 84,
+            nextReviewAt: '2026-12-03T15:00:00.000Z'
+          }
+        ],
         phonemeErrors: []
       }
     })
     assert.equal(validJsonBackup.success, true)
+    if (validJsonBackup.success) {
+      assert.equal(validJsonBackup.data.tables.practiceItems[0]?.fsrsState, 'new')
+      assert.equal(validJsonBackup.data.tables.practiceItems[0]?.fsrsStability, 0)
+    }
 
     const unsupportedVersion = DatabaseBackupPayloadSchema.safeParse({
       version: 2,

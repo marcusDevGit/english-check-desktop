@@ -172,6 +172,29 @@ export const StudySessionSchema = z.object({
 })
 export type StudySession = z.infer<typeof StudySessionSchema>
 
+export const FsrsStateSchema = z.enum(['new', 'learning', 'review', 'relearning'])
+export type FsrsState = z.infer<typeof FsrsStateSchema>
+
+export const DailyStudyPointSchema = z.object({
+  date: z.string(),
+  focusMinutes: z.number().nonnegative(),
+  sessionsCount: z.number().int().nonnegative(),
+  averageScore: z.number().min(0).max(100).nullable()
+})
+export type DailyStudyPoint = z.infer<typeof DailyStudyPointSchema>
+
+export const PhonemeCategoryStatsSchema = z.object({
+  category: z.string(),
+  totalItems: z.number().int().nonnegative(),
+  practicedItems: z.number().int().nonnegative(),
+  masteredItems: z.number().int().nonnegative(),
+  dueItems: z.number().int().nonnegative(),
+  averageScore: z.number().min(0).max(100).nullable(),
+  averageStabilityDays: z.number().nonnegative(),
+  totalLapses: z.number().int().nonnegative()
+})
+export type PhonemeCategoryStats = z.infer<typeof PhonemeCategoryStatsSchema>
+
 export const StudyStatsSchema = z.object({
   currentStreakDays: z.number().int().nonnegative(),
   totalFocusMinutes: z.number().nonnegative(),
@@ -179,7 +202,9 @@ export const StudyStatsSchema = z.object({
   todayPomodoroCount: z.number().int().nonnegative(),
   averageScore: z.number().min(0).max(100),
   totalSessions: z.number().int().nonnegative(),
-  recentSessions: z.array(StudySessionSchema)
+  recentSessions: z.array(StudySessionSchema),
+  dailyHistory: z.array(DailyStudyPointSchema),
+  categoryProgress: z.array(PhonemeCategoryStatsSchema)
 })
 export type StudyStats = z.infer<typeof StudyStatsSchema>
 
@@ -227,14 +252,20 @@ export const PracticeItemSchema = z.object({
   orderIndex: z.number().int(),
   attemptsCount: z.number().int(),
   lastScore: z.number().nullable(),
-  nextReviewAt: z.string().nullable()
+  nextReviewAt: z.string().nullable(),
+  fsrsState: FsrsStateSchema,
+  fsrsStability: z.number().nonnegative(),
+  fsrsDifficulty: z.number().nonnegative(),
+  fsrsReps: z.number().int().nonnegative(),
+  fsrsLapses: z.number().int().nonnegative(),
+  lastReviewedAt: z.string().nullable()
 })
 export type PracticeItem = z.infer<typeof PracticeItemSchema>
 
 export const UpdatePracticeReviewRequestSchema = z.object({
   itemId: z.number().int().positive(),
   score: z.number().min(0).max(100),
-  nextReviewAt: z.string()
+  nextReviewAt: z.string().optional()
 })
 export type UpdatePracticeReviewRequest = z.infer<
   typeof UpdatePracticeReviewRequestSchema
