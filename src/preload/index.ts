@@ -81,6 +81,9 @@ const englishChecksApi: EnglishChecksApi = {
 
   resetPomodoro: () => ipcRenderer.invoke(IPC_CHANNELS.POMODORO_RESET),
 
+  updatePomodoroConfig: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.POMODORO_UPDATE_CONFIG, payload),
+
   onPomodoroTick: (callback) => {
     const listener = (_event: IpcRendererEvent, state: PomodoroState): void => {
       callback(state)

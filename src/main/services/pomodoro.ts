@@ -1,23 +1,36 @@
 import { BrowserWindow, Notification } from 'electron'
-import { IPC_CHANNELS, type PomodoroState } from '../../shared/ipc-contracts'
+import {
+  IPC_CHANNELS,
+  type PomodoroConfig,
+  type PomodoroMode,
+  type PomodoroState
+} from '../../shared/ipc-contracts'
 import { saveStudySession } from '../database/repository'
-import { getAppLanguage } from './settings-store'
-
-export const FOCUS_DURATION_SECONDS = 25 * 60
-export const BREAK_DURATION_SECONDS = 5 * 60
+import {
+  advancePomodoroPhase,
+  applyPomodoroConfigToState,
+  createInitialPomodoroState,
+  getModeDurationSeconds
+} from './pomodoro-logic'
+import {
+  getAppLanguage,
+  getPomodoroConfig,
+  savePomodoroConfig
+} from './settings-store'
 
 type StateListener = (state: PomodoroState) => void
 
-let state: PomodoroState = {
-  mode: 'focus',
-  status: 'idle',
-  remainingSeconds: FOCUS_DURATION_SECONDS,
-  totalSeconds: FOCUS_DURATION_SECONDS
-}
-
+let state: PomodoroState | null = null
 let timerId: NodeJS.Timeout | null = null
 let onWindowFocusRequested: (() => void) | null = null
 const stateListeners = new Set<StateListener>()
+
+function ensureState(): PomodoroState {
+  if (!state) {
+    state = createInitialPomodoroState(getPomodoroConfig())
+  }
+  return state
+}
 
 export function formatPomodoroTime(totalSeconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(totalSeconds))
@@ -38,7 +51,11 @@ export function subscribePomodoroState(listener: StateListener): () => void {
 }
 
 export function getPomodoroState(): PomodoroState {
-  return { ...state }
+  const current = ensureState()
+  return {
+    ...current,
+    config: { ...current.config }
+  }
 }
 
 function clearPomodoroInterval(): void {
@@ -64,13 +81,17 @@ function emitState(): PomodoroState {
   return snapshot
 }
 
-function showPhaseNotification(completedMode: 'focus' | 'break'): void {
+function showPhaseNotification(
+  completedMode: PomodoroMode,
+  nextState: PomodoroState
+): void {
   if (!Notification.isSupported()) {
     return
   }
 
   const language = getAppLanguage()
   const isPt = language === 'pt-BR'
+  const { config } = nextState
 
   const title =
     completedMode === 'focus'
@@ -81,14 +102,25 @@ function showPhaseNotification(completedMode: 'focus' | 'break'): void {
         ? 'Pausa finalizada!'
         : 'Break finished!'
 
-  const body =
-    completedMode === 'focus'
-      ? isPt
-        ? '25 minutos registrados no seu histórico. Hora de uma pausa de 5 minutos.'
-        : '25 minutes saved to your study history. Time for a 5-minute break.'
-      : isPt
-        ? 'Pronto para iniciar o próximo bloco de 25 minutos no English Checks.'
-        : 'Ready to start your next 25-minute focus block in English Checks.'
+  let body: string
+  if (completedMode === 'focus') {
+    const nextBreakMinutes =
+      nextState.mode === 'long_break'
+        ? config.longBreakMinutes
+        : config.shortBreakMinutes
+    const breakLabelPt =
+      nextState.mode === 'long_break' ? 'pausa longa' : 'pausa curta'
+    const breakLabelEn =
+      nextState.mode === 'long_break' ? 'long break' : 'short break'
+
+    body = isPt
+      ? `${config.focusMinutes} minutos registrados no histórico. Hora de uma ${breakLabelPt} de ${nextBreakMinutes} minutos.`
+      : `${config.focusMinutes} minutes saved to your study history. Time for a ${nextBreakMinutes}-minute ${breakLabelEn}.`
+  } else {
+    body = isPt
+      ? `Pronto para iniciar o próximo bloco de ${config.focusMinutes} minutos no English Checks.`
+      : `Ready to start your next ${config.focusMinutes}-minute focus block in English Checks.`
+  }
 
   const notification = new Notification({ title, body })
   notification.on('click', () => {
@@ -99,72 +131,63 @@ function showPhaseNotification(completedMode: 'focus' | 'break'): void {
 
 function handlePhaseComplete(): void {
   clearPomodoroInterval()
-  const completedMode = state.mode
+  const current = ensureState()
+  const { nextState, completedMode, completedDurationSeconds } =
+    advancePomodoroPhase(current)
 
   if (completedMode === 'focus') {
     try {
       saveStudySession({
         type: 'pomodoro',
-        durationSeconds: state.totalSeconds,
+        durationSeconds: completedDurationSeconds,
         score: null
       })
     } catch (error) {
       console.error('Failed to persist completed Pomodoro session:', error)
     }
-
-    state = {
-      mode: 'break',
-      status: 'idle',
-      remainingSeconds: BREAK_DURATION_SECONDS,
-      totalSeconds: BREAK_DURATION_SECONDS
-    }
-  } else {
-    state = {
-      mode: 'focus',
-      status: 'idle',
-      remainingSeconds: FOCUS_DURATION_SECONDS,
-      totalSeconds: FOCUS_DURATION_SECONDS
-    }
   }
 
-  showPhaseNotification(completedMode)
+  state = nextState
+  showPhaseNotification(completedMode, nextState)
   emitState()
 }
 
 export function startPomodoro(): PomodoroState {
-  if (state.status === 'running') {
+  const current = ensureState()
+  if (current.status === 'running') {
     return getPomodoroState()
   }
 
-  if (state.remainingSeconds <= 0) {
-    const duration =
-      state.mode === 'focus' ? FOCUS_DURATION_SECONDS : BREAK_DURATION_SECONDS
+  if (current.remainingSeconds <= 0) {
+    const duration = getModeDurationSeconds(current.mode, current.config)
     state = {
-      ...state,
+      ...current,
       remainingSeconds: duration,
-      totalSeconds: duration
+      totalSeconds: duration,
+      status: 'running'
     }
-  }
-
-  state = {
-    ...state,
-    status: 'running'
+  } else {
+    state = {
+      ...current,
+      status: 'running'
+    }
   }
 
   clearPomodoroInterval()
   timerId = setInterval(() => {
-    if (state.status !== 'running') {
+    const active = ensureState()
+    if (active.status !== 'running') {
       return
     }
 
-    const nextRemaining = Math.max(0, state.remainingSeconds - 1)
+    const nextRemaining = Math.max(0, active.remainingSeconds - 1)
     if (nextRemaining === 0) {
       handlePhaseComplete()
       return
     }
 
     state = {
-      ...state,
+      ...active,
       remainingSeconds: nextRemaining
     }
     emitState()
@@ -175,12 +198,13 @@ export function startPomodoro(): PomodoroState {
 
 export function pausePomodoro(): PomodoroState {
   clearPomodoroInterval()
-  if (state.status !== 'running') {
+  const current = ensureState()
+  if (current.status !== 'running') {
     return getPomodoroState()
   }
 
   state = {
-    ...state,
+    ...current,
     status: 'paused'
   }
   return emitState()
@@ -188,12 +212,15 @@ export function pausePomodoro(): PomodoroState {
 
 export function resetPomodoro(): PomodoroState {
   clearPomodoroInterval()
-  state = {
-    mode: 'focus',
-    status: 'idle',
-    remainingSeconds: FOCUS_DURATION_SECONDS,
-    totalSeconds: FOCUS_DURATION_SECONDS
-  }
+  const current = ensureState()
+  state = createInitialPomodoroState(current.config)
+  return emitState()
+}
+
+export function updatePomodoroConfig(nextConfig: PomodoroConfig): PomodoroState {
+  savePomodoroConfig(nextConfig)
+  const current = ensureState()
+  state = applyPomodoroConfigToState(current, nextConfig)
   return emitState()
 }
 

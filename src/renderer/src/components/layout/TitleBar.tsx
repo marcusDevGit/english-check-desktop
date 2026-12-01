@@ -10,6 +10,7 @@ interface TitleBarProps {
   onStartPomodoro: () => void
   onPausePomodoro: () => void
   onResetPomodoro: () => void
+  onOpenPomodoro: () => void
   onOpenSettings: () => void
 }
 
@@ -27,6 +28,7 @@ export function TitleBar({
   onStartPomodoro,
   onPausePomodoro,
   onResetPomodoro,
+  onOpenPomodoro,
   onOpenSettings
 }: TitleBarProps) {
   const t = getTranslations(language).titleBar
@@ -44,7 +46,13 @@ export function TitleBar({
     pomodoro.mode === 'focus' &&
     pomodoro.status === 'idle' &&
     pomodoro.remainingSeconds === pomodoro.totalSeconds
-  const modeLabel = pomodoro.mode === 'focus' ? t.focus : t.breakLabel
+  const modeLabelMap = {
+    focus: t.focus,
+    short_break: t.breakLabel,
+    long_break: t.longBreakLabel
+  } as const
+  const modeLabel = modeLabelMap[pomodoro.mode]
+  const cycleIndicator = `${pomodoro.completedFocusCycles}/${pomodoro.config.cyclesUntilLongBreak}`
 
   return (
     <header className="app-drag fixed top-0 right-0 left-0 z-50 flex h-10 items-center justify-between border-b border-surface-container-high bg-surface-container-lowest px-2 select-none">
@@ -69,33 +77,43 @@ export function TitleBar({
         </div>
 
         <div
-          className={`flex items-center gap-2 rounded border px-2.5 py-0.5 font-mono text-xs transition-colors ${
+          className={`flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-xs transition-colors ${
             isRunning
               ? 'border-primary/40 bg-primary/10 text-on-surface'
               : 'border-transparent bg-surface-container text-on-surface-variant'
           }`}
-          title={t.pomodoroTooltip}
         >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              isRunning
-                ? pomodoro.mode === 'focus'
-                  ? 'animate-pulse bg-primary'
-                  : 'animate-pulse bg-secondary'
-                : 'bg-outline/50'
-            }`}
-          />
-          <span className="font-semibold text-on-surface">
-            {formatTimer(pomodoro.remainingSeconds)}
-          </span>
-          <span className="text-[10px] text-outline">•</span>
-          <span
-            className={
-              pomodoro.mode === 'break' ? 'text-secondary' : 'text-on-surface-variant'
-            }
+          <button
+            type="button"
+            onClick={onOpenPomodoro}
+            title={t.pomodoroTooltip}
+            aria-label={t.openPomodoroAria}
+            className="flex items-center gap-2 rounded px-1 py-0.5 transition-colors hover:bg-surface-container-high hover:text-primary"
           >
-            {modeLabel}
-          </span>
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isRunning
+                  ? pomodoro.mode === 'focus'
+                    ? 'animate-pulse bg-primary'
+                    : 'animate-pulse bg-secondary'
+                  : 'bg-outline/50'
+              }`}
+            />
+            <span className="font-semibold text-on-surface">
+              {formatTimer(pomodoro.remainingSeconds)}
+            </span>
+            <span className="text-[10px] text-outline">•</span>
+            <span
+              className={
+                pomodoro.mode !== 'focus' ? 'text-secondary' : 'text-on-surface-variant'
+              }
+            >
+              {modeLabel}
+            </span>
+            <span className="text-[10px] text-outline" title={t.cycleTooltip}>
+              {cycleIndicator}
+            </span>
+          </button>
           <button
             type="button"
             onClick={isRunning ? onPausePomodoro : onStartPomodoro}

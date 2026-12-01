@@ -1,10 +1,13 @@
-import { IPC_CHANNELS } from '../../shared/ipc-contracts'
+import { BrowserWindow } from 'electron'
+import { IPC_CHANNELS, PomodoroConfigSchema } from '../../shared/ipc-contracts'
 import {
   getPomodoroState,
   pausePomodoro,
   resetPomodoro,
-  startPomodoro
+  startPomodoro,
+  updatePomodoroConfig
 } from '../services/pomodoro'
+import { getSettingsStatus } from '../services/settings-store'
 import { registerValidatedHandler } from './safe-handle'
 
 export function registerPomodoroHandlers(): void {
@@ -19,5 +22,19 @@ export function registerPomodoroHandlers(): void {
   )
   registerValidatedHandler(IPC_CHANNELS.POMODORO_RESET, null, () =>
     resetPomodoro()
+  )
+  registerValidatedHandler(
+    IPC_CHANNELS.POMODORO_UPDATE_CONFIG,
+    PomodoroConfigSchema,
+    (input) => {
+      const nextState = updatePomodoroConfig(input)
+      const status = getSettingsStatus()
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) {
+          win.webContents.send(IPC_CHANNELS.SETTINGS_UPDATED, status)
+        }
+      }
+      return nextState
+    }
   )
 }
