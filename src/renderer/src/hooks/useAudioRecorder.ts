@@ -291,6 +291,7 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   const playRecording = useCallback(() => {
     if (!objectUrlRef.current) return
     stopPlayback()
+    setError(null)
 
     const audio = new Audio(objectUrlRef.current)
     playbackAudioRef.current = audio
@@ -300,10 +301,15 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     }
     audio.onerror = () => {
       setIsPlayingRecording(false)
+      playbackAudioRef.current = null
       setError(t.playbackError)
     }
     setIsPlayingRecording(true)
-    void audio.play()
+    void audio.play().catch(() => {
+      setIsPlayingRecording(false)
+      playbackAudioRef.current = null
+      setError(t.playbackError)
+    })
   }, [stopPlayback, t.playbackError])
 
   useEffect(() => {

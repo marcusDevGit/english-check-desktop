@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   MessageSquare,
   Mic,
+  RotateCcw,
   Send,
   Sparkles,
   Square,
@@ -10,46 +11,53 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type {
+  ActivityAttemptRecord,
   ActivityPayload,
   AppLanguage,
-  RoleplayMessage
+  RoleplayChatItem
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import { AttemptHistoryPanel } from './AttemptHistoryPanel'
+import { PlaybackRecordingButton } from './PlaybackRecordingButton'
 
 type RoleplayPayload = Extract<ActivityPayload, { type: 'roleplay' }>
-
-export interface RoleplayChatItem extends RoleplayMessage {
-  feedback?: string
-}
 
 interface RoleplayStepProps {
   language: AppLanguage
   payload: RoleplayPayload
+  attempts?: ActivityAttemptRecord[]
   history: RoleplayChatItem[]
   achievedObjectives: string[]
   isRecording: boolean
+  isPlayingRecording: boolean
   hasRecording: boolean
   isSubmitting: boolean
   onSpeakLine: (text: string) => void
   onToggleRecording: () => void
+  onTogglePlayback: () => void
   onSendTextTurn: (message: string) => void
   onSendVoiceTurn: () => void
   onFinishRoleplay: () => void
+  onRestartRoleplay?: () => void
 }
 
 export function RoleplayStep({
   language,
   payload,
+  attempts = [],
   history,
   achievedObjectives,
   isRecording,
+  isPlayingRecording,
   hasRecording,
   isSubmitting,
   onSpeakLine,
   onToggleRecording,
+  onTogglePlayback,
   onSendTextTurn,
   onSendVoiceTurn,
-  onFinishRoleplay
+  onFinishRoleplay,
+  onRestartRoleplay
 }: RoleplayStepProps) {
   const t = getTranslations(language).tracks
   const isPt = language === 'pt-BR'
@@ -188,29 +196,53 @@ export function RoleplayStep({
         </button>
 
         {hasRecording && !isRecording && (
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={onSendVoiceTurn}
-            className="flex items-center gap-1 rounded-xl bg-secondary-container px-3 py-2 text-xs font-semibold text-on-secondary-container"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{t.sendVoiceTurn}</span>
-          </button>
+          <>
+            <PlaybackRecordingButton
+              language={language}
+              isPlaying={isPlayingRecording}
+              onToggle={onTogglePlayback}
+            />
+
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={onSendVoiceTurn}
+              className="flex items-center gap-1 rounded-xl bg-secondary-container px-3 py-2 text-xs font-semibold text-on-secondary-container"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{t.sendVoiceTurn}</span>
+            </button>
+          </>
         )}
 
         {history.some((m) => m.role === 'user') && (
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={onFinishRoleplay}
-            className="flex items-center gap-1 rounded-xl border border-secondary/50 bg-secondary-container/25 px-3.5 py-2 text-xs font-semibold text-secondary hover:bg-secondary-container/40"
-          >
-            <Award className="h-3.5 w-3.5" />
-            <span>{t.finishRoleplay}</span>
-          </button>
+          <>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={onFinishRoleplay}
+              className="flex items-center gap-1 rounded-xl border border-secondary/50 bg-secondary-container/25 px-3.5 py-2 text-xs font-semibold text-secondary hover:bg-secondary-container/40"
+            >
+              <Award className="h-3.5 w-3.5" />
+              <span>{t.finishRoleplay}</span>
+            </button>
+
+            {onRestartRoleplay && (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={onRestartRoleplay}
+                className="flex items-center gap-1 rounded-xl bg-surface-container px-3 py-2 text-xs font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>{t.restartRoleplayBtn}</span>
+              </button>
+            )}
+          </>
         )}
       </div>
+
+      <AttemptHistoryPanel language={language} attempts={attempts} />
     </div>
   )
 }

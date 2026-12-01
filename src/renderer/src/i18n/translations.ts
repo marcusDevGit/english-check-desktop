@@ -275,6 +275,9 @@ export interface Translations {
     customGenerateBtn: string
     customGeneratingBtn: string
     closeCustomModal: string
+    savedHistoryLabel: string
+    attemptLabel: string
+    restartRoleplayBtn: string
   }
 }
 
@@ -558,7 +561,10 @@ const PT_BR: Translations = {
     customCancel: 'Cancelar',
     customGenerateBtn: 'Gerar Trilha Completa',
     customGeneratingBtn: 'Gerando trilha com IA...',
-    closeCustomModal: 'Fechar modal de trilha personalizada'
+    closeCustomModal: 'Fechar modal de trilha personalizada',
+    savedHistoryLabel: 'Histórico salvo',
+    attemptLabel: 'Tentativa',
+    restartRoleplayBtn: 'Reiniciar diálogo'
   }
 }
 
@@ -842,7 +848,10 @@ const EN: Translations = {
     customCancel: 'Cancel',
     customGenerateBtn: 'Generate Full Track',
     customGeneratingBtn: 'Generating track with AI...',
-    closeCustomModal: 'Close custom track modal'
+    closeCustomModal: 'Close custom track modal',
+    savedHistoryLabel: 'Saved history',
+    attemptLabel: 'Attempt',
+    restartRoleplayBtn: 'Restart dialogue'
   }
 }
 

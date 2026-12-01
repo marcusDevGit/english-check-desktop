@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type {
+  ActivityAttemptData,
   AnalyzePronunciationResponse,
   AppLanguage,
   CheckGrammarResponse,
   EvaluateOpenQaResponse,
   LearningTrackProgress,
   LessonActivityRecord,
-  LessonSummary
+  LessonSummary,
+  RoleplayChatItem
 } from '../../../../shared/ipc-contracts'
 import { useAudioRecorder } from '../../hooks/useAudioRecorder'
 import { useSpeechSynthesis } from '../../hooks/useSpeechSynthesis'
@@ -15,7 +17,7 @@ import { CheatSheetStep } from './CheatSheetStep'
 import { LessonHeaderStepper } from './LessonHeaderStepper'
 import { MicroWritingStep } from './MicroWritingStep'
 import { OpenQaStep } from './OpenQaStep'
-import { RoleplayStep, type RoleplayChatItem } from './RoleplayStep'
+import { RoleplayStep } from './RoleplayStep'
 
 interface LessonPlayerViewProps {
   language: AppLanguage
@@ -56,13 +58,18 @@ export function LessonPlayerView({
   const { stopSpeaking } = tts
 
   const activeActivity = activities[stepIndex] ?? null
+  const activeActivityRef = useRef<LessonActivityRecord | null>(activeActivity)
+  activeActivityRef.current = activeActivity
 
   useEffect(() => {
     setActivities(lesson.activities)
+  }, [lesson.activities])
+
+  useEffect(() => {
     setViewPhase('cheat_sheet')
     setStepIndex(0)
     setEarnedXpNotice(null)
-  }, [lesson.id, lesson.activities])
+  }, [lesson.id])
 
   useEffect(() => {
     clearRecording()
@@ -71,23 +78,43 @@ export function LessonPlayerView({
     setSpeechResult(null)
     setOpenQaResult(null)
     setWritingResult(null)
+    setRoleplayHistory([])
+    setAchievedObjectives([])
+    setLatestRoleplayScore(80)
 
-    if (activeActivity?.payload.type === 'roleplay') {
-      setRoleplayHistory([
-        { role: 'assistant', content: activeActivity.payload.openingLine }
-      ])
+    const current = activeActivityRef.current
+    if (!current) return
+
+    const latestAttempt = current.attempts[0]?.data
+    if (
+      latestAttempt?.type === 'shadowing' ||
+      latestAttempt?.type === 'listening_repeat'
+    ) {
+      setSpeechResult(latestAttempt.result)
+    } else if (latestAttempt?.type === 'open_qa') {
+      setOpenQaResult(latestAttempt.result)
+    } else if (latestAttempt?.type === 'micro_writing') {
+      setWritingResult(latestAttempt.result)
+    } else if (latestAttempt?.type === 'roleplay') {
+      setRoleplayHistory(latestAttempt.history)
+      setAchievedObjectives(latestAttempt.achievedObjectives)
+      setLatestRoleplayScore(Math.round(latestAttempt.suggestedScore))
+    } else if (current.payload.type === 'roleplay') {
+      setRoleplayHistory([{ role: 'assistant', content: current.payload.openingLine }])
       setAchievedObjectives([])
-      setLatestRoleplayScore(activeActivity.score ?? 80)
+      setLatestRoleplayScore(current.score ?? 80)
     }
-  }, [activeActivity?.id, activeActivity?.payload, activeActivity?.score, clearRecording, stopSpeaking])
+  }, [activeActivity?.id, clearRecording, stopSpeaking])
 
   const markActivityCompleted = async (
     activityId: number,
-    score: number
+    score: number,
+    attempt?: ActivityAttemptData
   ): Promise<void> => {
     const completion = await window.englishChecks.completeLessonActivity({
       activityId,
-      score
+      score,
+      attempt
     })
     if (completion.ok) {
       setActivities((prev) =>
@@ -129,7 +156,10 @@ export function LessonPlayerView({
         return
       }
       setSpeechResult(res.data)
-      await markActivityCompleted(activeActivity.id, res.data.overallScore)
+      await markActivityCompleted(activeActivity.id, res.data.overallScore, {
+        type: payload.type,
+        result: res.data
+      })
     })
   }
 
@@ -152,7 +182,10 @@ export function LessonPlayerView({
         return
       }
       setOpenQaResult(res.data)
-      await markActivityCompleted(activeActivity.id, res.data.score)
+      await markActivityCompleted(activeActivity.id, res.data.score, {
+        type: 'open_qa',
+        result: res.data
+      })
     })
   }
 
@@ -169,7 +202,11 @@ export function LessonPlayerView({
         return
       }
       setWritingResult(res.data)
-      await markActivityCompleted(activeActivity.id, res.data.naturalnessScore)
+      await markActivityCompleted(activeActivity.id, res.data.naturalnessScore, {
+        type: 'micro_writing',
+        draft,
+        result: res.data
+      })
     })
   }
 
@@ -208,6 +245,17 @@ export function LessonPlayerView({
     })
   }
 
+  const handleRestartRoleplay = (): void => {
+    if (!activeActivity || activeActivity.payload.type !== 'roleplay') return
+    setRoleplayHistory([
+      { role: 'assistant', content: activeActivity.payload.openingLine }
+    ])
+    setAchievedObjectives([])
+    setLatestRoleplayScore(80)
+    clearRecording()
+    setErrorMsg(null)
+  }
+
   const handleSpeakToggle = (text: string): void => {
     if (tts.isSpeaking) {
       tts.stopSpeaking()
@@ -215,6 +263,16 @@ export function LessonPlayerView({
       tts.speak(text, 'US', 0.95)
     }
   }
+
+  const handleTogglePlayback = (): void => {
+    if (recorder.isPlayingRecording) {
+      recorder.stopPlayback()
+    } else {
+      recorder.playRecording()
+    }
+  }
+
+  const visibleError = errorMsg ?? recorder.error
 
   return (
     <div className="flex h-full w-full flex-col gap-3 overflow-hidden p-3">
@@ -235,9 +293,9 @@ export function LessonPlayerView({
         }}
       />
 
-      {errorMsg && (
+      {visibleError && (
         <div className="rounded-xl border border-error/40 bg-error-container/20 px-3.5 py-2 text-xs text-error">
-          {errorMsg}
+          {visibleError}
         </div>
       )}
 
@@ -262,6 +320,7 @@ export function LessonPlayerView({
               key={activeActivity.id}
               language={language}
               payload={activeActivity.payload}
+              attempts={activeActivity.attempts}
               isSpeaking={tts.isSpeaking}
               isRecording={recorder.isRecording}
               isPlayingRecording={recorder.isPlayingRecording}
@@ -271,11 +330,7 @@ export function LessonPlayerView({
               hasNextStep={stepIndex < activities.length - 1}
               onSpeakToggle={handleSpeakToggle}
               onToggleRecording={() => void recorder.toggleRecording()}
-              onTogglePlayback={() =>
-                recorder.isPlayingRecording
-                  ? recorder.stopPlayback()
-                  : recorder.playRecording()
-              }
+              onTogglePlayback={handleTogglePlayback}
               onAnalyze={handleAnalyzeAudioStep}
               onNextStep={() => setStepIndex((i) => i + 1)}
             />
@@ -288,13 +343,16 @@ export function LessonPlayerView({
               key={activeActivity.id}
               language={language}
               payload={activeActivity.payload}
+              attempts={activeActivity.attempts}
               isRecording={recorder.isRecording}
+              isPlayingRecording={recorder.isPlayingRecording}
               hasRecording={Boolean(recorder.audioBytes)}
               isSubmitting={isSubmitting}
               result={openQaResult}
               hasNextStep={stepIndex < activities.length - 1}
               onSpeakChip={(chip) => tts.speak(chip, 'US', 0.95)}
               onToggleRecording={() => void recorder.toggleRecording()}
+              onTogglePlayback={handleTogglePlayback}
               onAnalyze={handleAnalyzeOpenQa}
               onNextStep={() => setStepIndex((i) => i + 1)}
             />
@@ -307,6 +365,12 @@ export function LessonPlayerView({
               key={activeActivity.id}
               language={language}
               payload={activeActivity.payload}
+              initialDraft={
+                activeActivity.attempts[0]?.data.type === 'micro_writing'
+                  ? activeActivity.attempts[0].data.draft
+                  : ''
+              }
+              attempts={activeActivity.attempts}
               isSubmitting={isSubmitting}
               result={writingResult}
               hasNextStep={stepIndex < activities.length - 1}
@@ -322,20 +386,29 @@ export function LessonPlayerView({
               key={activeActivity.id}
               language={language}
               payload={activeActivity.payload}
+              attempts={activeActivity.attempts}
               history={roleplayHistory}
               achievedObjectives={achievedObjectives}
               isRecording={recorder.isRecording}
+              isPlayingRecording={recorder.isPlayingRecording}
               hasRecording={Boolean(recorder.audioBytes)}
               isSubmitting={isSubmitting}
               onSpeakLine={(text) => tts.speak(text, 'US', 0.95)}
               onToggleRecording={() => void recorder.toggleRecording()}
+              onTogglePlayback={handleTogglePlayback}
               onSendTextTurn={(msg) => handleRoleplayTurn(msg)}
               onSendVoiceTurn={() => handleRoleplayTurn(undefined)}
               onFinishRoleplay={() =>
                 void runWithSubmissionGuard(() =>
-                  markActivityCompleted(activeActivity.id, latestRoleplayScore)
+                  markActivityCompleted(activeActivity.id, latestRoleplayScore, {
+                    type: 'roleplay',
+                    history: roleplayHistory,
+                    achievedObjectives,
+                    suggestedScore: latestRoleplayScore
+                  })
                 )
               }
+              onRestartRoleplay={handleRestartRoleplay}
             />
           )}
       </section>
