@@ -1,12 +1,27 @@
 import { app, safeStorage } from 'electron'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { AppLanguageSchema, type AppLanguage, type SettingsStatus } from '../../shared/ipc-contracts'
+import { z } from 'zod'
+import {
+  AppLanguageSchema,
+  DEFAULT_GEMINI_FALLBACK_MODEL,
+  DEFAULT_GEMINI_MODEL,
+  GeminiModelIdSchema,
+  type AppLanguage,
+  type SaveAiSettingsRequest,
+  type SettingsStatus
+} from '../../shared/ipc-contracts'
 
-const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash'
 const DEFAULT_LANGUAGE: AppLanguage = 'pt-BR'
 const KEY_FILENAME = 'gemini-key.enc'
 const PREFERENCES_FILENAME = 'preferences.json'
+
+const UserPreferencesSchema = z.object({
+  language: AppLanguageSchema.optional(),
+  model: GeminiModelIdSchema.optional(),
+  fallbackModel: GeminiModelIdSchema.nullable().optional()
+})
+type UserPreferences = z.infer<typeof UserPreferencesSchema>
 
 let devEnvLoaded = false
 
@@ -30,6 +45,24 @@ function getUserDataFilePath(filename: string): string {
   return join(userDataDir, filename)
 }
 
+function readUserPreferences(): UserPreferences {
+  const prefsPath = getUserDataFilePath(PREFERENCES_FILENAME)
+  if (!existsSync(prefsPath)) return {}
+
+  try {
+    const raw = JSON.parse(readFileSync(prefsPath, 'utf-8')) as unknown
+    const parsed = UserPreferencesSchema.safeParse(raw)
+    return parsed.success ? parsed.data : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeUserPreferences(nextPrefs: UserPreferences): void {
+  const prefsPath = getUserDataFilePath(PREFERENCES_FILENAME)
+  writeFileSync(prefsPath, JSON.stringify(nextPrefs, null, 2), 'utf-8')
+}
+
 function readEncryptedApiKey(): string | null {
   if (!safeStorage.isEncryptionAvailable()) return null
   const keyPath = getUserDataFilePath(KEY_FILENAME)
@@ -45,27 +78,66 @@ function readEncryptedApiKey(): string | null {
 }
 
 export function getAppLanguage(): AppLanguage {
-  const prefsPath = getUserDataFilePath(PREFERENCES_FILENAME)
-  if (!existsSync(prefsPath)) return DEFAULT_LANGUAGE
-
-  try {
-    const raw = JSON.parse(readFileSync(prefsPath, 'utf-8')) as { language?: unknown }
-    const parsed = AppLanguageSchema.safeParse(raw.language)
-    return parsed.success ? parsed.data : DEFAULT_LANGUAGE
-  } catch {
-    return DEFAULT_LANGUAGE
-  }
+  return readUserPreferences().language ?? DEFAULT_LANGUAGE
 }
 
 export function saveAppLanguage(language: AppLanguage): SettingsStatus {
-  const prefsPath = getUserDataFilePath(PREFERENCES_FILENAME)
-  writeFileSync(prefsPath, JSON.stringify({ language }, null, 2), 'utf-8')
+  const current = readUserPreferences()
+  writeUserPreferences({ ...current, language })
   return getSettingsStatus()
 }
 
+export function getGeminiModelConfig(): {
+  model: string
+  fallbackModel: string | null
+  modelSource: 'preferences' | 'env' | 'default'
+} {
+  const prefs = readUserPreferences()
+  let model = DEFAULT_GEMINI_MODEL
+  let modelSource: 'preferences' | 'env' | 'default' = 'default'
+
+  if (prefs.model) {
+    model = prefs.model
+    modelSource = 'preferences'
+  } else {
+    loadDevEnvOnce()
+    const envModel = process.env['GEMINI_MODEL']?.trim()
+    if (envModel) {
+      model = envModel
+      modelSource = 'env'
+    }
+  }
+
+  let fallbackModel: string | null
+  if (prefs.fallbackModel !== undefined) {
+    fallbackModel = prefs.fallbackModel === model ? null : prefs.fallbackModel
+  } else {
+    fallbackModel =
+      DEFAULT_GEMINI_FALLBACK_MODEL && DEFAULT_GEMINI_FALLBACK_MODEL !== model
+        ? DEFAULT_GEMINI_FALLBACK_MODEL
+        : null
+  }
+
+  return { model, fallbackModel, modelSource }
+}
+
 export function getGeminiModel(): string {
-  loadDevEnvOnce()
-  return process.env['GEMINI_MODEL']?.trim() || DEFAULT_GEMINI_MODEL
+  return getGeminiModelConfig().model
+}
+
+export function saveAiSettings(input: SaveAiSettingsRequest): SettingsStatus {
+  const current = readUserPreferences()
+  const normalizedFallback =
+    input.fallbackModel && input.fallbackModel !== input.model
+      ? input.fallbackModel
+      : null
+
+  writeUserPreferences({
+    ...current,
+    model: input.model,
+    fallbackModel: normalizedFallback
+  })
+  return getSettingsStatus()
 }
 
 export function getGeminiApiKey(): string | null {
@@ -84,12 +156,16 @@ export function getGeminiApiKey(): string | null {
 export function getSettingsStatus(): SettingsStatus {
   const safeStorageAvailable = safeStorage.isEncryptionAvailable()
   const language = getAppLanguage()
+  const { model, fallbackModel, modelSource } = getGeminiModelConfig()
   const storedKey = readEncryptedApiKey()
+
   if (storedKey) {
     return {
       hasApiKey: true,
       source: 'safeStorage',
-      model: getGeminiModel(),
+      model,
+      fallbackModel,
+      modelSource,
       safeStorageAvailable,
       language
     }
@@ -101,7 +177,9 @@ export function getSettingsStatus(): SettingsStatus {
       return {
         hasApiKey: true,
         source: 'env',
-        model: getGeminiModel(),
+        model,
+        fallbackModel,
+        modelSource,
         safeStorageAvailable,
         language
       }
@@ -111,7 +189,9 @@ export function getSettingsStatus(): SettingsStatus {
   return {
     hasApiKey: false,
     source: 'none',
-    model: getGeminiModel(),
+    model,
+    fallbackModel,
+    modelSource,
     safeStorageAvailable,
     language
   }

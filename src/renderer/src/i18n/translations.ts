@@ -64,6 +64,16 @@ export interface Translations {
     backupRunning: string
     backupExportSuccess: string
     backupRestoreSuccess: string
+    primaryModelLabel: string
+    fallbackModelLabel: string
+    fallbackDisabledOption: string
+    customModelOption: string
+    customModelPlaceholder: string
+    applyCustomModelBtn: string
+    modelFallbackHint: string
+    modelSavedSuccess: string
+    detectModelsBtn: string
+    detectingModelsBtn: string
   }
   lab: {
     defaultMic: string
@@ -351,7 +361,17 @@ const PT_BR: Translations = {
     cancelRestoreBtn: 'Cancelar',
     backupRunning: 'Processando backup...',
     backupExportSuccess: 'Backup exportado com sucesso',
-    backupRestoreSuccess: 'Banco restaurado com sucesso'
+    backupRestoreSuccess: 'Banco restaurado com sucesso',
+    primaryModelLabel: 'Modelo principal',
+    fallbackModelLabel: 'Fallback automático em cota (429)',
+    fallbackDisabledOption: 'Desativado',
+    customModelOption: 'Outro modelo (ID personalizado)...',
+    customModelPlaceholder: 'Ex.: gemini-2.5-flash',
+    applyCustomModelBtn: 'Aplicar',
+    modelFallbackHint: 'Se o modelo principal atingir limite de cota (429) ou 404, o app tenta automaticamente o modelo de fallback.',
+    modelSavedSuccess: 'Configuração de modelo Gemini atualizada.',
+    detectModelsBtn: 'Detectar modelos',
+    detectingModelsBtn: 'Detectando...'
   },
   lab: {
     defaultMic: 'Microfone padrão',
@@ -649,7 +669,17 @@ const EN: Translations = {
     cancelRestoreBtn: 'Cancel',
     backupRunning: 'Processing backup...',
     backupExportSuccess: 'Backup exported successfully',
-    backupRestoreSuccess: 'Database restored successfully'
+    backupRestoreSuccess: 'Database restored successfully',
+    primaryModelLabel: 'Primary model',
+    fallbackModelLabel: 'Automatic quota fallback (429)',
+    fallbackDisabledOption: 'Disabled',
+    customModelOption: 'Custom model ID...',
+    customModelPlaceholder: 'e.g., gemini-2.5-flash',
+    applyCustomModelBtn: 'Apply',
+    modelFallbackHint: 'If the primary model hits quota (429) or 404, the app automatically retries with the fallback model.',
+    modelSavedSuccess: 'Gemini model configuration updated.',
+    detectModelsBtn: 'Detect models',
+    detectingModelsBtn: 'Detecting...'
   },
   lab: {
     defaultMic: 'Default Microphone',

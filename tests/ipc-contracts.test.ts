@@ -8,9 +8,11 @@ import {
   CompleteLessonActivityRequestSchema,
   DatabaseBackupPayloadSchema,
   ExportBackupRequestSchema,
+  GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
   LessonActivityRecordSchema,
   RoleplayTurnRequestSchema,
+  SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
   Uint8ArraySchema
 } from '../src/shared/ipc-contracts.ts'
@@ -212,5 +214,39 @@ describe('IPC Zod Contracts', () => {
       }
     })
     assert.equal(unsupportedVersion.success, false)
+  })
+
+  it('validates SaveAiSettingsRequestSchema model and optional fallback IDs', () => {
+    assert.equal(
+      SaveAiSettingsRequestSchema.safeParse({
+        model: 'gemini-3.8-flash',
+        fallbackModel: 'gemini-2.5-flash'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      SaveAiSettingsRequestSchema.safeParse({
+        model: 'gemini-2.5-pro',
+        fallbackModel: null
+      }).success,
+      true
+    )
+
+    assert.equal(
+      SaveAiSettingsRequestSchema.safeParse({
+        model: 'invalid model with spaces',
+        fallbackModel: null
+      }).success,
+      false
+    )
+
+    assert.equal(
+      GeminiModelInfoSchema.safeParse({
+        id: 'gemini-3.8-flash',
+        displayName: 'Gemini 3.8 Flash'
+      }).success,
+      true
+    )
   })
 })

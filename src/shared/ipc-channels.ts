@@ -35,6 +35,8 @@ export const IPC_CHANNELS = {
   SETTINGS_SAVE_API_KEY: 'settings:save-api-key',
   SETTINGS_CLEAR_API_KEY: 'settings:clear-api-key',
   SETTINGS_SAVE_LANGUAGE: 'settings:save-language',
+  SETTINGS_SAVE_AI_SETTINGS: 'settings:save-ai-settings',
+  SETTINGS_LIST_GEMINI_MODELS: 'settings:list-gemini-models',
   SETTINGS_UPDATED: 'settings:updated'
 } as const
 

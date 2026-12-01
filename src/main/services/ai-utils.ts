@@ -44,6 +44,24 @@ export function isTransientNetworkError(error: unknown): boolean {
   )
 }
 
+export function isQuotaOrModelUnavailableError(error: unknown): boolean {
+  const details = extractErrorDetails(error).toLowerCase()
+  const isBillingDepleted =
+    details.includes('402') || details.includes('depleted') || details.includes('billing')
+  if (isBillingDepleted) {
+    return false
+  }
+
+  return (
+    details.includes('429') ||
+    details.includes('rate_limit') ||
+    details.includes('resource_exhausted') ||
+    details.includes('quota') ||
+    details.includes('404') ||
+    details.includes('not_found')
+  )
+}
+
 export async function withTransientRetry<T>(
   fn: () => Promise<T>,
   delayMs = 600
@@ -59,8 +77,42 @@ export async function withTransientRetry<T>(
   }
 }
 
-export function formatGeminiError(error: unknown, language: AppLanguage): Error {
+export async function withModelFallback<T>(options: {
+  primaryModel: string
+  fallbackModel: string | null
+  execute: (model: string) => Promise<T>
+  retryDelayMs?: number
+}): Promise<{ value: T; usedModel: string; usedFallback: boolean }> {
+  const delayMs = options.retryDelayMs ?? 600
+  try {
+    const value = await withTransientRetry(
+      () => options.execute(options.primaryModel),
+      delayMs
+    )
+    return { value, usedModel: options.primaryModel, usedFallback: false }
+  } catch (primaryError) {
+    const fallback = options.fallbackModel?.trim() || null
+    const canFallback =
+      Boolean(fallback) &&
+      fallback !== options.primaryModel &&
+      isQuotaOrModelUnavailableError(primaryError)
+
+    if (!canFallback || !fallback) {
+      throw primaryError
+    }
+
+    const value = await withTransientRetry(() => options.execute(fallback), delayMs)
+    return { value, usedModel: fallback, usedFallback: true }
+  }
+}
+
+export function formatGeminiError(
+  error: unknown,
+  language: AppLanguage,
+  modelName?: string
+): Error {
   const raw = extractErrorDetails(error)
+  const lower = raw.toLowerCase()
   const isPt = language === 'pt-BR'
 
   if (isTransientNetworkError(error)) {
@@ -70,11 +122,23 @@ export function formatGeminiError(error: unknown, language: AppLanguage): Error 
         : 'Connection failed while reaching Gemini API (network or timeout). Check your internet and try again.'
     )
   }
-  if (raw.includes('402') || raw.includes('RESOURCE_EXHAUSTED') || raw.includes('depleted')) {
+  if (raw.includes('402') || lower.includes('depleted') || lower.includes('billing')) {
     return new Error(
       isPt
         ? 'Créditos da Gemini API esgotados (402). Verifique seu projeto/faturamento no Google AI Studio ou troque a chave em Configurações.'
         : 'Gemini API credits depleted (402). Check billing in Google AI Studio or update your key in Settings.'
+    )
+  }
+  if (
+    raw.includes('429') ||
+    raw.includes('RATE_LIMIT') ||
+    raw.includes('RESOURCE_EXHAUSTED') ||
+    lower.includes('quota')
+  ) {
+    return new Error(
+      isPt
+        ? 'Limite de requisições/cota da Gemini API atingido (429). Configure um modelo de fallback ou tente outro modelo em Configurações.'
+        : 'Gemini API rate limit or quota reached (429). Configure a fallback model or switch models in Settings.'
     )
   }
   if (
@@ -90,17 +154,11 @@ export function formatGeminiError(error: unknown, language: AppLanguage): Error 
     )
   }
   if (raw.includes('404') || raw.includes('NOT_FOUND')) {
+    const modelSuffix = modelName ? ` (${modelName})` : ''
     return new Error(
       isPt
-        ? 'Modelo Gemini não encontrado (404). Verifique o modelo configurado (ex.: gemini-3.8-flash).'
-        : 'Gemini model not found (404). Verify the active model (e.g., gemini-3.8-flash).'
-    )
-  }
-  if (raw.includes('429') || raw.includes('RATE_LIMIT') || raw.toLowerCase().includes('quota')) {
-    return new Error(
-      isPt
-        ? 'Limite de requisições da Gemini API atingido (429). Aguarde alguns segundos e tente novamente.'
-        : 'Gemini API rate limit reached (429). Wait a few seconds and try again.'
+        ? `Modelo Gemini${modelSuffix} não encontrado (404). Selecione outro modelo disponível nas Configurações.`
+        : `Gemini model${modelSuffix} not found (404). Select another available model in Settings.`
     )
   }
 
