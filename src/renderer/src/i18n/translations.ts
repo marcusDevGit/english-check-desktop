@@ -53,6 +53,17 @@ export interface Translations {
     keySavedSuccess: string
     keyClearedSuccess: string
     languageSavedSuccess: string
+    backupTitle: string
+    backupHelp: string
+    exportDbBtn: string
+    exportJsonBtn: string
+    restoreBackupBtn: string
+    confirmRestorePrompt: string
+    confirmRestoreBtn: string
+    cancelRestoreBtn: string
+    backupRunning: string
+    backupExportSuccess: string
+    backupRestoreSuccess: string
   }
   lab: {
     defaultMic: string
@@ -329,7 +340,18 @@ const PT_BR: Translations = {
     saving: 'Salvando...',
     keySavedSuccess: 'Gemini API Key criptografada e salva com sucesso via Windows DPAPI.',
     keyClearedSuccess: 'Chave armazenada localmente removida.',
-    languageSavedSuccess: 'Idioma atualizado com sucesso.'
+    languageSavedSuccess: 'Idioma atualizado com sucesso.',
+    backupTitle: 'Backup e Restauração Local',
+    backupHelp: 'Exporte ou restaure sessões, trilhas, histórico de lições e erros fonéticos (.db ou .json). Sua chave Gemini nunca é exportada.',
+    exportDbBtn: 'Exportar .db',
+    exportJsonBtn: 'Exportar .json',
+    restoreBackupBtn: 'Restaurar Backup',
+    confirmRestorePrompt: 'Isso substituirá os dados de estudo atuais pelo arquivo escolhido. Deseja continuar?',
+    confirmRestoreBtn: 'Escolher arquivo e restaurar',
+    cancelRestoreBtn: 'Cancelar',
+    backupRunning: 'Processando backup...',
+    backupExportSuccess: 'Backup exportado com sucesso',
+    backupRestoreSuccess: 'Banco restaurado com sucesso'
   },
   lab: {
     defaultMic: 'Microfone padrão',
@@ -616,7 +638,18 @@ const EN: Translations = {
     saving: 'Saving...',
     keySavedSuccess: 'Gemini API Key encrypted and saved via Windows DPAPI.',
     keyClearedSuccess: 'Stored API key removed.',
-    languageSavedSuccess: 'Language updated successfully.'
+    languageSavedSuccess: 'Language updated successfully.',
+    backupTitle: 'Local Backup & Restore',
+    backupHelp: 'Export or restore sessions, tracks, lesson history, and phoneme errors (.db or .json). Your Gemini API key is never exported.',
+    exportDbBtn: 'Export .db',
+    exportJsonBtn: 'Export .json',
+    restoreBackupBtn: 'Restore Backup',
+    confirmRestorePrompt: 'This replaces current study data with the selected backup file. Continue?',
+    confirmRestoreBtn: 'Choose file & restore',
+    cancelRestoreBtn: 'Cancel',
+    backupRunning: 'Processing backup...',
+    backupExportSuccess: 'Backup exported successfully',
+    backupRestoreSuccess: 'Database restored successfully'
   },
   lab: {
     defaultMic: 'Default Microphone',

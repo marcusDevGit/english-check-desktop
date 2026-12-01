@@ -5,6 +5,7 @@ import {
   type CheckGrammarResponse,
   type EvaluateOpenQaResponse
 } from './ai-response-contracts.ts'
+import type { BackupActionResult, ExportBackupRequest } from './backup-contracts.ts'
 import { IPC_CHANNELS } from './ipc-channels.ts'
 import {
   CefrLevelSchema,
@@ -18,6 +19,7 @@ import {
 export { IPC_CHANNELS }
 export type { IpcChannel } from './ipc-channels.ts'
 export * from './ai-response-contracts.ts'
+export * from './backup-contracts.ts'
 export * from './tracks-contracts.ts'
 
 /**
@@ -317,6 +319,10 @@ export interface EnglishChecksApi {
     payload: UpdatePracticeReviewRequest
   ) => Promise<IpcResult<PracticeItem>>
   getPhonemeErrors: () => Promise<IpcResult<PhonemeError[]>>
+  exportDatabaseBackup: (
+    payload: ExportBackupRequest
+  ) => Promise<IpcResult<BackupActionResult>>
+  restoreDatabaseBackup: () => Promise<IpcResult<BackupActionResult>>
   toggleQuickCheck: () => Promise<IpcResult<{ visible: boolean }>>
   hideQuickCheck: () => Promise<IpcResult<void>>
   minimizeWindow: () => Promise<IpcResult<void>>
