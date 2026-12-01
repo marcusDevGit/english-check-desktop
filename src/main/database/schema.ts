@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 export const studySessions = sqliteTable('study_sessions', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -60,6 +60,30 @@ export const lessonActivities = sqliteTable(
     uniqueIndex('lesson_activities_lesson_step_idx').on(
       table.lessonId,
       table.stepOrder
+    )
+  ]
+)
+
+export const lessonActivityAttempts = sqliteTable(
+  'lesson_activity_attempts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    activityId: integer('activity_id')
+      .notNull()
+      .references(() => lessonActivities.id, { onDelete: 'cascade' }),
+    activityType: text('activity_type', {
+      enum: ['shadowing', 'listening_repeat', 'open_qa', 'micro_writing', 'roleplay']
+    }).notNull(),
+    payloadJson: text('payload_json').notNull(),
+    score: integer('score').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString())
+  },
+  (table) => [
+    index('lesson_activity_attempts_activity_created_idx').on(
+      table.activityId,
+      table.createdAt
     )
   ]
 )

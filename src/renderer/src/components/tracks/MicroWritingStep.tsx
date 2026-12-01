@@ -1,17 +1,21 @@
 import { ArrowRight, Loader2, Sparkles } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type {
+  ActivityAttemptRecord,
   ActivityPayload,
   AppLanguage,
   CheckGrammarResponse
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import { AttemptHistoryPanel } from './AttemptHistoryPanel'
 
 type MicroWritingPayload = Extract<ActivityPayload, { type: 'micro_writing' }>
 
 interface MicroWritingStepProps {
   language: AppLanguage
   payload: MicroWritingPayload
+  initialDraft?: string
+  attempts?: ActivityAttemptRecord[]
   isSubmitting: boolean
   result: CheckGrammarResponse | null
   hasNextStep: boolean
@@ -22,6 +26,8 @@ interface MicroWritingStepProps {
 export function MicroWritingStep({
   language,
   payload,
+  initialDraft = '',
+  attempts = [],
   isSubmitting,
   result,
   hasNextStep,
@@ -30,8 +36,12 @@ export function MicroWritingStep({
 }: MicroWritingStepProps) {
   const t = getTranslations(language).tracks
   const isPt = language === 'pt-BR'
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initialDraft)
   const [showSample, setShowSample] = useState(false)
+
+  useEffect(() => {
+    setDraft(initialDraft)
+  }, [initialDraft])
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
@@ -147,6 +157,8 @@ export function MicroWritingStep({
           ))}
         </div>
       )}
+
+      <AttemptHistoryPanel language={language} attempts={attempts} />
     </div>
   )
 }

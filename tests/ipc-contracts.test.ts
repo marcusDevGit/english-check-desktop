@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  ActivityAttemptDataSchema,
   AnalyzePronunciationRequestSchema,
   CheckGrammarRequestSchema,
+  CompleteLessonActivityRequestSchema,
   GenerateCustomTrackRequestSchema,
+  LessonActivityRecordSchema,
   RoleplayTurnRequestSchema,
   SaveApiKeyRequestSchema,
   Uint8ArraySchema
@@ -86,5 +89,71 @@ describe('IPC Zod Contracts', () => {
       SaveApiKeyRequestSchema.safeParse({ apiKey: 'AIzaSyDummyExampleKey12345' }).success,
       true
     )
+  })
+
+  it('validates discriminated activity attempts and backward-compatible completion requests', () => {
+    const legacyCompletion = CompleteLessonActivityRequestSchema.safeParse({
+      activityId: 4,
+      score: 88
+    })
+    assert.equal(legacyCompletion.success, true)
+
+    const microWritingAttempt = CompleteLessonActivityRequestSchema.safeParse({
+      activityId: 4,
+      score: 91,
+      attempt: {
+        type: 'micro_writing',
+        draft: 'We should decouple the webhook worker before Friday.',
+        result: {
+          naturalnessScore: 91,
+          correctedText: 'We should decouple the webhook worker before Friday.',
+          naturalAlternatives: [{ label: 'Concise', text: 'Let us decouple the webhook worker by Friday.' }],
+          explanations: [{ rule: 'Clarity', detail: 'Natural and direct technical phrasing.' }]
+        }
+      }
+    })
+    assert.equal(microWritingAttempt.success, true)
+
+    const invalidEmptyDraft = ActivityAttemptDataSchema.safeParse({
+      type: 'micro_writing',
+      draft: '   ',
+      result: {
+        naturalnessScore: 70,
+        correctedText: 'Sample text',
+        naturalAlternatives: [],
+        explanations: []
+      }
+    })
+    assert.equal(invalidEmptyDraft.success, false)
+
+    const roleplayAttempt = ActivityAttemptDataSchema.safeParse({
+      type: 'roleplay',
+      history: [
+        { role: 'assistant', content: 'Can you share today updates?' },
+        { role: 'user', content: 'I finished the SQLite migration.' }
+      ],
+      achievedObjectives: ['Share progress'],
+      suggestedScore: 86
+    })
+    assert.equal(roleplayAttempt.success, true)
+
+    const parsedRecord = LessonActivityRecordSchema.parse({
+      id: 1,
+      lessonId: 2,
+      stepOrder: 4,
+      activityType: 'micro_writing',
+      payload: {
+        type: 'micro_writing',
+        scenario: 'Standup update',
+        taskPrompt: 'Write a quick status update.',
+        targetExpressions: ['shipped', 'blocked on'],
+        starterChips: ['Today I shipped', 'I am currently blocked on'],
+        sampleAnswer: 'Today I shipped the PR and am unblocked.'
+      },
+      completed: false,
+      score: null,
+      updatedAt: null
+    })
+    assert.deepEqual(parsedRecord.attempts, [])
   })
 })

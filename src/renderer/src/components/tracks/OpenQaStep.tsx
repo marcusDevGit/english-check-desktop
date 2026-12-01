@@ -1,24 +1,30 @@
 import { ArrowRight, Clock, Loader2, Mic, Sparkles, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type {
+  ActivityAttemptRecord,
   ActivityPayload,
   AppLanguage,
   EvaluateOpenQaResponse
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import { AttemptHistoryPanel } from './AttemptHistoryPanel'
+import { PlaybackRecordingButton } from './PlaybackRecordingButton'
 
 type OpenQaPayload = Extract<ActivityPayload, { type: 'open_qa' }>
 
 interface OpenQaStepProps {
   language: AppLanguage
   payload: OpenQaPayload
+  attempts?: ActivityAttemptRecord[]
   isRecording: boolean
+  isPlayingRecording: boolean
   hasRecording: boolean
   isSubmitting: boolean
   result: EvaluateOpenQaResponse | null
   hasNextStep: boolean
   onSpeakChip: (chip: string) => void
   onToggleRecording: () => void
+  onTogglePlayback: () => void
   onAnalyze: () => void
   onNextStep: () => void
 }
@@ -26,13 +32,16 @@ interface OpenQaStepProps {
 export function OpenQaStep({
   language,
   payload,
+  attempts = [],
   isRecording,
+  isPlayingRecording,
   hasRecording,
   isSubmitting,
   result,
   hasNextStep,
   onSpeakChip,
   onToggleRecording,
+  onTogglePlayback,
   onAnalyze,
   onNextStep
 }: OpenQaStepProps) {
@@ -143,19 +152,27 @@ export function OpenQaStep({
         </button>
 
         {hasRecording && !isRecording && (
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={onAnalyze}
-            className="flex items-center gap-1.5 rounded-xl bg-secondary-container px-4 py-2 text-xs font-semibold text-on-secondary-container hover:brightness-110 disabled:opacity-60"
-          >
-            {isSubmitting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5" />
-            )}
-            <span>{isSubmitting ? t.analyzing : t.analyzeAudio}</span>
-          </button>
+          <>
+            <PlaybackRecordingButton
+              language={language}
+              isPlaying={isPlayingRecording}
+              onToggle={onTogglePlayback}
+            />
+
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={onAnalyze}
+              className="flex items-center gap-1.5 rounded-xl bg-secondary-container px-4 py-2 text-xs font-semibold text-on-secondary-container hover:brightness-110 disabled:opacity-60"
+            >
+              {isSubmitting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              <span>{isSubmitting ? t.analyzing : t.analyzeAudio}</span>
+            </button>
+          </>
         )}
       </div>
 
@@ -187,6 +204,8 @@ export function OpenQaStep({
           </p>
         </div>
       )}
+
+      <AttemptHistoryPanel language={language} attempts={attempts} />
     </div>
   )
 }

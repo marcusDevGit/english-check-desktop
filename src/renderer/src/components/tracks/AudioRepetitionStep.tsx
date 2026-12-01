@@ -4,18 +4,20 @@ import {
   EyeOff,
   Loader2,
   Mic,
-  Play,
   Sparkles,
   Square,
   Volume2
 } from 'lucide-react'
 import { useState } from 'react'
 import type {
+  ActivityAttemptRecord,
   ActivityPayload,
   AnalyzePronunciationResponse,
   AppLanguage
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import { AttemptHistoryPanel } from './AttemptHistoryPanel'
+import { PlaybackRecordingButton } from './PlaybackRecordingButton'
 
 type AudioRepetitionPayload = Extract<
   ActivityPayload,
@@ -25,6 +27,7 @@ type AudioRepetitionPayload = Extract<
 interface AudioRepetitionStepProps {
   language: AppLanguage
   payload: AudioRepetitionPayload
+  attempts?: ActivityAttemptRecord[]
   isSpeaking: boolean
   isRecording: boolean
   isPlayingRecording: boolean
@@ -42,6 +45,7 @@ interface AudioRepetitionStepProps {
 export function AudioRepetitionStep({
   language,
   payload,
+  attempts = [],
   isSpeaking,
   isRecording,
   isPlayingRecording,
@@ -153,22 +157,11 @@ export function AudioRepetitionStep({
 
         {hasRecording && !isRecording && (
           <>
-            <button
-              type="button"
-              onClick={onTogglePlayback}
-              className="flex items-center gap-1.5 rounded-xl bg-surface-container px-3 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high"
-            >
-              <Play className="h-3.5 w-3.5" />
-              <span>
-                {isPlayingRecording
-                  ? isPt
-                    ? 'Parar'
-                    : 'Stop'
-                  : isPt
-                    ? 'Ouvir Minha Voz'
-                    : 'Play Voice'}
-              </span>
-            </button>
+            <PlaybackRecordingButton
+              language={language}
+              isPlaying={isPlayingRecording}
+              onToggle={onTogglePlayback}
+            />
 
             <button
               type="button"
@@ -209,6 +202,8 @@ export function AudioRepetitionStep({
           </p>
         </div>
       )}
+
+      <AttemptHistoryPanel language={language} attempts={attempts} />
     </div>
   )
 }
