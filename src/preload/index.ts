@@ -50,6 +50,12 @@ const englishChecksApi: EnglishChecksApi = {
   getPhonemeErrors: () =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_GET_PHONEME_ERRORS),
 
+  exportDatabaseBackup: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_EXPORT_BACKUP, payload),
+
+  restoreDatabaseBackup: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_RESTORE_BACKUP),
+
   toggleQuickCheck: () =>
     ipcRenderer.invoke(IPC_CHANNELS.WINDOW_TOGGLE_QUICK_CHECK),
 
@@ -95,6 +101,12 @@ const englishChecksApi: EnglishChecksApi = {
 
   saveLanguage: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_SAVE_LANGUAGE, payload),
+
+  saveAiSettings: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_SAVE_AI_SETTINGS, payload),
+
+  listGeminiModels: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_LIST_GEMINI_MODELS),
 
   onSettingsUpdated: (callback) => {
     const listener = (_event: IpcRendererEvent, status: SettingsStatus): void => {

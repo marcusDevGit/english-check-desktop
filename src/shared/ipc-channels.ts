@@ -18,6 +18,8 @@ export const IPC_CHANNELS = {
   DB_GET_PRACTICE_ITEMS: 'db:get-practice-items',
   DB_UPDATE_PRACTICE_REVIEW: 'db:update-practice-review',
   DB_GET_PHONEME_ERRORS: 'db:get-phoneme-errors',
+  DB_EXPORT_BACKUP: 'db:export-backup',
+  DB_RESTORE_BACKUP: 'db:restore-backup',
   WINDOW_TOGGLE_QUICK_CHECK: 'window:toggle-quick-check',
   WINDOW_HIDE_QUICK_CHECK: 'window:hide-quick-check',
   WINDOW_MINIMIZE: 'window:minimize',
@@ -33,6 +35,8 @@ export const IPC_CHANNELS = {
   SETTINGS_SAVE_API_KEY: 'settings:save-api-key',
   SETTINGS_CLEAR_API_KEY: 'settings:clear-api-key',
   SETTINGS_SAVE_LANGUAGE: 'settings:save-language',
+  SETTINGS_SAVE_AI_SETTINGS: 'settings:save-ai-settings',
+  SETTINGS_LIST_GEMINI_MODELS: 'settings:list-gemini-models',
   SETTINGS_UPDATED: 'settings:updated'
 } as const
 

@@ -1,7 +1,9 @@
 import { asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import {
+  ActivityAttemptDataSchema,
   ActivityPayloadSchema,
   CheatSheetItemSchema,
+  type ActivityAttemptRecord,
   type CompleteLessonActivityRequest,
   type CompleteLessonActivityResponse,
   type GeneratedTrack,
@@ -21,6 +23,7 @@ import { getDb } from './index'
 import {
   learningTracks,
   lessonActivities,
+  lessonActivityAttempts,
   lessons,
   phonemeErrors,
   practiceItems,
@@ -28,6 +31,7 @@ import {
 } from './schema'
 
 const MASTERY_THRESHOLD_SCORE = 75
+const MAX_ATTEMPTS_PER_ACTIVITY = 10
 
 function toDayKey(date: Date): string {
   const year = date.getFullYear()
@@ -171,6 +175,77 @@ export function getLearningTracksProgress(): LearningTrackProgress[] {
   })
 }
 
+type SelectExecutor = Pick<ReturnType<typeof getDb>, 'select'>
+
+function parseAttemptRecord(
+  row: typeof lessonActivityAttempts.$inferSelect
+): ActivityAttemptRecord | null {
+  try {
+    const parsed = ActivityAttemptDataSchema.safeParse(JSON.parse(row.payloadJson))
+    if (!parsed.success || parsed.data.type !== row.activityType) {
+      return null
+    }
+    return {
+      id: row.id,
+      activityId: row.activityId,
+      activityType: row.activityType,
+      data: parsed.data,
+      score: row.score,
+      createdAt: row.createdAt
+    }
+  } catch {
+    return null
+  }
+}
+
+function loadAttemptsByActivityIds(
+  executor: SelectExecutor,
+  activityIds: number[]
+): Map<number, ActivityAttemptRecord[]> {
+  const attemptsMap = new Map<number, ActivityAttemptRecord[]>()
+  if (activityIds.length === 0) {
+    return attemptsMap
+  }
+
+  const rows = executor
+    .select()
+    .from(lessonActivityAttempts)
+    .where(inArray(lessonActivityAttempts.activityId, activityIds))
+    .orderBy(desc(lessonActivityAttempts.createdAt), desc(lessonActivityAttempts.id))
+    .all()
+
+  for (const row of rows) {
+    const mapped = parseAttemptRecord(row)
+    if (!mapped) continue
+
+    const list = attemptsMap.get(row.activityId)
+    if (!list) {
+      attemptsMap.set(row.activityId, [mapped])
+    } else if (list.length < MAX_ATTEMPTS_PER_ACTIVITY) {
+      list.push(mapped)
+    }
+  }
+
+  return attemptsMap
+}
+
+function mapLessonActivityRow(
+  row: typeof lessonActivities.$inferSelect,
+  attempts: ActivityAttemptRecord[]
+): LessonActivityRecord {
+  return {
+    id: row.id,
+    lessonId: row.lessonId,
+    stepOrder: row.stepOrder,
+    activityType: row.activityType,
+    payload: ActivityPayloadSchema.parse(JSON.parse(row.payloadJson)),
+    completed: Boolean(row.completed),
+    score: row.score,
+    updatedAt: row.updatedAt,
+    attempts
+  }
+}
+
 export function getTrackLessons(input: GetTrackLessonsRequest): LessonSummary[] {
   const db = getDb()
   const trackLessons = db
@@ -192,19 +267,14 @@ export function getTrackLessons(input: GetTrackLessonsRequest): LessonSummary[] 
     .orderBy(asc(lessonActivities.stepOrder), asc(lessonActivities.id))
     .all()
 
+  const attemptsByActivity = loadAttemptsByActivityIds(
+    db,
+    rawActivities.map((row) => row.id)
+  )
+
   const activitiesByLesson = new Map<number, LessonActivityRecord[]>()
   for (const row of rawActivities) {
-    const parsedPayload = ActivityPayloadSchema.parse(JSON.parse(row.payloadJson))
-    const mapped: LessonActivityRecord = {
-      id: row.id,
-      lessonId: row.lessonId,
-      stepOrder: row.stepOrder,
-      activityType: row.activityType,
-      payload: parsedPayload,
-      completed: Boolean(row.completed),
-      score: row.score,
-      updatedAt: row.updatedAt
-    }
+    const mapped = mapLessonActivityRow(row, attemptsByActivity.get(row.id) ?? [])
 
     const list = activitiesByLesson.get(row.lessonId)
     if (list) {
@@ -252,6 +322,24 @@ export function completeLessonActivity(
       throw new Error(`Lesson activity #${input.activityId} not found`)
     }
 
+    if (input.attempt) {
+      if (input.attempt.type !== updatedRow.activityType) {
+        throw new Error(
+          `Attempt type "${input.attempt.type}" does not match activity type "${updatedRow.activityType}"`
+        )
+      }
+
+      tx.insert(lessonActivityAttempts)
+        .values({
+          activityId: updatedRow.id,
+          activityType: updatedRow.activityType,
+          payloadJson: JSON.stringify(input.attempt),
+          score: roundedScore,
+          createdAt: now
+        })
+        .run()
+    }
+
     const siblings = tx
       .select()
       .from(lessonActivities)
@@ -295,17 +383,10 @@ export function completeLessonActivity(
         .run()
     }
 
+    const attempts = loadAttemptsByActivityIds(tx, [updatedRow.id]).get(updatedRow.id) ?? []
+
     return {
-      activity: {
-        id: updatedRow.id,
-        lessonId: updatedRow.lessonId,
-        stepOrder: updatedRow.stepOrder,
-        activityType: updatedRow.activityType,
-        payload: ActivityPayloadSchema.parse(JSON.parse(updatedRow.payloadJson)),
-        completed: Boolean(updatedRow.completed),
-        score: updatedRow.score,
-        updatedAt: updatedRow.updatedAt
-      },
+      activity: mapLessonActivityRow(updatedRow, attempts),
       lessonCompleted,
       xpEarned
     }

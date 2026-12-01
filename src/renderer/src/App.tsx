@@ -32,6 +32,7 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [selectedLabItemId, setSelectedLabItemId] = useState<number | null>(null)
+  const [dataRevision, setDataRevision] = useState(0)
   const prevPomodoroRef = useRef<PomodoroState>(DEFAULT_POMODORO_STATE)
 
   useEffect(() => {
@@ -156,6 +157,13 @@ export default function App() {
     setActiveView('pronunciation-lab')
   }
 
+  const handleDatabaseRestored = useCallback(() => {
+    setSelectedTrackId(null)
+    setSelectedLabItemId(null)
+    setDataRevision((prev) => prev + 1)
+    refreshStreak()
+  }, [refreshStreak])
+
   return (
     <div className="h-screen overflow-hidden bg-surface-dim text-on-surface">
       <TitleBar
@@ -174,7 +182,7 @@ export default function App() {
       />
 
       <div className="h-full pl-[184px] pt-10">
-        <main className="h-full overflow-y-auto bg-surface-dim">
+        <main key={dataRevision} className="h-full overflow-y-auto bg-surface-dim">
           {activeView === 'pronunciation-lab' && (
             <PronunciationLabView
               language={language}
@@ -217,6 +225,7 @@ export default function App() {
         isOpen={isSettingsOpen}
         language={language}
         onLanguageChanged={setLanguage}
+        onDatabaseRestored={handleDatabaseRestored}
         onClose={() => setIsSettingsOpen(false)}
       />
     </div>

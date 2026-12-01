@@ -1,4 +1,11 @@
 import { z } from 'zod'
+import {
+  RoleplayMessageSchema,
+  type AnalyzePronunciationResponse,
+  type CheckGrammarResponse,
+  type EvaluateOpenQaResponse
+} from './ai-response-contracts.ts'
+import type { BackupActionResult, ExportBackupRequest } from './backup-contracts.ts'
 import { IPC_CHANNELS } from './ipc-channels.ts'
 import {
   CefrLevelSchema,
@@ -11,6 +18,8 @@ import {
 
 export { IPC_CHANNELS }
 export type { IpcChannel } from './ipc-channels.ts'
+export * from './ai-response-contracts.ts'
+export * from './backup-contracts.ts'
 export * from './tracks-contracts.ts'
 
 /**
@@ -44,32 +53,6 @@ export type AnalyzePronunciationRequest = z.infer<
   typeof AnalyzePronunciationRequestSchema
 >
 
-export const WordEvaluationSchema = z.object({
-  word: z.string(),
-  status: z.enum(['accurate', 'stress_issue', 'mispronounced']),
-  score: z.number().min(0).max(100),
-  ipaExpected: z.string().optional(),
-  note: z.string().optional()
-})
-export type WordEvaluation = z.infer<typeof WordEvaluationSchema>
-
-export const FlaggedPhonemeSchema = z.object({
-  word: z.string(),
-  expectedSound: z.string(),
-  userIssue: z.string()
-})
-
-export const AnalyzePronunciationResponseSchema = z.object({
-  overallScore: z.number().min(0).max(100),
-  fluencyNote: z.string(),
-  words: z.array(WordEvaluationSchema),
-  articulatoryTip: z.string(),
-  flaggedPhonemes: z.array(FlaggedPhonemeSchema)
-})
-export type AnalyzePronunciationResponse = z.infer<
-  typeof AnalyzePronunciationResponseSchema
->
-
 export const WritingContextSchema = z.enum([
   'email',
   'work_tech',
@@ -83,24 +66,6 @@ export const CheckGrammarRequestSchema = z.object({
   context: WritingContextSchema.default('work_tech')
 })
 export type CheckGrammarRequest = z.infer<typeof CheckGrammarRequestSchema>
-
-export const CheckGrammarResponseSchema = z.object({
-  naturalnessScore: z.number().min(0).max(100),
-  correctedText: z.string(),
-  naturalAlternatives: z.array(
-    z.object({
-      label: z.string(),
-      text: z.string()
-    })
-  ),
-  explanations: z.array(
-    z.object({
-      rule: z.string(),
-      detail: z.string()
-    })
-  )
-})
-export type CheckGrammarResponse = z.infer<typeof CheckGrammarResponseSchema>
 
 export const EvaluateRecallRequestSchema = z.object({
   promptPt: z.string().trim().min(1).max(1000),
@@ -128,22 +93,6 @@ export const EvaluateOpenQaRequestSchema = z.object({
   durationSeconds: z.number().int().nonnegative().optional()
 })
 export type EvaluateOpenQaRequest = z.infer<typeof EvaluateOpenQaRequestSchema>
-
-export const EvaluateOpenQaResponseSchema = z.object({
-  score: z.number().min(0).max(100),
-  transcript: z.string(),
-  coveredTopics: z.array(z.string()),
-  missingTopics: z.array(z.string()),
-  feedback: z.string(),
-  improvedAnswer: z.string()
-})
-export type EvaluateOpenQaResponse = z.infer<typeof EvaluateOpenQaResponseSchema>
-
-export const RoleplayMessageSchema = z.object({
-  role: z.enum(['assistant', 'user']),
-  content: z.string().trim().min(1).max(1500)
-})
-export type RoleplayMessage = z.infer<typeof RoleplayMessageSchema>
 
 export const RoleplayTurnRequestSchema = z
   .object({
@@ -310,10 +259,30 @@ export type PomodoroState = z.infer<typeof PomodoroStateSchema>
 export const AppLanguageSchema = z.enum(['pt-BR', 'en'])
 export type AppLanguage = z.infer<typeof AppLanguageSchema>
 
+export const GEMINI_MODEL_PRESETS = ['gemini-3.8-flash'] as const
+
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash'
+export const DEFAULT_GEMINI_FALLBACK_MODEL: string | null = null
+
+export const GeminiModelInfoSchema = z.object({
+  id: z.string().trim().min(1),
+  displayName: z.string().trim().min(1)
+})
+export type GeminiModelInfo = z.infer<typeof GeminiModelInfoSchema>
+
+export const GeminiModelIdSchema = z
+  .string()
+  .trim()
+  .min(3, 'Model ID is too short')
+  .max(80, 'Model ID is too long')
+  .regex(/^[a-zA-Z0-9._-]+$/, 'Model ID contains invalid characters')
+
 export const SettingsStatusSchema = z.object({
   hasApiKey: z.boolean(),
   source: z.enum(['safeStorage', 'env', 'none']),
   model: z.string(),
+  fallbackModel: z.string().nullable(),
+  modelSource: z.enum(['preferences', 'env', 'default']),
   safeStorageAvailable: z.boolean(),
   language: AppLanguageSchema
 })
@@ -328,6 +297,12 @@ export const SaveLanguageRequestSchema = z.object({
   language: AppLanguageSchema
 })
 export type SaveLanguageRequest = z.infer<typeof SaveLanguageRequestSchema>
+
+export const SaveAiSettingsRequestSchema = z.object({
+  model: GeminiModelIdSchema,
+  fallbackModel: GeminiModelIdSchema.nullable()
+})
+export type SaveAiSettingsRequest = z.infer<typeof SaveAiSettingsRequestSchema>
 
 /**
  * Typed bridge exposed on `window.englishChecks` via Electron contextBridge.
@@ -370,6 +345,10 @@ export interface EnglishChecksApi {
     payload: UpdatePracticeReviewRequest
   ) => Promise<IpcResult<PracticeItem>>
   getPhonemeErrors: () => Promise<IpcResult<PhonemeError[]>>
+  exportDatabaseBackup: (
+    payload: ExportBackupRequest
+  ) => Promise<IpcResult<BackupActionResult>>
+  restoreDatabaseBackup: () => Promise<IpcResult<BackupActionResult>>
   toggleQuickCheck: () => Promise<IpcResult<{ visible: boolean }>>
   hideQuickCheck: () => Promise<IpcResult<void>>
   minimizeWindow: () => Promise<IpcResult<void>>
@@ -385,5 +364,7 @@ export interface EnglishChecksApi {
   saveApiKey: (payload: SaveApiKeyRequest) => Promise<IpcResult<SettingsStatus>>
   clearApiKey: () => Promise<IpcResult<SettingsStatus>>
   saveLanguage: (payload: SaveLanguageRequest) => Promise<IpcResult<SettingsStatus>>
+  saveAiSettings: (payload: SaveAiSettingsRequest) => Promise<IpcResult<SettingsStatus>>
+  listGeminiModels: () => Promise<IpcResult<GeminiModelInfo[]>>
   onSettingsUpdated: (callback: (status: SettingsStatus) => void) => () => void
 }

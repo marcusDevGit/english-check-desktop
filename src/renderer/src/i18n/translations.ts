@@ -53,6 +53,27 @@ export interface Translations {
     keySavedSuccess: string
     keyClearedSuccess: string
     languageSavedSuccess: string
+    backupTitle: string
+    backupHelp: string
+    exportDbBtn: string
+    exportJsonBtn: string
+    restoreBackupBtn: string
+    confirmRestorePrompt: string
+    confirmRestoreBtn: string
+    cancelRestoreBtn: string
+    backupRunning: string
+    backupExportSuccess: string
+    backupRestoreSuccess: string
+    primaryModelLabel: string
+    fallbackModelLabel: string
+    fallbackDisabledOption: string
+    customModelOption: string
+    customModelPlaceholder: string
+    applyCustomModelBtn: string
+    modelFallbackHint: string
+    modelSavedSuccess: string
+    detectModelsBtn: string
+    detectingModelsBtn: string
   }
   lab: {
     defaultMic: string
@@ -275,6 +296,9 @@ export interface Translations {
     customGenerateBtn: string
     customGeneratingBtn: string
     closeCustomModal: string
+    savedHistoryLabel: string
+    attemptLabel: string
+    restartRoleplayBtn: string
   }
 }
 
@@ -326,7 +350,28 @@ const PT_BR: Translations = {
     saving: 'Salvando...',
     keySavedSuccess: 'Gemini API Key criptografada e salva com sucesso via Windows DPAPI.',
     keyClearedSuccess: 'Chave armazenada localmente removida.',
-    languageSavedSuccess: 'Idioma atualizado com sucesso.'
+    languageSavedSuccess: 'Idioma atualizado com sucesso.',
+    backupTitle: 'Backup e Restauração Local',
+    backupHelp: 'Exporte ou restaure sessões, trilhas, histórico de lições e erros fonéticos (.db ou .json). Sua chave Gemini nunca é exportada.',
+    exportDbBtn: 'Exportar .db',
+    exportJsonBtn: 'Exportar .json',
+    restoreBackupBtn: 'Restaurar Backup',
+    confirmRestorePrompt: 'Isso substituirá os dados de estudo atuais pelo arquivo escolhido. Deseja continuar?',
+    confirmRestoreBtn: 'Escolher arquivo e restaurar',
+    cancelRestoreBtn: 'Cancelar',
+    backupRunning: 'Processando backup...',
+    backupExportSuccess: 'Backup exportado com sucesso',
+    backupRestoreSuccess: 'Banco restaurado com sucesso',
+    primaryModelLabel: 'Modelo principal',
+    fallbackModelLabel: 'Fallback automático em cota (429)',
+    fallbackDisabledOption: 'Desativado',
+    customModelOption: 'Outro modelo (ID personalizado)...',
+    customModelPlaceholder: 'Ex.: gemini-2.5-flash',
+    applyCustomModelBtn: 'Aplicar',
+    modelFallbackHint: 'Se o modelo principal atingir limite de cota (429) ou 404, o app tenta automaticamente o modelo de fallback.',
+    modelSavedSuccess: 'Configuração de modelo Gemini atualizada.',
+    detectModelsBtn: 'Detectar modelos',
+    detectingModelsBtn: 'Detectando...'
   },
   lab: {
     defaultMic: 'Microfone padrão',
@@ -558,7 +603,10 @@ const PT_BR: Translations = {
     customCancel: 'Cancelar',
     customGenerateBtn: 'Gerar Trilha Completa',
     customGeneratingBtn: 'Gerando trilha com IA...',
-    closeCustomModal: 'Fechar modal de trilha personalizada'
+    closeCustomModal: 'Fechar modal de trilha personalizada',
+    savedHistoryLabel: 'Histórico salvo',
+    attemptLabel: 'Tentativa',
+    restartRoleplayBtn: 'Reiniciar diálogo'
   }
 }
 
@@ -610,7 +658,28 @@ const EN: Translations = {
     saving: 'Saving...',
     keySavedSuccess: 'Gemini API Key encrypted and saved via Windows DPAPI.',
     keyClearedSuccess: 'Stored API key removed.',
-    languageSavedSuccess: 'Language updated successfully.'
+    languageSavedSuccess: 'Language updated successfully.',
+    backupTitle: 'Local Backup & Restore',
+    backupHelp: 'Export or restore sessions, tracks, lesson history, and phoneme errors (.db or .json). Your Gemini API key is never exported.',
+    exportDbBtn: 'Export .db',
+    exportJsonBtn: 'Export .json',
+    restoreBackupBtn: 'Restore Backup',
+    confirmRestorePrompt: 'This replaces current study data with the selected backup file. Continue?',
+    confirmRestoreBtn: 'Choose file & restore',
+    cancelRestoreBtn: 'Cancel',
+    backupRunning: 'Processing backup...',
+    backupExportSuccess: 'Backup exported successfully',
+    backupRestoreSuccess: 'Database restored successfully',
+    primaryModelLabel: 'Primary model',
+    fallbackModelLabel: 'Automatic quota fallback (429)',
+    fallbackDisabledOption: 'Disabled',
+    customModelOption: 'Custom model ID...',
+    customModelPlaceholder: 'e.g., gemini-2.5-flash',
+    applyCustomModelBtn: 'Apply',
+    modelFallbackHint: 'If the primary model hits quota (429) or 404, the app automatically retries with the fallback model.',
+    modelSavedSuccess: 'Gemini model configuration updated.',
+    detectModelsBtn: 'Detect models',
+    detectingModelsBtn: 'Detecting...'
   },
   lab: {
     defaultMic: 'Default Microphone',
@@ -842,7 +911,10 @@ const EN: Translations = {
     customCancel: 'Cancel',
     customGenerateBtn: 'Generate Full Track',
     customGeneratingBtn: 'Generating track with AI...',
-    closeCustomModal: 'Close custom track modal'
+    closeCustomModal: 'Close custom track modal',
+    savedHistoryLabel: 'Saved history',
+    attemptLabel: 'Attempt',
+    restartRoleplayBtn: 'Restart dialogue'
   }
 }
 

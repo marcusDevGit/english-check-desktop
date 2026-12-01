@@ -1,13 +1,16 @@
 import { BrowserWindow } from 'electron'
 import {
   IPC_CHANNELS,
+  SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
   SaveLanguageRequestSchema,
   type SettingsStatus
 } from '../../shared/ipc-contracts'
+import { listAvailableGeminiModels } from '../services/ai-evaluator'
 import {
   clearGeminiApiKey,
   getSettingsStatus,
+  saveAiSettings,
   saveAppLanguage,
   saveGeminiApiKey
 } from '../services/settings-store'
@@ -43,5 +46,15 @@ export function registerSettingsHandlers(): void {
     IPC_CHANNELS.SETTINGS_SAVE_LANGUAGE,
     SaveLanguageRequestSchema,
     (input) => broadcastSettingsUpdated(saveAppLanguage(input.language))
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.SETTINGS_SAVE_AI_SETTINGS,
+    SaveAiSettingsRequestSchema,
+    (input) => broadcastSettingsUpdated(saveAiSettings(input))
+  )
+
+  registerValidatedHandler(IPC_CHANNELS.SETTINGS_LIST_GEMINI_MODELS, null, () =>
+    listAvailableGeminiModels()
   )
 }

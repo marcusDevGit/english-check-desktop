@@ -22,6 +22,13 @@
       "when": 1795305956566,
       "tag": "0002_rich_curriculum_lessons",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796082032117,
+      "tag": "0003_lesson_activity_attempts",
+      "breakpoints": true
     }
   ]
 }
