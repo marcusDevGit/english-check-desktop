@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict'
+import Database from 'better-sqlite3'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { afterEach, beforeEach, describe, it } from 'node:test'
+import {
+  closeDatabase,
+  getSqliteInstance,
+  openDatabaseConnection
+} from '../../src/main/database/connection'
+import {
+  completeLessonActivity,
+  getLearningTracksProgress,
+  getPhonemeErrors,
+  getPracticeItems,
+  getStudyStats,
+  getTrackLessons,
+  saveStudySession,
+  updatePracticeReview,
+  upsertPhonemeErrors
+} from '../../src/main/database/repository'
+import { seedPracticeItems } from '../../src/main/database/seed'
+
+const MIGRATIONS_FOLDER = resolve(process.cwd(), 'src/main/database/migrations')
+
+describe('SQLite Repository & Drizzle Migrations Integration', () => {
+  beforeEach(() => {
+    closeDatabase()
+    openDatabaseConnection(':memory:', MIGRATIONS_FOLDER)
+    seedPracticeItems()
+  })
+
+  afterEach(() => {
+    closeDatabase()
+  })
+
+  it('applies all migrations and runs seedPracticeItems idempotently', () => {
+    const initialTracks = getLearningTracksProgress()
+    const initialItems = getPracticeItems()
+    assert.ok(initialTracks.length >= 3)
+    assert.ok(initialItems.length >= 24)
+
+    seedPracticeItems()
+    assert.equal(getLearningTracksProgress().length, initialTracks.length)
+    assert.equal(getPracticeItems().length, initialItems.length)
+  })
+
+  it('tracks study sessions, daily focus minutes, pomodoro count, and streak', () => {
+    saveStudySession({ type: 'pomodoro', durationSeconds: 1500, score: null })
+    saveStudySession({ type: 'pronunciation', durationSeconds: 60, score: 80 })
+    saveStudySession({ type: 'writing', durationSeconds: 120, score: 90 })
+
+    const stats = getStudyStats()
+    assert.equal(stats.totalSessions, 3)
+    assert.equal(stats.todayPomodoroCount, 1)
+    assert.equal(stats.totalFocusMinutes, 28)
+    assert.equal(stats.todayFocusMinutes, 28)
+    assert.equal(stats.averageScore, 85)
+    assert.equal(stats.currentStreakDays, 1)
+  })
+
+  it('persists lesson attempts, enforces activity type match, caps at 10 attempts, and awards XP once', () => {
+    const tracks = getLearningTracksProgress()
+    const richTrack = tracks.find((t) => t.totalLessons > 0)
+    assert.ok(richTrack, 'Expected at least one track with seeded lessons')
+
+    const lessonsList = getTrackLessons({ trackId: richTrack.id })
+    const lesson = lessonsList[0]
+    assert.ok(lesson)
+    assert.equal(lesson.activities.length, 5)
+
+    const microWriting = lesson.activities.find((a) => a.activityType === 'micro_writing')
+    assert.ok(microWriting)
+
+    assert.throws(
+      () =>
+        completeLessonActivity({
+          activityId: microWriting.id,
+          score: 80,
+          attempt: {
+            type: 'open_qa',
+            result: {
+              score: 80,
+              transcript: 'Wrong activity type test.',
+              coveredTopics: ['test'],
+              missingTopics: [],
+              feedback: 'Should reject mismatch.',
+              improvedAnswer: 'Should reject mismatch.'
+            }
+          }
+        }),
+      /does not match activity type/i
+    )
+
+    for (let i = 1; i <= 12; i++) {
+      completeLessonActivity({
+        activityId: microWriting.id,
+        score: 70 + (i % 25),
+        attempt: {
+          type: 'micro_writing',
+          draft: `Draft attempt #${i}`,
+          result: {
+            naturalnessScore: 70 + (i % 25),
+            correctedText: `Corrected draft #${i}`,
+            naturalAlternatives: [],
+            explanations: [{ rule: 'Clarity', detail: `Note #${i}` }]
+          }
+        }
+      })
+    }
+
+    const reloadedLesson = getTrackLessons({ trackId: richTrack.id }).find(
+      (l) => l.id === lesson.id
+    )!
+    const reloadedMicroWriting = reloadedLesson.activities.find(
+      (a) => a.id === microWriting.id
+    )!
+    assert.equal(reloadedMicroWriting.attempts.length, 10)
+    assert.equal(
+      reloadedMicroWriting.attempts[0]?.data.type === 'micro_writing'
+        ? reloadedMicroWriting.attempts[0].data.draft
+        : null,
+      'Draft attempt #12'
+    )
+
+    let lastResponse = completeLessonActivity({
+      activityId: microWriting.id,
+      score: 90
+    })
+    assert.equal(lastResponse.lessonCompleted, false)
+    assert.equal(lastResponse.xpEarned, 0)
+
+    for (const act of lesson.activities) {
+      if (act.id !== microWriting.id) {
+        lastResponse = completeLessonActivity({ activityId: act.id, score: 85 })
+      }
+    }
+    assert.equal(lastResponse.lessonCompleted, true)
+    assert.equal(lastResponse.xpEarned, lesson.xpReward)
+
+    const repeatCompletion = completeLessonActivity({
+      activityId: microWriting.id,
+      score: 95
+    })
+    assert.equal(repeatCompletion.lessonCompleted, true)
+    assert.equal(repeatCompletion.xpEarned, 0)
+  })
+
+  it('updates spaced practice reviews and increments phoneme error occurrences', () => {
+    const item = getPracticeItems()[0]
+    assert.ok(item)
+
+    const reviewed = updatePracticeReview({
+      itemId: item.id,
+      score: 88,
+      nextReviewAt: '2026-12-03T12:00:00.000Z'
+    })
+    assert.equal(reviewed.attemptsCount, 1)
+    assert.equal(reviewed.lastScore, 88)
+
+    upsertPhonemeErrors([
+      { word: 'Thought', expectedSound: '/θ/', userIssue: 'Substituted with /t/' },
+      { word: 'thought', expectedSound: '/θ/', userIssue: 'Still dentalized' }
+    ])
+
+    const errors = getPhonemeErrors()
+    assert.equal(errors.length, 1)
+    assert.equal(errors[0]?.word, 'thought')
+    assert.equal(errors[0]?.occurrences, 2)
+  })
+
+  it('produces a valid online SQLite backup file via sqlite.backup()', async () => {
+    saveStudySession({ type: 'pomodoro', durationSeconds: 900, score: null })
+    const tempDir = mkdtempSync(join(tmpdir(), 'english-checks-backup-test-'))
+    const backupFile = join(tempDir, 'snapshot.db')
+
+    try {
+      await getSqliteInstance().backup(backupFile)
+      const verifyDb = new Database(backupFile, { readonly: true, fileMustExist: true })
+      try {
+        assert.equal(verifyDb.pragma('quick_check', { simple: true }), 'ok')
+        const row = verifyDb
+          .prepare('SELECT COUNT(*) AS count FROM study_sessions')
+          .get() as { count: number }
+        assert.equal(row.count, 1)
+      } finally {
+        verifyDb.close()
+      }
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true })
+    }
+  })
+})

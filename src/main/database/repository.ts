@@ -19,7 +19,7 @@ import {
   type TrackSourceType,
   type UpdatePracticeReviewRequest
 } from '../../shared/ipc-contracts'
-import { getDb } from './index'
+import { getDb } from './connection'
 import {
   learningTracks,
   lessonActivities,

@@ -5,7 +5,7 @@ import {
   type TrackLevel
 } from '../../shared/ipc-contracts'
 import rawCurriculumSeed from './data/curriculum-seed.json'
-import { getDb } from './index'
+import { getDb } from './connection'
 import { upsertGeneratedCurriculumTracks } from './repository'
 import { learningTracks, practiceItems } from './schema'
 
