@@ -6,11 +6,13 @@ import {
   type ActivityAttemptRecord,
   type CompleteLessonActivityRequest,
   type CompleteLessonActivityResponse,
+  type DailyStudyPoint,
   type GeneratedTrack,
   type GetTrackLessonsRequest,
   type LearningTrackProgress,
   type LessonActivityRecord,
   type LessonSummary,
+  type PhonemeCategoryStats,
   type PhonemeError,
   type PracticeItem,
   type SaveSessionRequest,
@@ -19,6 +21,7 @@ import {
   type TrackSourceType,
   type UpdatePracticeReviewRequest
 } from '../../shared/ipc-contracts'
+import { scheduleFsrsReview } from '../services/fsrs'
 import { getDb } from './connection'
 import {
   learningTracks,
@@ -62,6 +65,135 @@ function calculateStreakDays(isoDates: string[]): number {
   return streak
 }
 
+const LONGITUDINAL_WINDOW_DAYS = 30
+
+function buildDailyHistory(
+  rows: Array<{ durationSeconds: number; score: number | null; createdAt: string }>,
+  daysCount: number = LONGITUDINAL_WINDOW_DAYS
+): DailyStudyPoint[] {
+  const buckets = new Map<
+    string,
+    { totalSeconds: number; sessionsCount: number; scoreSum: number; scoreCount: number }
+  >()
+
+  for (const row of rows) {
+    const dayKey = toDayKey(new Date(row.createdAt))
+    const current = buckets.get(dayKey) ?? {
+      totalSeconds: 0,
+      sessionsCount: 0,
+      scoreSum: 0,
+      scoreCount: 0
+    }
+    current.totalSeconds += row.durationSeconds
+    current.sessionsCount += 1
+    if (row.score !== null) {
+      current.scoreSum += row.score
+      current.scoreCount += 1
+    }
+    buckets.set(dayKey, current)
+  }
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  const history: DailyStudyPoint[] = []
+  for (let offset = daysCount - 1; offset >= 0; offset -= 1) {
+    const day = new Date(today)
+    day.setDate(today.getDate() - offset)
+    const key = toDayKey(day)
+    const bucket = buckets.get(key)
+    history.push({
+      date: key,
+      focusMinutes: bucket ? Math.round((bucket.totalSeconds / 60) * 10) / 10 : 0,
+      sessionsCount: bucket?.sessionsCount ?? 0,
+      averageScore:
+        bucket && bucket.scoreCount > 0
+          ? Math.round(bucket.scoreSum / bucket.scoreCount)
+          : null
+    })
+  }
+
+  return history
+}
+
+function buildCategoryProgress(
+  items: Array<{
+    category: string
+    attemptsCount: number
+    lastScore: number | null
+    nextReviewAt: string | null
+    fsrsStability: number
+    fsrsLapses: number
+  }>
+): PhonemeCategoryStats[] {
+  const nowMs = Date.now()
+  const groups = new Map<
+    string,
+    {
+      totalItems: number
+      practicedItems: number
+      masteredItems: number
+      dueItems: number
+      scoreSum: number
+      scoreCount: number
+      stabilitySum: number
+      totalLapses: number
+    }
+  >()
+
+  for (const item of items) {
+    const group = groups.get(item.category) ?? {
+      totalItems: 0,
+      practicedItems: 0,
+      masteredItems: 0,
+      dueItems: 0,
+      scoreSum: 0,
+      scoreCount: 0,
+      stabilitySum: 0,
+      totalLapses: 0
+    }
+    group.totalItems += 1
+    if (item.attemptsCount > 0) {
+      group.practicedItems += 1
+      group.stabilitySum += item.fsrsStability
+    }
+    if (item.lastScore !== null) {
+      group.scoreSum += item.lastScore
+      group.scoreCount += 1
+      if (item.lastScore >= MASTERY_THRESHOLD_SCORE) {
+        group.masteredItems += 1
+      }
+    }
+    if (item.nextReviewAt === null || Date.parse(item.nextReviewAt) <= nowMs) {
+      group.dueItems += 1
+    }
+    group.totalLapses += item.fsrsLapses
+    groups.set(item.category, group)
+  }
+
+  return Array.from(groups.entries())
+    .map(([category, group]) => ({
+      category,
+      totalItems: group.totalItems,
+      practicedItems: group.practicedItems,
+      masteredItems: group.masteredItems,
+      dueItems: group.dueItems,
+      averageScore:
+        group.scoreCount > 0 ? Math.round(group.scoreSum / group.scoreCount) : null,
+      averageStabilityDays:
+        group.practicedItems > 0
+          ? Math.round((group.stabilitySum / group.practicedItems) * 10) / 10
+          : 0,
+      totalLapses: group.totalLapses
+    }))
+    .sort((a, b) => {
+      if (a.practicedItems > 0 && b.practicedItems === 0) return -1
+      if (a.practicedItems === 0 && b.practicedItems > 0) return 1
+      if (b.practicedItems !== a.practicedItems) return b.practicedItems - a.practicedItems
+      return a.category.localeCompare(b.category)
+    })
+}
+
 export function getStudyStats(): StudyStats {
   const db = getDb()
 
@@ -80,6 +212,18 @@ export function getStudyStats(): StudyStats {
       createdAt: studySessions.createdAt
     })
     .from(studySessions)
+    .all()
+
+  const practiceSummaryRows = db
+    .select({
+      category: practiceItems.category,
+      attemptsCount: practiceItems.attemptsCount,
+      lastScore: practiceItems.lastScore,
+      nextReviewAt: practiceItems.nextReviewAt,
+      fsrsStability: practiceItems.fsrsStability,
+      fsrsLapses: practiceItems.fsrsLapses
+    })
+    .from(practiceItems)
     .all()
 
   const totalSessions = allRows.length
@@ -109,7 +253,9 @@ export function getStudyStats(): StudyStats {
     todayPomodoroCount,
     averageScore,
     totalSessions,
-    recentSessions: recentRows
+    recentSessions: recentRows,
+    dailyHistory: buildDailyHistory(allRows),
+    categoryProgress: buildCategoryProgress(practiceSummaryRows)
   }
 }
 
@@ -517,22 +663,47 @@ export function getPracticeItems(): PracticeItem[] {
 
 export function updatePracticeReview(input: UpdatePracticeReviewRequest): PracticeItem {
   const db = getDb()
-  const updated = db
-    .update(practiceItems)
-    .set({
-      attemptsCount: sql`${practiceItems.attemptsCount} + 1`,
-      lastScore: input.score,
-      nextReviewAt: input.nextReviewAt
-    })
-    .where(eq(practiceItems.id, input.itemId))
-    .returning()
-    .get()
 
-  if (!updated) {
-    throw new Error(`Practice item #${input.itemId} not found`)
-  }
+  return db.transaction((tx) => {
+    const existing = tx
+      .select()
+      .from(practiceItems)
+      .where(eq(practiceItems.id, input.itemId))
+      .get()
 
-  return updated
+    if (!existing) {
+      throw new Error(`Practice item #${input.itemId} not found`)
+    }
+
+    const scheduled = scheduleFsrsReview(
+      {
+        state: existing.fsrsState,
+        stability: existing.fsrsStability,
+        difficulty: existing.fsrsDifficulty,
+        reps: existing.fsrsReps,
+        lapses: existing.fsrsLapses,
+        lastReviewedAt: existing.lastReviewedAt
+      },
+      input.score
+    )
+
+    return tx
+      .update(practiceItems)
+      .set({
+        attemptsCount: existing.attemptsCount + 1,
+        lastScore: input.score,
+        nextReviewAt: input.nextReviewAt ?? scheduled.nextReviewAt,
+        fsrsState: scheduled.state,
+        fsrsStability: scheduled.stability,
+        fsrsDifficulty: scheduled.difficulty,
+        fsrsReps: scheduled.reps,
+        fsrsLapses: scheduled.lapses,
+        lastReviewedAt: scheduled.lastReviewedAt
+      })
+      .where(eq(practiceItems.id, input.itemId))
+      .returning()
+      .get()
+  })
 }
 
 export function getPhonemeErrors(): PhonemeError[] {

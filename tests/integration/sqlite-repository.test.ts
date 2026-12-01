@@ -58,6 +58,12 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     assert.equal(stats.todayFocusMinutes, 28)
     assert.equal(stats.averageScore, 85)
     assert.equal(stats.currentStreakDays, 1)
+    assert.equal(stats.dailyHistory.length, 30)
+    const todayEntry = stats.dailyHistory[stats.dailyHistory.length - 1]
+    assert.equal(todayEntry?.focusMinutes, 28)
+    assert.equal(todayEntry?.sessionsCount, 3)
+    assert.equal(todayEntry?.averageScore, 85)
+    assert.ok(stats.categoryProgress.length > 0)
   })
 
   it('persists lesson attempts, enforces activity type match, caps at 10 attempts, and awards XP once', () => {
@@ -147,17 +153,40 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     assert.equal(repeatCompletion.xpEarned, 0)
   })
 
-  it('updates spaced practice reviews and increments phoneme error occurrences', () => {
+  it('updates spaced practice reviews with FSRS state and increments phoneme error occurrences', () => {
     const item = getPracticeItems()[0]
     assert.ok(item)
 
     const reviewed = updatePracticeReview({
       itemId: item.id,
-      score: 88,
-      nextReviewAt: '2026-12-03T12:00:00.000Z'
+      score: 88
     })
     assert.equal(reviewed.attemptsCount, 1)
     assert.equal(reviewed.lastScore, 88)
+    assert.equal(reviewed.fsrsState, 'review')
+    assert.equal(reviewed.fsrsReps, 1)
+    assert.equal(reviewed.fsrsLapses, 0)
+    assert.ok(reviewed.fsrsStability > 0)
+    assert.ok(reviewed.fsrsDifficulty >= 1)
+    assert.ok(reviewed.lastReviewedAt)
+    assert.ok(reviewed.nextReviewAt)
+
+    const lapsed = updatePracticeReview({
+      itemId: item.id,
+      score: 45
+    })
+    assert.equal(lapsed.attemptsCount, 2)
+    assert.equal(lapsed.fsrsState, 'relearning')
+    assert.equal(lapsed.fsrsReps, 2)
+    assert.equal(lapsed.fsrsLapses, 1)
+    assert.ok(lapsed.fsrsStability < reviewed.fsrsStability)
+
+    const categoryStat = getStudyStats().categoryProgress.find(
+      (cat) => cat.category === item.category
+    )
+    assert.ok(categoryStat)
+    assert.ok(categoryStat.practicedItems >= 1)
+    assert.ok(categoryStat.totalLapses >= 1)
 
     upsertPhonemeErrors([
       { word: 'Thought', expectedSound: '/θ/', userIssue: 'Substituted with /t/' },
