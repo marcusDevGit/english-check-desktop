@@ -30,6 +30,7 @@ export const IPC_CHANNELS = {
   POMODORO_START: 'pomodoro:start',
   POMODORO_PAUSE: 'pomodoro:pause',
   POMODORO_RESET: 'pomodoro:reset',
+  POMODORO_UPDATE_CONFIG: 'pomodoro:update-config',
   POMODORO_TICK: 'pomodoro:tick',
   SETTINGS_GET_STATUS: 'settings:get-status',
   SETTINGS_SAVE_API_KEY: 'settings:save-api-key',

@@ -6,8 +6,11 @@ import {
   AppLanguageSchema,
   DEFAULT_GEMINI_FALLBACK_MODEL,
   DEFAULT_GEMINI_MODEL,
+  DEFAULT_POMODORO_CONFIG,
   GeminiModelIdSchema,
+  PomodoroConfigSchema,
   type AppLanguage,
+  type PomodoroConfig,
   type SaveAiSettingsRequest,
   type SettingsStatus
 } from '../../shared/ipc-contracts'
@@ -19,7 +22,8 @@ const PREFERENCES_FILENAME = 'preferences.json'
 const UserPreferencesSchema = z.object({
   language: AppLanguageSchema.optional(),
   model: GeminiModelIdSchema.optional(),
-  fallbackModel: GeminiModelIdSchema.nullable().optional()
+  fallbackModel: GeminiModelIdSchema.nullable().optional(),
+  pomodoro: PomodoroConfigSchema.optional()
 })
 type UserPreferences = z.infer<typeof UserPreferencesSchema>
 
@@ -84,6 +88,16 @@ export function getAppLanguage(): AppLanguage {
 export function saveAppLanguage(language: AppLanguage): SettingsStatus {
   const current = readUserPreferences()
   writeUserPreferences({ ...current, language })
+  return getSettingsStatus()
+}
+
+export function getPomodoroConfig(): PomodoroConfig {
+  return readUserPreferences().pomodoro ?? { ...DEFAULT_POMODORO_CONFIG }
+}
+
+export function savePomodoroConfig(pomodoro: PomodoroConfig): SettingsStatus {
+  const current = readUserPreferences()
+  writeUserPreferences({ ...current, pomodoro })
   return getSettingsStatus()
 }
 
@@ -157,6 +171,7 @@ export function getSettingsStatus(): SettingsStatus {
   const safeStorageAvailable = safeStorage.isEncryptionAvailable()
   const language = getAppLanguage()
   const { model, fallbackModel, modelSource } = getGeminiModelConfig()
+  const pomodoroConfig = getPomodoroConfig()
   const storedKey = readEncryptedApiKey()
 
   if (storedKey) {
@@ -167,7 +182,8 @@ export function getSettingsStatus(): SettingsStatus {
       fallbackModel,
       modelSource,
       safeStorageAvailable,
-      language
+      language,
+      pomodoroConfig
     }
   }
 
@@ -181,7 +197,8 @@ export function getSettingsStatus(): SettingsStatus {
         fallbackModel,
         modelSource,
         safeStorageAvailable,
-        language
+        language,
+        pomodoroConfig
       }
     }
   }
@@ -193,7 +210,8 @@ export function getSettingsStatus(): SettingsStatus {
     fallbackModel,
     modelSource,
     safeStorageAvailable,
-    language
+    language,
+    pomodoroConfig
   }
 }
 

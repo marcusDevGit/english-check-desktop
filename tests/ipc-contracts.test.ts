@@ -11,6 +11,7 @@ import {
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
   LessonActivityRecordSchema,
+  PomodoroConfigSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
@@ -247,6 +248,30 @@ describe('IPC Zod Contracts', () => {
         displayName: 'Gemini 3.8 Flash'
       }).success,
       true
+    )
+  })
+
+  it('validates PomodoroConfigSchema duration and cycle bounds', () => {
+    assert.equal(
+      PomodoroConfigSchema.safeParse({
+        focusMinutes: 25,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 15,
+        cyclesUntilLongBreak: 4,
+        dailyGoalMinutes: 50
+      }).success,
+      true
+    )
+
+    assert.equal(
+      PomodoroConfigSchema.safeParse({
+        focusMinutes: 2,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 15,
+        cyclesUntilLongBreak: 4,
+        dailyGoalMinutes: 50
+      }).success,
+      false
     )
   })
 })

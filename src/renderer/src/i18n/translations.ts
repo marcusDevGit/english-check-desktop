@@ -18,6 +18,9 @@ export interface Translations {
     days: string
     focus: string
     breakLabel: string
+    longBreakLabel: string
+    cycleTooltip: string
+    openPomodoroAria: string
     settingsTitle: string
     pomodoroTooltip: string
     pomodoroStart: string
@@ -74,6 +77,34 @@ export interface Translations {
     modelSavedSuccess: string
     detectModelsBtn: string
     detectingModelsBtn: string
+  }
+  pomodoroModal: {
+    title: string
+    subtitle: string
+    closeDialog: string
+    dailyProgressLabel: string
+    presetsTitle: string
+    presetNames: {
+      classic: string
+      sprint: string
+      short: string
+    }
+    customPresetName: string
+    focusMinutesLabel: string
+    shortBreakMinutesLabel: string
+    longBreakMinutesLabel: string
+    cyclesUntilLongBreakLabel: string
+    dailyGoalMinutesLabel: string
+    minutesUnit: string
+    cyclesUnit: string
+    decreaseLabel: string
+    increaseLabel: string
+    applyHint: string
+    restoreDefaultsBtn: string
+    close: string
+    saveBtn: string
+    saving: string
+    savedSuccess: string
   }
   lab: {
     defaultMic: string
@@ -190,6 +221,9 @@ export interface Translations {
     min: string
     averageScore: string
     totalSessions: string
+    dailyGoalTitle: string
+    dailyGoalCompleted: string
+    todayPomodorosLabel: string
     recentSessions: string
     last10: string
     emptyHint: string
@@ -316,6 +350,9 @@ const PT_BR: Translations = {
     days: 'dias',
     focus: 'Foco',
     breakLabel: 'Pausa',
+    longBreakLabel: 'Pausa longa',
+    cycleTooltip: 'Ciclos de foco até a pausa longa',
+    openPomodoroAria: 'Abrir configurações do Pomodoro',
     settingsTitle: 'Configurações do Estúdio',
     pomodoroTooltip: 'Pomodoro sincronizado com a bandeja do Windows e histórico',
     pomodoroStart: 'Iniciar Pomodoro',
@@ -372,6 +409,34 @@ const PT_BR: Translations = {
     modelSavedSuccess: 'Configuração de modelo Gemini atualizada.',
     detectModelsBtn: 'Detectar modelos',
     detectingModelsBtn: 'Detectando...'
+  },
+  pomodoroModal: {
+    title: 'Estúdio Pomodoro',
+    subtitle: 'Controle o ciclo atual, ajuste durações e acompanhe sua meta diária.',
+    closeDialog: 'Fechar painel do Pomodoro',
+    dailyProgressLabel: 'Meta de hoje',
+    presetsTitle: 'Perfis rápidos',
+    presetNames: {
+      classic: 'Clássico',
+      sprint: 'Sprint Dev',
+      short: 'Blocos Curtos'
+    },
+    customPresetName: 'Personalizado',
+    focusMinutesLabel: 'Duração do foco',
+    shortBreakMinutesLabel: 'Pausa curta',
+    longBreakMinutesLabel: 'Pausa longa',
+    cyclesUntilLongBreakLabel: 'Ciclos até pausa longa',
+    dailyGoalMinutesLabel: 'Meta diária de foco',
+    minutesUnit: 'min',
+    cyclesUnit: 'ciclos',
+    decreaseLabel: 'Diminuir',
+    increaseLabel: 'Aumentar',
+    applyHint: 'Se um ciclo estiver em andamento, as novas durações passam a valer na próxima fase (a meta diária atualiza na hora).',
+    restoreDefaultsBtn: 'Restaurar padrão',
+    close: 'Fechar',
+    saveBtn: 'Salvar Pomodoro',
+    saving: 'Salvando...',
+    savedSuccess: 'Configurações do Pomodoro atualizadas.'
   },
   lab: {
     defaultMic: 'Microfone padrão',
@@ -493,6 +558,9 @@ const PT_BR: Translations = {
     min: 'min',
     averageScore: 'Média Geral',
     totalSessions: 'Total de Sessões',
+    dailyGoalTitle: 'Meta Diária de Foco',
+    dailyGoalCompleted: 'Meta atingida hoje!',
+    todayPomodorosLabel: 'Pomodoros hoje',
     recentSessions: 'Sessões Recentes',
     last10: 'Últimas 10 sessões',
     emptyHint: 'Nenhuma sessão registrada ainda. Faça uma análise de pronúncia ou escrita para ver seu histórico aqui.',
@@ -624,6 +692,9 @@ const EN: Translations = {
     days: 'days',
     focus: 'Focus',
     breakLabel: 'Break',
+    longBreakLabel: 'Long break',
+    cycleTooltip: 'Focus cycles before long break',
+    openPomodoroAria: 'Open Pomodoro settings',
     settingsTitle: 'Studio Settings',
     pomodoroTooltip: 'Pomodoro timer synced with Windows System Tray & history',
     pomodoroStart: 'Start Pomodoro',
@@ -680,6 +751,34 @@ const EN: Translations = {
     modelSavedSuccess: 'Gemini model configuration updated.',
     detectModelsBtn: 'Detect models',
     detectingModelsBtn: 'Detecting...'
+  },
+  pomodoroModal: {
+    title: 'Pomodoro Studio',
+    subtitle: 'Control the live timer, customize intervals, and track your daily focus goal.',
+    closeDialog: 'Close Pomodoro panel',
+    dailyProgressLabel: 'Today goal',
+    presetsTitle: 'Quick presets',
+    presetNames: {
+      classic: 'Classic',
+      sprint: 'Dev Sprint',
+      short: 'Short Blocks'
+    },
+    customPresetName: 'Custom',
+    focusMinutesLabel: 'Focus duration',
+    shortBreakMinutesLabel: 'Short break',
+    longBreakMinutesLabel: 'Long break',
+    cyclesUntilLongBreakLabel: 'Cycles before long break',
+    dailyGoalMinutesLabel: 'Daily focus goal',
+    minutesUnit: 'min',
+    cyclesUnit: 'cycles',
+    decreaseLabel: 'Decrease',
+    increaseLabel: 'Increase',
+    applyHint: 'If a timer is currently running, new durations take effect on the next phase (daily goal updates immediately).',
+    restoreDefaultsBtn: 'Restore defaults',
+    close: 'Close',
+    saveBtn: 'Save Pomodoro',
+    saving: 'Saving...',
+    savedSuccess: 'Pomodoro settings updated.'
   },
   lab: {
     defaultMic: 'Default Microphone',
@@ -801,6 +900,9 @@ const EN: Translations = {
     min: 'min',
     averageScore: 'Average Score',
     totalSessions: 'Total Sessions',
+    dailyGoalTitle: 'Daily Focus Goal',
+    dailyGoalCompleted: 'Daily goal achieved!',
+    todayPomodorosLabel: 'Pomodoros today',
     recentSessions: 'Recent Study Sessions',
     last10: 'Last 10 sessions',
     emptyHint: 'No study sessions logged yet. Complete a pronunciation check or writing evaluation to see your history here.',

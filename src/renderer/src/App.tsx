@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AppLanguage, PomodoroState } from '../../shared/ipc-contracts'
+import {
+  DEFAULT_POMODORO_CONFIG,
+  type AppLanguage,
+  type PomodoroState
+} from '../../shared/ipc-contracts'
 import { SidebarRail, type StudioView } from './components/layout/SidebarRail'
 import { TitleBar } from './components/layout/TitleBar'
+import { PomodoroModal } from './components/pomodoro/PomodoroModal'
 import { SettingsModal } from './components/settings/SettingsModal'
 import { ProgressStatsView } from './views/ProgressStatsView'
 import { PronunciationLabView } from './views/PronunciationLabView'
@@ -13,8 +18,10 @@ import { WritingCheckView } from './views/WritingCheckView'
 const DEFAULT_POMODORO_STATE: PomodoroState = {
   mode: 'focus',
   status: 'idle',
-  remainingSeconds: 25 * 60,
-  totalSeconds: 25 * 60
+  remainingSeconds: DEFAULT_POMODORO_CONFIG.focusMinutes * 60,
+  totalSeconds: DEFAULT_POMODORO_CONFIG.focusMinutes * 60,
+  completedFocusCycles: 0,
+  config: { ...DEFAULT_POMODORO_CONFIG }
 }
 
 export default function App() {
@@ -30,6 +37,7 @@ export default function App() {
     DEFAULT_POMODORO_STATE
   )
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [isPomodoroOpen, setIsPomodoroOpen] = useState(false)
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [selectedLabItemId, setSelectedLabItemId] = useState<number | null>(null)
   const [dataRevision, setDataRevision] = useState(0)
@@ -100,7 +108,7 @@ export default function App() {
       if (
         prev.mode === 'focus' &&
         prev.status === 'running' &&
-        nextState.mode === 'break'
+        nextState.mode !== 'focus'
       ) {
         refreshStreak()
       }
@@ -173,6 +181,7 @@ export default function App() {
         onStartPomodoro={handleStartPomodoro}
         onPausePomodoro={handlePausePomodoro}
         onResetPomodoro={handleResetPomodoro}
+        onOpenPomodoro={() => setIsPomodoroOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
       <SidebarRail
@@ -227,6 +236,20 @@ export default function App() {
         onLanguageChanged={setLanguage}
         onDatabaseRestored={handleDatabaseRestored}
         onClose={() => setIsSettingsOpen(false)}
+      />
+
+      <PomodoroModal
+        isOpen={isPomodoroOpen}
+        language={language}
+        pomodoro={pomodoroState}
+        onStartPomodoro={handleStartPomodoro}
+        onPausePomodoro={handlePausePomodoro}
+        onResetPomodoro={handleResetPomodoro}
+        onPomodoroStateChanged={(nextState) => {
+          prevPomodoroRef.current = nextState
+          setPomodoroState(nextState)
+        }}
+        onClose={() => setIsPomodoroOpen(false)}
       />
     </div>
   )
