@@ -19,7 +19,7 @@ import {
   type TrackSourceType,
   type UpdatePracticeReviewRequest
 } from '../../shared/ipc-contracts'
-import { getDb } from './index'
+import { getDb } from './connection'
 import {
   learningTracks,
   lessonActivities,
@@ -74,6 +74,7 @@ export function getStudyStats(): StudyStats {
 
   const allRows = db
     .select({
+      type: studySessions.type,
       durationSeconds: studySessions.durationSeconds,
       score: studySessions.score,
       createdAt: studySessions.createdAt
@@ -83,6 +84,18 @@ export function getStudyStats(): StudyStats {
 
   const totalSessions = allRows.length
   const totalSeconds = allRows.reduce((sum, row) => sum + row.durationSeconds, 0)
+  const todayKey = toDayKey(new Date())
+  let todaySeconds = 0
+  let todayPomodoroCount = 0
+  for (const row of allRows) {
+    if (toDayKey(new Date(row.createdAt)) === todayKey) {
+      todaySeconds += row.durationSeconds
+      if (row.type === 'pomodoro') {
+        todayPomodoroCount += 1
+      }
+    }
+  }
+
   const scoredRows = allRows.filter((row): row is typeof row & { score: number } => row.score !== null)
   const averageScore =
     scoredRows.length > 0
@@ -92,6 +105,8 @@ export function getStudyStats(): StudyStats {
   return {
     currentStreakDays: calculateStreakDays(allRows.map((row) => row.createdAt)),
     totalFocusMinutes: Math.round((totalSeconds / 60) * 10) / 10,
+    todayFocusMinutes: Math.round((todaySeconds / 60) * 10) / 10,
+    todayPomodoroCount,
     averageScore,
     totalSessions,
     recentSessions: recentRows

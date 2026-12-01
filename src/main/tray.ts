@@ -133,14 +133,12 @@ function createTrayIcon() {
 function buildStatusSummary(state: PomodoroState): string {
   const isPt = getAppLanguage() === 'pt-BR'
   const timeText = formatPomodoroTime(state.remainingSeconds)
-  const modeLabel =
-    state.mode === 'focus'
-      ? isPt
-        ? 'Foco'
-        : 'Focus'
-      : isPt
-        ? 'Pausa'
-        : 'Break'
+  const modeLabels = {
+    focus: isPt ? 'Foco' : 'Focus',
+    short_break: isPt ? 'Pausa' : 'Break',
+    long_break: isPt ? 'Pausa longa' : 'Long break'
+  } as const
+  const modeLabel = modeLabels[state.mode]
 
   const statusLabel =
     state.status === 'running'
@@ -155,7 +153,8 @@ function buildStatusSummary(state: PomodoroState): string {
           ? 'Pronto'
           : 'Ready'
 
-  return `${timeText} • ${modeLabel} (${statusLabel})`
+  const cycleSuffix = `${state.completedFocusCycles}/${state.config.cyclesUntilLongBreak}`
+  return `${timeText} • ${modeLabel} (${cycleSuffix}) • ${statusLabel}`
 }
 
 function updateTrayPresentation(state: PomodoroState): void {

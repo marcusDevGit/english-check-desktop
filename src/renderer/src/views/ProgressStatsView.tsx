@@ -1,6 +1,10 @@
-import { Activity, Award, Clock, Flame, RefreshCw } from 'lucide-react'
+import { Activity, Award, Clock, Flame, RefreshCw, Target } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import type { AppLanguage, StudyStats } from '../../../shared/ipc-contracts'
+import {
+  DEFAULT_POMODORO_CONFIG,
+  type AppLanguage,
+  type StudyStats
+} from '../../../shared/ipc-contracts'
 import { getTranslations } from '../i18n/translations'
 
 interface ProgressStatsViewProps {
@@ -10,18 +14,37 @@ interface ProgressStatsViewProps {
 export function ProgressStatsView({ language }: ProgressStatsViewProps) {
   const t = getTranslations(language).stats
   const [stats, setStats] = useState<StudyStats | null>(null)
+  const [dailyGoalMinutes, setDailyGoalMinutes] = useState<number>(
+    DEFAULT_POMODORO_CONFIG.dailyGoalMinutes
+  )
   const [isLoading, setIsLoading] = useState(true)
 
   const loadStats = useCallback(async () => {
     setIsLoading(true)
-    const res = await window.englishChecks.getStats()
-    if (res.ok) setStats(res.data)
+    const [statsRes, settingsRes] = await Promise.all([
+      window.englishChecks.getStats(),
+      window.englishChecks.getSettingsStatus()
+    ])
+    if (statsRes.ok) setStats(statsRes.data)
+    if (settingsRes.ok) {
+      setDailyGoalMinutes(settingsRes.data.pomodoroConfig.dailyGoalMinutes)
+    }
     setIsLoading(false)
   }, [])
 
   useEffect(() => {
     void loadStats()
+    const unsubscribe = window.englishChecks.onSettingsUpdated((status) => {
+      setDailyGoalMinutes(status.pomodoroConfig.dailyGoalMinutes)
+    })
+    return unsubscribe
   }, [loadStats])
+
+  const todayMinutes = stats?.todayFocusMinutes ?? 0
+  const goalProgressPct = Math.min(
+    100,
+    Math.round((todayMinutes / Math.max(1, dailyGoalMinutes)) * 100)
+  )
 
   return (
     <div className="flex h-full w-full flex-col gap-3 overflow-hidden p-3">
@@ -83,6 +106,35 @@ export function ProgressStatsView({ language }: ProgressStatsViewProps) {
           <p className="mt-1.5 font-mono text-2xl font-bold text-on-surface">
             {stats?.totalSessions ?? 0}
           </p>
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-surface-container-high bg-surface-container-low p-3.5 shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Target className="h-4 w-4 text-secondary" />
+            <span className="text-xs font-semibold text-on-surface">{t.dailyGoalTitle}</span>
+            {goalProgressPct >= 100 && (
+              <span className="rounded-full bg-secondary-container/25 px-2 py-0.5 font-mono text-[10px] font-semibold text-secondary">
+                {t.dailyGoalCompleted}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-3 font-mono text-[11px]">
+            <span className="text-outline">
+              {t.todayPomodorosLabel}:{' '}
+              <strong className="text-on-surface">{stats?.todayPomodoroCount ?? 0}</strong>
+            </span>
+            <span className="font-semibold text-on-surface">
+              {todayMinutes} / {dailyGoalMinutes} {t.min} ({goalProgressPct}%)
+            </span>
+          </div>
+        </div>
+        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-container">
+          <div
+            className="h-full rounded-full bg-secondary transition-all duration-300"
+            style={{ width: `${goalProgressPct}%` }}
+          />
         </div>
       </section>
 

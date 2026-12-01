@@ -175,6 +175,8 @@ export type StudySession = z.infer<typeof StudySessionSchema>
 export const StudyStatsSchema = z.object({
   currentStreakDays: z.number().int().nonnegative(),
   totalFocusMinutes: z.number().nonnegative(),
+  todayFocusMinutes: z.number().nonnegative(),
+  todayPomodoroCount: z.number().int().nonnegative(),
   averageScore: z.number().min(0).max(100),
   totalSessions: z.number().int().nonnegative(),
   recentSessions: z.array(StudySessionSchema)
@@ -248,11 +250,33 @@ export const PhonemeErrorSchema = z.object({
 })
 export type PhonemeError = z.infer<typeof PhonemeErrorSchema>
 
+export const PomodoroModeSchema = z.enum(['focus', 'short_break', 'long_break'])
+export type PomodoroMode = z.infer<typeof PomodoroModeSchema>
+
+export const DEFAULT_POMODORO_CONFIG = {
+  focusMinutes: 25,
+  shortBreakMinutes: 5,
+  longBreakMinutes: 15,
+  cyclesUntilLongBreak: 4,
+  dailyGoalMinutes: 50
+} as const
+
+export const PomodoroConfigSchema = z.object({
+  focusMinutes: z.number().int().min(5).max(90),
+  shortBreakMinutes: z.number().int().min(1).max(30),
+  longBreakMinutes: z.number().int().min(5).max(60),
+  cyclesUntilLongBreak: z.number().int().min(2).max(8),
+  dailyGoalMinutes: z.number().int().min(10).max(360)
+})
+export type PomodoroConfig = z.infer<typeof PomodoroConfigSchema>
+
 export const PomodoroStateSchema = z.object({
-  mode: z.enum(['focus', 'break']),
+  mode: PomodoroModeSchema,
   status: z.enum(['idle', 'running', 'paused']),
   remainingSeconds: z.number().int().nonnegative(),
-  totalSeconds: z.number().int().positive()
+  totalSeconds: z.number().int().positive(),
+  completedFocusCycles: z.number().int().nonnegative(),
+  config: PomodoroConfigSchema
 })
 export type PomodoroState = z.infer<typeof PomodoroStateSchema>
 
@@ -284,7 +308,8 @@ export const SettingsStatusSchema = z.object({
   fallbackModel: z.string().nullable(),
   modelSource: z.enum(['preferences', 'env', 'default']),
   safeStorageAvailable: z.boolean(),
-  language: AppLanguageSchema
+  language: AppLanguageSchema,
+  pomodoroConfig: PomodoroConfigSchema
 })
 export type SettingsStatus = z.infer<typeof SettingsStatusSchema>
 
@@ -359,6 +384,7 @@ export interface EnglishChecksApi {
   startPomodoro: () => Promise<IpcResult<PomodoroState>>
   pausePomodoro: () => Promise<IpcResult<PomodoroState>>
   resetPomodoro: () => Promise<IpcResult<PomodoroState>>
+  updatePomodoroConfig: (payload: PomodoroConfig) => Promise<IpcResult<PomodoroState>>
   onPomodoroTick: (callback: (state: PomodoroState) => void) => () => void
   getSettingsStatus: () => Promise<IpcResult<SettingsStatus>>
   saveApiKey: (payload: SaveApiKeyRequest) => Promise<IpcResult<SettingsStatus>>
