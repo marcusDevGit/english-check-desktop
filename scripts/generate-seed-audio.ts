@@ -7,6 +7,7 @@ import {
   buildSeedAudioKey,
   collectCurriculumSeedSentences,
   extractSampleRateFromMimeType,
+  isSeedAudioOversized,
   pcm16ToWav
 } from '../src/main/services/wav-utils'
 import {
@@ -22,19 +23,22 @@ interface CliOptions {
   delayMs: number
   dryRun: boolean
   listModels: boolean
+  force: boolean
+  forceAccent: Accent | 'both' | null
+  forceOversized: boolean
   model: string
 }
 
-const VOICE_PROFILES: Record<Accent, { voiceName: string; label: string; styleHint: string }> = {
+const VOICE_PROFILES: Record<Accent, { voiceName: string; label: string; promptPrefix: string }> = {
   US: {
     voiceName: 'Kore',
     label: 'Gemini Neural US (Kore)',
-    styleHint: 'clear General American English accent at a steady learner-friendly pace'
+    promptPrefix: ''
   },
   UK: {
     voiceName: 'Aoede',
     label: 'Gemini Neural UK (Aoede)',
-    styleHint: 'clear British Received Pronunciation (UK) accent at a steady learner-friendly pace'
+    promptPrefix: '[British English accent] '
   }
 }
 
@@ -51,6 +55,9 @@ function parseCliArgs(argv: string[]): CliOptions {
   let delayMs = 6500
   let dryRun = false
   let listModels = false
+  let force = false
+  let forceAccent: Accent | 'both' | null = null
+  let forceOversized = false
   let model = process.env.GEMINI_TTS_MODEL?.trim() || 'gemini-2.5-flash-preview-tts'
 
   for (let i = 0; i < argv.length; i++) {
@@ -59,6 +66,13 @@ function parseCliArgs(argv: string[]): CliOptions {
       dryRun = true
     } else if (arg === '--list-models') {
       listModels = true
+    } else if (arg === '--force') {
+      force = true
+    } else if (arg === '--force-oversized') {
+      forceOversized = true
+    } else if (arg === '--force-accent' && argv[i + 1]) {
+      const val = argv[++i]!.toLowerCase()
+      forceAccent = val === 'us' ? 'US' : val === 'uk' ? 'UK' : 'both'
     } else if (arg === '--accent' && argv[i + 1]) {
       accentArg = argv[++i]!.toLowerCase()
     } else if (arg === '--limit' && argv[i + 1]) {
@@ -75,7 +89,17 @@ function parseCliArgs(argv: string[]): CliOptions {
   const accents: Accent[] =
     accentArg === 'us' ? ['US'] : accentArg === 'uk' ? ['UK'] : ['US', 'UK']
 
-  return { accents, limit, delayMs, dryRun, listModels, model }
+  return {
+    accents,
+    limit,
+    delayMs,
+    dryRun,
+    listModels,
+    force,
+    forceAccent,
+    forceOversized,
+    model
+  }
 }
 
 function sleep(ms: number): Promise<void> {
@@ -112,7 +136,7 @@ function isRetryableTtsError(error: unknown): boolean {
   if (status !== null && status >= 500 && status <= 504) {
     return true
   }
-  return /econnreset|etimedout|fetch failed|network|resource_exhausted/i.test(raw)
+  return /econnreset|etimedout|fetch failed|network|resource_exhausted|returned no audio/i.test(raw)
 }
 
 async function loadOrCreateManifest(manifestPath: string): Promise<SeedAudioManifest> {
@@ -143,9 +167,11 @@ async function synthesizeClip(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
+      const contentPrompt =
+        attempt === 1 ? `${profile.promptPrefix}${text}` : text
       const response = await ai.models.generateContent({
         model,
-        contents: `Speak only the following English sentence aloud in a ${profile.styleHint}, without any intro or commentary:\n\n${text}`,
+        contents: contentPrompt,
         config: {
           responseModalities: ['AUDIO'],
           speechConfig: {
@@ -277,7 +303,16 @@ async function main(): Promise<void> {
       const key = buildSeedAudioKey(text, accent)
       const existing = manifest.entries[key]
       const fileExists = existing && existsSync(path.join(outDir, existing.fileName))
-      if (!fileExists) {
+      const forcedByAccent =
+        options.force ||
+        options.forceAccent === 'both' ||
+        options.forceAccent === accent
+      const oversized =
+        options.forceOversized && existing
+          ? isSeedAudioOversized(text, existing.bytes)
+          : false
+
+      if (!fileExists || forcedByAccent || oversized) {
         pending.push({ key, accent, text })
       }
     }

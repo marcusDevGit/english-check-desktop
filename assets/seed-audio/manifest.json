@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T01:23:21.204Z",
+  "generatedAt": "2026-12-02T23:52:12.793Z",
   "entries": {
     "US-67b3e1d9eb1ea7ee": {
       "key": "US-67b3e1d9eb1ea7ee",
@@ -333,7 +333,7 @@
       "fileName": "US-3355b45cdfcda93a.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 455610
+      "bytes": 298170
     },
     "US-52b02c9395e64d1d": {
       "key": "US-52b02c9395e64d1d",
@@ -459,7 +459,7 @@
       "fileName": "US-661249d4d7f45f97.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 977308
+      "bytes": 261690
     },
     "US-6895c05988e8c802": {
       "key": "US-6895c05988e8c802",
@@ -468,7 +468,7 @@
       "fileName": "US-6895c05988e8c802.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1065148
+      "bytes": 326970
     },
     "US-2085efdc24f700a9": {
       "key": "US-2085efdc24f700a9",
@@ -477,7 +477,7 @@
       "fileName": "US-2085efdc24f700a9.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 950908
+      "bytes": 219450
     },
     "US-3c461e4ff085a1c3": {
       "key": "US-3c461e4ff085a1c3",
@@ -495,7 +495,7 @@
       "fileName": "US-e06d880c47f61282.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 996988
+      "bytes": 177210
     },
     "US-11d237cd043d2c9e": {
       "key": "US-11d237cd043d2c9e",
@@ -504,7 +504,7 @@
       "fileName": "US-11d237cd043d2c9e.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1073308
+      "bytes": 259770
     },
     "US-67c197054c079bdd": {
       "key": "US-67c197054c079bdd",
@@ -513,7 +513,7 @@
       "fileName": "US-67c197054c079bdd.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1188988
+      "bytes": 252090
     },
     "US-dc50160a9b0818d4": {
       "key": "US-dc50160a9b0818d4",
@@ -522,7 +522,7 @@
       "fileName": "US-dc50160a9b0818d4.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1141948
+      "bytes": 250170
     },
     "US-c3c968de2bcd56bd": {
       "key": "US-c3c968de2bcd56bd",
@@ -531,7 +531,7 @@
       "fileName": "US-c3c968de2bcd56bd.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1074268
+      "bytes": 284730
     },
     "US-eddd40c1d894e905": {
       "key": "US-eddd40c1d894e905",
@@ -540,7 +540,7 @@
       "fileName": "US-eddd40c1d894e905.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1070428
+      "bytes": 319290
     },
     "US-fcb2927e01fffcfb": {
       "key": "US-fcb2927e01fffcfb",
@@ -549,7 +549,7 @@
       "fileName": "US-fcb2927e01fffcfb.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 972028
+      "bytes": 273210
     },
     "US-1a3aa42b2f916f2d": {
       "key": "US-1a3aa42b2f916f2d",
@@ -558,7 +558,7 @@
       "fileName": "US-1a3aa42b2f916f2d.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 950908
+      "bytes": 225210
     },
     "US-80f0a30aff886c43": {
       "key": "US-80f0a30aff886c43",
@@ -567,7 +567,7 @@
       "fileName": "US-80f0a30aff886c43.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 997948
+      "bytes": 242490
     },
     "US-d39b4372c5196c10": {
       "key": "US-d39b4372c5196c10",
@@ -576,7 +576,7 @@
       "fileName": "US-d39b4372c5196c10.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 881308
+      "bytes": 269370
     },
     "US-cf96ff4ff7a7cfba": {
       "key": "US-cf96ff4ff7a7cfba",
@@ -585,7 +585,7 @@
       "fileName": "US-cf96ff4ff7a7cfba.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 445468
+      "bytes": 311610
     },
     "US-a81546efe7f59c9f": {
       "key": "US-a81546efe7f59c9f",
@@ -594,7 +594,7 @@
       "fileName": "US-a81546efe7f59c9f.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1216348
+      "bytes": 376890
     },
     "US-a08962a7c7a5c785": {
       "key": "US-a08962a7c7a5c785",
@@ -603,7 +603,7 @@
       "fileName": "US-a08962a7c7a5c785.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural US (Kore)",
-      "bytes": 1212508
+      "bytes": 371130
     },
     "US-af5c29ecae12f42a": {
       "key": "US-af5c29ecae12f42a",
@@ -621,7 +621,7 @@
       "fileName": "UK-ab01b6f6db790239.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 899068
+      "bytes": 148410
     },
     "UK-317bbcf2222ec3e9": {
       "key": "UK-317bbcf2222ec3e9",
@@ -630,7 +630,7 @@
       "fileName": "UK-317bbcf2222ec3e9.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 867868
+      "bytes": 181050
     },
     "UK-0dde90f51d4b58c0": {
       "key": "UK-0dde90f51d4b58c0",
@@ -639,7 +639,7 @@
       "fileName": "UK-0dde90f51d4b58c0.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 948028
+      "bytes": 207930
     },
     "UK-a8fdfb57d28558e4": {
       "key": "UK-a8fdfb57d28558e4",
@@ -648,7 +648,7 @@
       "fileName": "UK-a8fdfb57d28558e4.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 925948
+      "bytes": 202170
     },
     "UK-05e5c2385661544f": {
       "key": "UK-05e5c2385661544f",
@@ -657,7 +657,7 @@
       "fileName": "UK-05e5c2385661544f.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1002748
+      "bytes": 213690
     },
     "UK-9cb22428ea65938d": {
       "key": "UK-9cb22428ea65938d",
@@ -666,7 +666,7 @@
       "fileName": "UK-9cb22428ea65938d.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 981628
+      "bytes": 198330
     },
     "UK-51f42b49162faf44": {
       "key": "UK-51f42b49162faf44",
@@ -675,7 +675,7 @@
       "fileName": "UK-51f42b49162faf44.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 983548
+      "bytes": 230970
     },
     "UK-b41db2ce9aa1d361": {
       "key": "UK-b41db2ce9aa1d361",
@@ -684,7 +684,7 @@
       "fileName": "UK-b41db2ce9aa1d361.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 914908
+      "bytes": 190650
     },
     "UK-0b3a5d4b6dbc9d80": {
       "key": "UK-0b3a5d4b6dbc9d80",
@@ -693,7 +693,7 @@
       "fileName": "UK-0b3a5d4b6dbc9d80.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 819868
+      "bytes": 165690
     },
     "UK-6120e05c517ea7d7": {
       "key": "UK-6120e05c517ea7d7",
@@ -702,7 +702,7 @@
       "fileName": "UK-6120e05c517ea7d7.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 823228
+      "bytes": 182970
     },
     "UK-f0de6775f6dc0c1c": {
       "key": "UK-f0de6775f6dc0c1c",
@@ -711,7 +711,7 @@
       "fileName": "UK-f0de6775f6dc0c1c.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 878428
+      "bytes": 194490
     },
     "UK-e387f15ace760c6b": {
       "key": "UK-e387f15ace760c6b",
@@ -720,7 +720,7 @@
       "fileName": "UK-e387f15ace760c6b.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 901468
+      "bytes": 240570
     },
     "UK-4cff1a207967aa0f": {
       "key": "UK-4cff1a207967aa0f",
@@ -729,7 +729,7 @@
       "fileName": "UK-4cff1a207967aa0f.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 843388
+      "bytes": 198330
     },
     "UK-f50d22b7ef795dfd": {
       "key": "UK-f50d22b7ef795dfd",
@@ -738,7 +738,7 @@
       "fileName": "UK-f50d22b7ef795dfd.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1020028
+      "bytes": 188730
     },
     "UK-d7698ee319a6b6a5": {
       "key": "UK-d7698ee319a6b6a5",
@@ -747,7 +747,7 @@
       "fileName": "UK-d7698ee319a6b6a5.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 876028
+      "bytes": 192570
     },
     "UK-0e223a3836add398": {
       "key": "UK-0e223a3836add398",
@@ -756,7 +756,7 @@
       "fileName": "UK-0e223a3836add398.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 890908
+      "bytes": 215610
     },
     "UK-40a6479eb9a383b7": {
       "key": "UK-40a6479eb9a383b7",
@@ -765,7 +765,7 @@
       "fileName": "UK-40a6479eb9a383b7.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 966748
+      "bytes": 211770
     },
     "UK-f0403c9732fd2a44": {
       "key": "UK-f0403c9732fd2a44",
@@ -774,7 +774,7 @@
       "fileName": "UK-f0403c9732fd2a44.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 998908
+      "bytes": 217530
     },
     "UK-86d9167e80170942": {
       "key": "UK-86d9167e80170942",
@@ -783,7 +783,7 @@
       "fileName": "UK-86d9167e80170942.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 863068
+      "bytes": 169530
     },
     "UK-b8668c09b6a56e8f": {
       "key": "UK-b8668c09b6a56e8f",
@@ -792,7 +792,7 @@
       "fileName": "UK-b8668c09b6a56e8f.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 972508
+      "bytes": 182970
     },
     "UK-233173388e59e8f6": {
       "key": "UK-233173388e59e8f6",
@@ -801,7 +801,7 @@
       "fileName": "UK-233173388e59e8f6.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 807868
+      "bytes": 148410
     },
     "UK-066cfeb6387aa742": {
       "key": "UK-066cfeb6387aa742",
@@ -819,7 +819,7 @@
       "fileName": "UK-679652abcd41c48c.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 845308
+      "bytes": 175290
     },
     "UK-e3b7816cf2a812c8": {
       "key": "UK-e3b7816cf2a812c8",
@@ -837,7 +837,7 @@
       "fileName": "UK-cd8a0058f708d1f1.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 828988
+      "bytes": 156090
     },
     "UK-7985ff1862e8b372": {
       "key": "UK-7985ff1862e8b372",
@@ -846,7 +846,7 @@
       "fileName": "UK-7985ff1862e8b372.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 867388
+      "bytes": 158010
     },
     "UK-40ed3c4d051f9e35": {
       "key": "UK-40ed3c4d051f9e35",
@@ -855,7 +855,7 @@
       "fileName": "UK-40ed3c4d051f9e35.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 879388
+      "bytes": 159930
     },
     "UK-919ca91316ce4353": {
       "key": "UK-919ca91316ce4353",
@@ -864,7 +864,7 @@
       "fileName": "UK-919ca91316ce4353.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 860188
+      "bytes": 163770
     },
     "UK-b509a2241772da76": {
       "key": "UK-b509a2241772da76",
@@ -873,7 +873,7 @@
       "fileName": "UK-b509a2241772da76.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 854908
+      "bytes": 190650
     },
     "UK-f9cdbfa00f69cba4": {
       "key": "UK-f9cdbfa00f69cba4",
@@ -882,7 +882,7 @@
       "fileName": "UK-f9cdbfa00f69cba4.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1031068
+      "bytes": 286650
     },
     "UK-250227e129f13616": {
       "key": "UK-250227e129f13616",
@@ -891,7 +891,7 @@
       "fileName": "UK-250227e129f13616.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 883228
+      "bytes": 236730
     },
     "UK-5557a490c4b591fb": {
       "key": "UK-5557a490c4b591fb",
@@ -900,7 +900,7 @@
       "fileName": "UK-5557a490c4b591fb.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 911548
+      "bytes": 181050
     },
     "UK-84be5f6347cf8550": {
       "key": "UK-84be5f6347cf8550",
@@ -909,7 +909,7 @@
       "fileName": "UK-84be5f6347cf8550.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 889468
+      "bytes": 200250
     },
     "UK-2116d6bcb84a2cfe": {
       "key": "UK-2116d6bcb84a2cfe",
@@ -918,7 +918,7 @@
       "fileName": "UK-2116d6bcb84a2cfe.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 848668
+      "bytes": 192570
     },
     "UK-6fb68dacbc005b1a": {
       "key": "UK-6fb68dacbc005b1a",
@@ -927,7 +927,7 @@
       "fileName": "UK-6fb68dacbc005b1a.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1018588
+      "bytes": 271290
     },
     "UK-a9d957ecdc7421fb": {
       "key": "UK-a9d957ecdc7421fb",
@@ -936,7 +936,7 @@
       "fileName": "UK-a9d957ecdc7421fb.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 915868
+      "bytes": 286650
     },
     "UK-e250a5035865cf4c": {
       "key": "UK-e250a5035865cf4c",
@@ -945,7 +945,7 @@
       "fileName": "UK-e250a5035865cf4c.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1171228
+      "bytes": 311610
     },
     "UK-41e23ead672ec83f": {
       "key": "UK-41e23ead672ec83f",
@@ -954,7 +954,7 @@
       "fileName": "UK-41e23ead672ec83f.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 978748
+      "bytes": 234810
     },
     "UK-3484f14dbec4b62c": {
       "key": "UK-3484f14dbec4b62c",
@@ -963,7 +963,7 @@
       "fileName": "UK-3484f14dbec4b62c.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 952348
+      "bytes": 150330
     },
     "UK-7e729bb99791c18d": {
       "key": "UK-7e729bb99791c18d",
@@ -972,7 +972,7 @@
       "fileName": "UK-7e729bb99791c18d.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1030108
+      "bytes": 204090
     },
     "UK-e0c5585772c6d5f6": {
       "key": "UK-e0c5585772c6d5f6",
@@ -981,7 +981,7 @@
       "fileName": "UK-e0c5585772c6d5f6.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 918748
+      "bytes": 186810
     },
     "UK-35d56b74ac59130e": {
       "key": "UK-35d56b74ac59130e",
@@ -990,7 +990,7 @@
       "fileName": "UK-35d56b74ac59130e.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 956668
+      "bytes": 213690
     },
     "UK-ee0c604a66e41b71": {
       "key": "UK-ee0c604a66e41b71",
@@ -999,7 +999,7 @@
       "fileName": "UK-ee0c604a66e41b71.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 936028
+      "bytes": 238650
     },
     "UK-4950857039d8e6b8": {
       "key": "UK-4950857039d8e6b8",
@@ -1008,7 +1008,7 @@
       "fileName": "UK-4950857039d8e6b8.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1022908
+      "bytes": 290490
     },
     "UK-57d8f7c66d483965": {
       "key": "UK-57d8f7c66d483965",
@@ -1017,7 +1017,7 @@
       "fileName": "UK-57d8f7c66d483965.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 776188
+      "bytes": 252090
     },
     "UK-05fd5a5c4f38c365": {
       "key": "UK-05fd5a5c4f38c365",
@@ -1026,7 +1026,7 @@
       "fileName": "UK-05fd5a5c4f38c365.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 877948
+      "bytes": 227130
     },
     "UK-463ab9342cbc9cdc": {
       "key": "UK-463ab9342cbc9cdc",
@@ -1035,7 +1035,7 @@
       "fileName": "UK-463ab9342cbc9cdc.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 905788
+      "bytes": 215610
     },
     "UK-c73f260cc6db1d3c": {
       "key": "UK-c73f260cc6db1d3c",
@@ -1044,7 +1044,7 @@
       "fileName": "UK-c73f260cc6db1d3c.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 830428
+      "bytes": 186810
     },
     "UK-09debdef3e246646": {
       "key": "UK-09debdef3e246646",
@@ -1053,7 +1053,7 @@
       "fileName": "UK-09debdef3e246646.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 893308
+      "bytes": 286650
     },
     "UK-eafb5f4453f78506": {
       "key": "UK-eafb5f4453f78506",
@@ -1062,7 +1062,7 @@
       "fileName": "UK-eafb5f4453f78506.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 903868
+      "bytes": 221370
     },
     "UK-7fdae8dfe39af7dc": {
       "key": "UK-7fdae8dfe39af7dc",
@@ -1071,7 +1071,7 @@
       "fileName": "UK-7fdae8dfe39af7dc.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1035388
+      "bytes": 277050
     },
     "UK-62293a526494a958": {
       "key": "UK-62293a526494a958",
@@ -1080,7 +1080,7 @@
       "fileName": "UK-62293a526494a958.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 1122748
+      "bytes": 411450
     },
     "UK-9a75493907aed57c": {
       "key": "UK-9a75493907aed57c",
@@ -1089,7 +1089,7 @@
       "fileName": "UK-9a75493907aed57c.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 956188
+      "bytes": 254010
     },
     "UK-380552ea971a9b42": {
       "key": "UK-380552ea971a9b42",
@@ -1098,7 +1098,7 @@
       "fileName": "UK-380552ea971a9b42.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 940828
+      "bytes": 273210
     },
     "UK-fe6c89760b57f72f": {
       "key": "UK-fe6c89760b57f72f",
@@ -1116,7 +1116,7 @@
       "fileName": "UK-32e7ff706e01b189.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 954268
+      "bytes": 292410
     },
     "UK-5d6d00989110ace3": {
       "key": "UK-5d6d00989110ace3",
@@ -1125,7 +1125,7 @@
       "fileName": "UK-5d6d00989110ace3.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 881788
+      "bytes": 338490
     },
     "UK-585d72f3fab69456": {
       "key": "UK-585d72f3fab69456",
@@ -1134,7 +1134,7 @@
       "fileName": "UK-585d72f3fab69456.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 606748
+      "bytes": 326970
     },
     "UK-338a7204b0ba3ced": {
       "key": "UK-338a7204b0ba3ced",
@@ -1143,7 +1143,7 @@
       "fileName": "UK-338a7204b0ba3ced.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 899068
+      "bytes": 334650
     },
     "UK-887fac68985c5cba": {
       "key": "UK-887fac68985c5cba",
@@ -1152,7 +1152,7 @@
       "fileName": "UK-887fac68985c5cba.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 954748
+      "bytes": 432570
     },
     "UK-fb78577db67f5cac": {
       "key": "UK-fb78577db67f5cac",
@@ -1161,7 +1161,7 @@
       "fileName": "UK-fb78577db67f5cac.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 848188
+      "bytes": 344250
     },
     "UK-02da5ec038d4efa8": {
       "key": "UK-02da5ec038d4efa8",
@@ -1170,7 +1170,7 @@
       "fileName": "UK-02da5ec038d4efa8.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 563068
+      "bytes": 288570
     },
     "UK-b1903753983df186": {
       "key": "UK-b1903753983df186",
@@ -1179,7 +1179,7 @@
       "fileName": "UK-b1903753983df186.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 852508
+      "bytes": 294330
     },
     "UK-6e282ef6b4f3ac62": {
       "key": "UK-6e282ef6b4f3ac62",
@@ -1188,7 +1188,7 @@
       "fileName": "UK-6e282ef6b4f3ac62.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 869788
+      "bytes": 273210
     },
     "UK-dbfc5851ae331262": {
       "key": "UK-dbfc5851ae331262",
@@ -1197,7 +1197,7 @@
       "fileName": "UK-dbfc5851ae331262.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 958108
+      "bytes": 388410
     },
     "UK-608b98004dfc695d": {
       "key": "UK-608b98004dfc695d",
@@ -1206,7 +1206,7 @@
       "fileName": "UK-608b98004dfc695d.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 981148
+      "bytes": 413370
     },
     "UK-9dec34f06bed9831": {
       "key": "UK-9dec34f06bed9831",
@@ -1215,7 +1215,7 @@
       "fileName": "UK-9dec34f06bed9831.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 952348
+      "bytes": 409530
     },
     "UK-76701fced37f4a3e": {
       "key": "UK-76701fced37f4a3e",
@@ -1224,7 +1224,7 @@
       "fileName": "UK-76701fced37f4a3e.wav",
       "mimeType": "audio/wav",
       "voiceLabel": "Gemini Neural UK (Aoede)",
-      "bytes": 553468
+      "bytes": 553530
     }
   }
 }

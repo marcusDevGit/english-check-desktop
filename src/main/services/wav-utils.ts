@@ -22,6 +22,12 @@ export function extractSampleRateFromMimeType(
   return Number.isFinite(parsed) && parsed >= 8000 && parsed <= 96000 ? parsed : fallbackRate
 }
 
+export function isSeedAudioOversized(text: string, byteLength: number): boolean {
+  const normalizedLength = normalizeSeedAudioText(text).length
+  const maxExpectedBytes = Math.max(420_000, normalizedLength * 3_800)
+  return byteLength > maxExpectedBytes
+}
+
 export function pcm16ToWav(
   pcmBytes: Uint8Array,
   sampleRate: number = 24000,

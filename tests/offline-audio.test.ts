@@ -11,6 +11,7 @@ import {
   buildSeedAudioKey,
   collectCurriculumSeedSentences,
   extractSampleRateFromMimeType,
+  isSeedAudioOversized,
   pcm16ToWav
 } from '../src/main/services/wav-utils.ts'
 import { CurriculumSeedSchema } from '../src/shared/tracks-contracts.ts'
@@ -120,5 +121,37 @@ describe('Offline Neural Seed Audio Pipeline', () => {
       clearOfflineAudioManifestCache()
       rmSync(tempDir, { recursive: true, force: true })
     }
+  })
+
+  it('flags oversized instruction-leaked WAV clips while keeping clean clips intact', () => {
+    assert.equal(
+      isSeedAudioOversized('I thought they worked through the whole problem together.', 202_170),
+      false
+    )
+    assert.equal(
+      isSeedAudioOversized('I thought they worked through the whole problem together.', 899_068),
+      true
+    )
+    assert.equal(
+      isSeedAudioOversized(
+        'I took ownership of profiling the API and documenting the fix.',
+        345_148
+      ),
+      false
+    )
+    assert.equal(
+      isSeedAudioOversized(
+        "Caching permission lookups definitely cuts database load, but what happens if a user's access is revoked and the cache serves stale roles for five minutes?",
+        588_028
+      ),
+      false
+    )
+    assert.equal(
+      isSeedAudioOversized(
+        'A single un-replicated auth service becomes a single point of failure.',
+        563_068
+      ),
+      true
+    )
   })
 })
