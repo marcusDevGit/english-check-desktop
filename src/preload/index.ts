@@ -119,7 +119,10 @@ const englishChecksApi: EnglishChecksApi = {
     return () => {
       ipcRenderer.removeListener(IPC_CHANNELS.SETTINGS_UPDATED, listener)
     }
-  }
+  },
+
+  getOfflineAudio: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_GET_OFFLINE_AUDIO, payload)
 }
 
 contextBridge.exposeInMainWorld('englishChecks', englishChecksApi)

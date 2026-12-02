@@ -10,7 +10,9 @@ import {
   ExportBackupRequestSchema,
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
+  GetOfflineAudioRequestSchema,
   LessonActivityRecordSchema,
+  OfflineAudioClipSchema,
   PomodoroConfigSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
@@ -291,6 +293,34 @@ describe('IPC Zod Contracts', () => {
         dailyGoalMinutes: 50
       }).success,
       false
+    )
+  })
+
+  it('validates offline seed audio lookup request and response clip schemas', () => {
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: 'She figured out the third bug.',
+        accent: 'US'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: '   ',
+        accent: 'UK'
+      }).success,
+      false
+    )
+
+    assert.equal(
+      OfflineAudioClipSchema.safeParse({
+        key: 'US-1234567890abcdef',
+        bytes: new Uint8Array([82, 73, 70, 70]),
+        mimeType: 'audio/wav',
+        voiceLabel: 'Gemini Neural US (Kore)'
+      }).success,
+      true
     )
   })
 })
