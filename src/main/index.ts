@@ -8,6 +8,7 @@ import { registerDbHandlers } from './ipc/db-handlers'
 import { registerPomodoroHandlers } from './ipc/pomodoro-handlers'
 import { registerValidatedHandler } from './ipc/safe-handle'
 import { registerSettingsHandlers } from './ipc/settings-handlers'
+import { registerTtsHandlers } from './ipc/tts-handlers'
 import {
   cleanupPomodoro,
   setPomodoroWindowFocusHandler
@@ -162,6 +163,7 @@ if (!gotSingleInstanceLock) {
     registerDbHandlers()
     registerAiHandlers()
     registerSettingsHandlers()
+    registerTtsHandlers()
     registerWindowHandlers()
     registerPomodoroHandlers()
     setPomodoroWindowFocusHandler(showMainWindow)

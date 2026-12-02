@@ -20,6 +20,7 @@ export { IPC_CHANNELS }
 export type { IpcChannel } from './ipc-channels.ts'
 export * from './ai-response-contracts.ts'
 export * from './backup-contracts.ts'
+export * from './seed-audio.ts'
 export * from './tracks-contracts.ts'
 
 /**
@@ -360,6 +361,20 @@ export const SaveAiSettingsRequestSchema = z.object({
 })
 export type SaveAiSettingsRequest = z.infer<typeof SaveAiSettingsRequestSchema>
 
+export const GetOfflineAudioRequestSchema = z.object({
+  text: z.string().trim().min(1).max(1000),
+  accent: AccentSchema
+})
+export type GetOfflineAudioRequest = z.infer<typeof GetOfflineAudioRequestSchema>
+
+export const OfflineAudioClipSchema = z.object({
+  key: z.string().min(1),
+  bytes: Uint8ArraySchema,
+  mimeType: z.string().min(1),
+  voiceLabel: z.string().min(1)
+})
+export type OfflineAudioClip = z.infer<typeof OfflineAudioClipSchema>
+
 /**
  * Typed bridge exposed on `window.englishChecks` via Electron contextBridge.
  */
@@ -424,4 +439,7 @@ export interface EnglishChecksApi {
   saveAiSettings: (payload: SaveAiSettingsRequest) => Promise<IpcResult<SettingsStatus>>
   listGeminiModels: () => Promise<IpcResult<GeminiModelInfo[]>>
   onSettingsUpdated: (callback: (status: SettingsStatus) => void) => () => void
+  getOfflineAudio: (
+    payload: GetOfflineAudioRequest
+  ) => Promise<IpcResult<OfflineAudioClip | null>>
 }

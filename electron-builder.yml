@@ -25,6 +25,10 @@ extraResources:
     to: migrations
     filter:
       - "**/*"
+  - from: assets/seed-audio
+    to: seed-audio
+    filter:
+      - "**/*"
 win:
   icon: build/icon.ico
   target:
