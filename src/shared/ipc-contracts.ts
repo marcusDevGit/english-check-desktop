@@ -375,6 +375,29 @@ export const OfflineAudioClipSchema = z.object({
 })
 export type OfflineAudioClip = z.infer<typeof OfflineAudioClipSchema>
 
+export const UpdateLifecycleStateSchema = z.enum([
+  'idle',
+  'checking',
+  'available',
+  'not-available',
+  'downloading',
+  'downloaded',
+  'unsupported-dev',
+  'error'
+])
+export type UpdateLifecycleState = z.infer<typeof UpdateLifecycleStateSchema>
+
+export const UpdateStatusSchema = z.object({
+  state: UpdateLifecycleStateSchema,
+  currentVersion: z.string().min(1),
+  availableVersion: z.string().nullable(),
+  releaseNotes: z.string().nullable(),
+  downloadPercent: z.number().min(0).max(100).nullable(),
+  errorMessage: z.string().nullable(),
+  checkedAt: z.string().nullable()
+})
+export type UpdateStatus = z.infer<typeof UpdateStatusSchema>
+
 /**
  * Typed bridge exposed on `window.englishChecks` via Electron contextBridge.
  */
@@ -442,4 +465,9 @@ export interface EnglishChecksApi {
   getOfflineAudio: (
     payload: GetOfflineAudioRequest
   ) => Promise<IpcResult<OfflineAudioClip | null>>
+  getUpdateStatus: () => Promise<IpcResult<UpdateStatus>>
+  checkForUpdates: () => Promise<IpcResult<UpdateStatus>>
+  downloadUpdate: () => Promise<IpcResult<UpdateStatus>>
+  installUpdateAndRestart: () => Promise<IpcResult<void>>
+  onUpdateStatusChanged: (callback: (status: UpdateStatus) => void) => () => void
 }

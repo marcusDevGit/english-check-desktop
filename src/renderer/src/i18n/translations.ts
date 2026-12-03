@@ -77,6 +77,22 @@ export interface Translations {
     modelSavedSuccess: string
     detectModelsBtn: string
     detectingModelsBtn: string
+    updatesTitle: string
+    updatesHelp: string
+    currentVersionLabel: string
+    checkUpdatesBtn: string
+    checkingUpdatesBtn: string
+    downloadUpdateBtn: string
+    installUpdateBtn: string
+    updateIdleHint: string
+    updateUpToDate: string
+    updateAvailablePrefix: string
+    updateDownloadingPrefix: string
+    updateDownloadedPrefix: string
+    updateUnsupportedDev: string
+    updateErrorPrefix: string
+    updateLastCheckedPrefix: string
+    updatePreloadOutdated: string
   }
   pomodoroModal: {
     title: string
@@ -438,7 +454,23 @@ const PT_BR: Translations = {
     modelFallbackHint: 'Se o modelo principal atingir limite de cota (429) ou 404, o app tenta automaticamente o modelo de fallback.',
     modelSavedSuccess: 'Configuração de modelo Gemini atualizada.',
     detectModelsBtn: 'Detectar modelos',
-    detectingModelsBtn: 'Detectando...'
+    detectingModelsBtn: 'Detectando...',
+    updatesTitle: 'Atualizações via GitHub Releases',
+    updatesHelp: 'Verifica novas versões publicadas no repositório oficial usando electron-updater.',
+    currentVersionLabel: 'Versão instalada',
+    checkUpdatesBtn: 'Verificar atualizações',
+    checkingUpdatesBtn: 'Verificando...',
+    downloadUpdateBtn: 'Baixar atualização',
+    installUpdateBtn: 'Reiniciar e instalar',
+    updateIdleHint: 'Pronto para verificar atualizações no GitHub Releases.',
+    updateUpToDate: 'Você já está na versão mais recente.',
+    updateAvailablePrefix: 'Nova versão disponível:',
+    updateDownloadingPrefix: 'Baixando atualização...',
+    updateDownloadedPrefix: 'Atualização pronta para instalar:',
+    updateUnsupportedDev: 'Download automático indisponível em modo dev (requer instalador empacotado).',
+    updateErrorPrefix: 'Falha ao verificar atualização:',
+    updateLastCheckedPrefix: 'Última verificação:',
+    updatePreloadOutdated: 'Bridge de atualização indisponível na sessão atual. Reinicie o aplicativo.'
   },
   pomodoroModal: {
     title: 'Estúdio Pomodoro',
@@ -810,7 +842,23 @@ const EN: Translations = {
     modelFallbackHint: 'If the primary model hits quota (429) or 404, the app automatically retries with the fallback model.',
     modelSavedSuccess: 'Gemini model configuration updated.',
     detectModelsBtn: 'Detect models',
-    detectingModelsBtn: 'Detecting...'
+    detectingModelsBtn: 'Detecting...',
+    updatesTitle: 'Updates via GitHub Releases',
+    updatesHelp: 'Checks the official repository for newer installer releases using electron-updater.',
+    currentVersionLabel: 'Installed version',
+    checkUpdatesBtn: 'Check for updates',
+    checkingUpdatesBtn: 'Checking...',
+    downloadUpdateBtn: 'Download update',
+    installUpdateBtn: 'Restart and install',
+    updateIdleHint: 'Ready to check GitHub Releases for updates.',
+    updateUpToDate: 'You are already running the latest version.',
+    updateAvailablePrefix: 'New version available:',
+    updateDownloadingPrefix: 'Downloading update...',
+    updateDownloadedPrefix: 'Update ready to install:',
+    updateUnsupportedDev: 'Automatic downloads are disabled in dev mode (requires packaged installer).',
+    updateErrorPrefix: 'Update check failed:',
+    updateLastCheckedPrefix: 'Last checked:',
+    updatePreloadOutdated: 'Update bridge unavailable in the current session. Restart the app.'
   },
   pomodoroModal: {
     title: 'Pomodoro Studio',

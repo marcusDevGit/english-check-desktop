@@ -9,10 +9,12 @@ import { registerPomodoroHandlers } from './ipc/pomodoro-handlers'
 import { registerValidatedHandler } from './ipc/safe-handle'
 import { registerSettingsHandlers } from './ipc/settings-handlers'
 import { registerTtsHandlers } from './ipc/tts-handlers'
+import { registerUpdaterHandlers } from './ipc/updater-handlers'
 import {
   cleanupPomodoro,
   setPomodoroWindowFocusHandler
 } from './services/pomodoro'
+import { cleanupAutoUpdater, initAutoUpdater } from './services/updater'
 import { destroyTray, initTray } from './tray'
 import {
   hideQuickCheckWindow,
@@ -164,11 +166,18 @@ if (!gotSingleInstanceLock) {
     registerAiHandlers()
     registerSettingsHandlers()
     registerTtsHandlers()
+    registerUpdaterHandlers()
     registerWindowHandlers()
     registerPomodoroHandlers()
     setPomodoroWindowFocusHandler(showMainWindow)
     registerQuickCheckShortcut()
     createMainWindow()
+    initAutoUpdater({
+      prepareQuitForUpdate: () => {
+        isQuittingApp = true
+        setAppQuitting(true)
+      }
+    })
     initTray({
       onShowMainWindow: showMainWindow,
       onToggleQuickCheck: () => {
@@ -188,6 +197,7 @@ if (!gotSingleInstanceLock) {
   })
 
   app.on('will-quit', () => {
+    cleanupAutoUpdater()
     cleanupPomodoro()
     destroyTray()
     unregisterGlobalShortcuts()
