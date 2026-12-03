@@ -17,7 +17,8 @@ import {
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
-  Uint8ArraySchema
+  Uint8ArraySchema,
+  UpdateStatusSchema
 } from '../src/shared/ipc-contracts.ts'
 
 describe('IPC Zod Contracts', () => {
@@ -321,6 +322,34 @@ describe('IPC Zod Contracts', () => {
         voiceLabel: 'Gemini Neural US (Kore)'
       }).success,
       true
+    )
+  })
+
+  it('validates UpdateStatusSchema lifecycle states and download bounds', () => {
+    assert.equal(
+      UpdateStatusSchema.safeParse({
+        state: 'downloading',
+        currentVersion: '1.1.0',
+        availableVersion: '1.2.0',
+        releaseNotes: 'FSRS + Offline Neural Audio',
+        downloadPercent: 42,
+        errorMessage: null,
+        checkedAt: '2026-12-03T00:00:00.000Z'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      UpdateStatusSchema.safeParse({
+        state: 'downloading',
+        currentVersion: '1.1.0',
+        availableVersion: '1.2.0',
+        releaseNotes: null,
+        downloadPercent: 120,
+        errorMessage: null,
+        checkedAt: null
+      }).success,
+      false
     )
   })
 })

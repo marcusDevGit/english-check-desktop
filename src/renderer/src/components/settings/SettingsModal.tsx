@@ -22,6 +22,7 @@ import {
   type SettingsStatus
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import { UpdateSection } from './UpdateSection'
 
 interface SettingsModalProps {
   isOpen: boolean
@@ -534,6 +535,8 @@ export function SettingsModal({
               </div>
             )}
           </div>
+
+          <UpdateSection isOpen={isOpen} t={t} />
 
           {feedback && (
             <div

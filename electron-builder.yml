@@ -31,6 +31,7 @@ extraResources:
       - "**/*"
 win:
   icon: build/icon.ico
+  verifyUpdateCodeSignature: false
   target:
     - target: nsis
       arch:
@@ -42,3 +43,7 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: English Checks
+publish:
+  - provider: github
+    owner: marcusDevGit
+    repo: english-check-desktop

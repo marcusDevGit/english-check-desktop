@@ -39,7 +39,12 @@ export const IPC_CHANNELS = {
   SETTINGS_SAVE_AI_SETTINGS: 'settings:save-ai-settings',
   SETTINGS_LIST_GEMINI_MODELS: 'settings:list-gemini-models',
   SETTINGS_UPDATED: 'settings:updated',
-  TTS_GET_OFFLINE_AUDIO: 'tts:get-offline-audio'
+  TTS_GET_OFFLINE_AUDIO: 'tts:get-offline-audio',
+  UPDATE_GET_STATUS: 'update:get-status',
+  UPDATE_CHECK: 'update:check',
+  UPDATE_DOWNLOAD: 'update:download',
+  UPDATE_INSTALL: 'update:install',
+  UPDATE_STATUS_CHANGED: 'update:status-changed'
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
