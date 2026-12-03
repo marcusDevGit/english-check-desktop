@@ -1,5 +1,6 @@
 import { app, safeStorage } from 'electron'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import {
@@ -67,15 +68,31 @@ function writeUserPreferences(nextPrefs: UserPreferences): void {
   writeFileSync(prefsPath, JSON.stringify(nextPrefs, null, 2), 'utf-8')
 }
 
-function readEncryptedApiKey(): string | null {
-  if (!safeStorage.isEncryptionAvailable()) return null
+async function readEncryptedApiKey(safeStorageAvailable?: boolean): Promise<string | null> {
+  const isAvailable =
+    safeStorageAvailable ?? (await safeStorage.isAsyncEncryptionAvailable())
+  if (!isAvailable) return null
+
   const keyPath = getUserDataFilePath(KEY_FILENAME)
   if (!existsSync(keyPath)) return null
 
   try {
-    const encryptedBuffer = readFileSync(keyPath)
-    const decrypted = safeStorage.decryptString(encryptedBuffer).trim()
-    return decrypted.length > 0 ? decrypted : null
+    const encryptedBuffer = await readFile(keyPath)
+    const { result, shouldReEncrypt } =
+      await safeStorage.decryptStringAsync(encryptedBuffer)
+    const decrypted = result.trim()
+    if (!decrypted) return null
+
+    if (shouldReEncrypt) {
+      try {
+        const refreshedBuffer = await safeStorage.encryptStringAsync(decrypted)
+        await writeFile(keyPath, refreshedBuffer)
+      } catch {
+        // Keep decrypted key available even if best-effort key rotation write fails
+      }
+    }
+
+    return decrypted
   } catch {
     return null
   }
@@ -85,7 +102,7 @@ export function getAppLanguage(): AppLanguage {
   return readUserPreferences().language ?? DEFAULT_LANGUAGE
 }
 
-export function saveAppLanguage(language: AppLanguage): SettingsStatus {
+export async function saveAppLanguage(language: AppLanguage): Promise<SettingsStatus> {
   const current = readUserPreferences()
   writeUserPreferences({ ...current, language })
   return getSettingsStatus()
@@ -95,10 +112,9 @@ export function getPomodoroConfig(): PomodoroConfig {
   return readUserPreferences().pomodoro ?? { ...DEFAULT_POMODORO_CONFIG }
 }
 
-export function savePomodoroConfig(pomodoro: PomodoroConfig): SettingsStatus {
+export function savePomodoroConfig(pomodoro: PomodoroConfig): void {
   const current = readUserPreferences()
   writeUserPreferences({ ...current, pomodoro })
-  return getSettingsStatus()
 }
 
 export function getGeminiModelConfig(): {
@@ -139,7 +155,9 @@ export function getGeminiModel(): string {
   return getGeminiModelConfig().model
 }
 
-export function saveAiSettings(input: SaveAiSettingsRequest): SettingsStatus {
+export async function saveAiSettings(
+  input: SaveAiSettingsRequest
+): Promise<SettingsStatus> {
   const current = readUserPreferences()
   const normalizedFallback =
     input.fallbackModel && input.fallbackModel !== input.model
@@ -154,8 +172,8 @@ export function saveAiSettings(input: SaveAiSettingsRequest): SettingsStatus {
   return getSettingsStatus()
 }
 
-export function getGeminiApiKey(): string | null {
-  const storedKey = readEncryptedApiKey()
+export async function getGeminiApiKey(): Promise<string | null> {
+  const storedKey = await readEncryptedApiKey()
   if (storedKey) return storedKey
 
   if (!app.isPackaged) {
@@ -167,12 +185,12 @@ export function getGeminiApiKey(): string | null {
   return null
 }
 
-export function getSettingsStatus(): SettingsStatus {
-  const safeStorageAvailable = safeStorage.isEncryptionAvailable()
+export async function getSettingsStatus(): Promise<SettingsStatus> {
+  const safeStorageAvailable = await safeStorage.isAsyncEncryptionAvailable()
   const language = getAppLanguage()
   const { model, fallbackModel, modelSource } = getGeminiModelConfig()
   const pomodoroConfig = getPomodoroConfig()
-  const storedKey = readEncryptedApiKey()
+  const storedKey = await readEncryptedApiKey(safeStorageAvailable)
 
   if (storedKey) {
     return {
@@ -215,23 +233,23 @@ export function getSettingsStatus(): SettingsStatus {
   }
 }
 
-export function saveGeminiApiKey(apiKey: string): SettingsStatus {
-  if (!safeStorage.isEncryptionAvailable()) {
+export async function saveGeminiApiKey(apiKey: string): Promise<SettingsStatus> {
+  if (!(await safeStorage.isAsyncEncryptionAvailable())) {
     throw new Error(
       'OS credential encryption (safeStorage) is unavailable on this system.'
     )
   }
 
   const trimmed = apiKey.trim()
-  const encrypted = safeStorage.encryptString(trimmed)
-  writeFileSync(getUserDataFilePath(KEY_FILENAME), encrypted)
+  const encrypted = await safeStorage.encryptStringAsync(trimmed)
+  await writeFile(getUserDataFilePath(KEY_FILENAME), encrypted)
   return getSettingsStatus()
 }
 
-export function clearGeminiApiKey(): SettingsStatus {
+export async function clearGeminiApiKey(): Promise<SettingsStatus> {
   const keyPath = getUserDataFilePath(KEY_FILENAME)
   if (existsSync(keyPath)) {
-    rmSync(keyPath, { force: true })
+    await rm(keyPath, { force: true })
   }
   return getSettingsStatus()
 }
