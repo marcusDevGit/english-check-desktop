@@ -35,23 +35,23 @@ export function registerSettingsHandlers(): void {
   registerValidatedHandler(
     IPC_CHANNELS.SETTINGS_SAVE_API_KEY,
     SaveApiKeyRequestSchema,
-    (input) => broadcastSettingsUpdated(saveGeminiApiKey(input.apiKey))
+    async (input) => broadcastSettingsUpdated(await saveGeminiApiKey(input.apiKey))
   )
 
-  registerValidatedHandler(IPC_CHANNELS.SETTINGS_CLEAR_API_KEY, null, () =>
-    broadcastSettingsUpdated(clearGeminiApiKey())
+  registerValidatedHandler(IPC_CHANNELS.SETTINGS_CLEAR_API_KEY, null, async () =>
+    broadcastSettingsUpdated(await clearGeminiApiKey())
   )
 
   registerValidatedHandler(
     IPC_CHANNELS.SETTINGS_SAVE_LANGUAGE,
     SaveLanguageRequestSchema,
-    (input) => broadcastSettingsUpdated(saveAppLanguage(input.language))
+    async (input) => broadcastSettingsUpdated(await saveAppLanguage(input.language))
   )
 
   registerValidatedHandler(
     IPC_CHANNELS.SETTINGS_SAVE_AI_SETTINGS,
     SaveAiSettingsRequestSchema,
-    (input) => broadcastSettingsUpdated(saveAiSettings(input))
+    async (input) => broadcastSettingsUpdated(await saveAiSettings(input))
   )
 
   registerValidatedHandler(IPC_CHANNELS.SETTINGS_LIST_GEMINI_MODELS, null, () =>
