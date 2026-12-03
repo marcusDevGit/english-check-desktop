@@ -1,33 +1,18 @@
-import { AlertCircle, ArrowRight, Layers, RefreshCw, Sparkles } from 'lucide-react'
+import { Layers, RefreshCw, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   AppLanguage,
   PhonemeError,
   PracticeItem
 } from '../../../shared/ipc-contracts'
-import { getTranslations, type Translations } from '../i18n/translations'
+import { PhonemeHotspotsPanel } from '../components/review/PhonemeHotspotsPanel'
+import { PracticeQueuePanel } from '../components/review/PracticeQueuePanel'
+import { sortPracticeQueue } from '../components/review/review-utils'
+import { getTranslations } from '../i18n/translations'
 
 interface ReviewDeckViewProps {
   language: AppLanguage
   onPracticeItem: (itemId: number) => void
-}
-
-function formatDueLabel(
-  nextReviewAt: string | null,
-  t: Translations['review']
-): { label: string; isDue: boolean } {
-  if (!nextReviewAt) {
-    return { label: t.newReady, isDue: true }
-  }
-  const diffMs = new Date(nextReviewAt).getTime() - Date.now()
-  if (diffMs <= 0) {
-    return { label: t.dueNow, isDue: true }
-  }
-  const hours = Math.ceil(diffMs / (1000 * 60 * 60))
-  if (hours < 24) {
-    return { label: `${t.inPrefix} ${hours}h`, isDue: false }
-  }
-  return { label: `${t.inPrefix} ${Math.ceil(hours / 24)}d`, isDue: false }
 }
 
 export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps) {
@@ -86,24 +71,10 @@ export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps
     [items]
   )
 
-  const displayedItems = useMemo(() => {
-    const recentSet = new Set(recentGeneratedIds)
-    const filtered = onlyAiFilter
-      ? items.filter((item) => item.trackId === null)
-      : items
-
-    return [...filtered].sort((a, b) => {
-      const aRecent = recentSet.has(a.id) ? 0 : 1
-      const bRecent = recentSet.has(b.id) ? 0 : 1
-      if (aRecent !== bRecent) return aRecent - bRecent
-
-      const aCustom = a.trackId === null ? 0 : 1
-      const bCustom = b.trackId === null ? 0 : 1
-      if (aCustom !== bCustom) return aCustom - bCustom
-
-      return b.id - a.id
-    })
-  }, [items, onlyAiFilter, recentGeneratedIds])
+  const displayedItems = useMemo(
+    () => sortPracticeQueue(items, recentGeneratedIds, onlyAiFilter),
+    [items, onlyAiFilter, recentGeneratedIds]
+  )
 
   return (
     <div className="flex h-full w-full flex-col gap-3 overflow-hidden p-3">
@@ -151,151 +122,17 @@ export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps
       )}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
-        <section className="flex min-h-0 flex-col gap-2.5 overflow-y-auto rounded-2xl border border-surface-container-high bg-surface-container-low p-3.5 shadow-xl lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-on-surface">
-              {t.recurringHotspots}
-            </h2>
-            <span className="font-mono text-[10px] text-outline">{t.sqliteTracked}</span>
-          </div>
-
-          {errors.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-surface-container-high bg-surface-container-lowest/50 p-5 text-center">
-              <AlertCircle className="h-5 w-5 text-outline" />
-              <p className="mt-2 text-xs font-medium text-on-surface-variant">
-                {t.noErrorsTitle}
-              </p>
-              <p className="mt-1 text-[11px] text-outline">{t.noErrorsHint}</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {errors.map((err) => (
-                <div
-                  key={err.id}
-                  className="rounded-xl border border-surface-container-high bg-surface-container-lowest p-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-on-surface">
-                        {err.word}
-                      </span>
-                      <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] text-primary">
-                        {err.expectedSound}
-                      </span>
-                    </div>
-                    <span className="rounded-full bg-error-container/30 px-2 py-0.5 font-mono text-[10px] font-semibold text-error">
-                      {err.occurrences}x
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-on-surface-variant">
-                    {err.userIssue}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section
-          ref={queueSectionRef}
-          className="flex min-h-0 flex-col gap-2.5 overflow-y-auto rounded-2xl border border-surface-container-high bg-surface-container-low p-3.5 shadow-xl lg:col-span-7"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold text-on-surface">{t.practiceQueue}</h2>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setOnlyAiFilter((prev) => !prev)}
-                className={
-                  onlyAiFilter
-                    ? 'flex items-center gap-1 rounded-lg bg-primary-container px-2 py-0.5 font-mono text-[10px] font-semibold text-on-primary-container'
-                    : 'flex items-center gap-1 rounded-lg bg-surface-container px-2 py-0.5 font-mono text-[10px] text-on-surface-variant hover:text-on-surface'
-                }
-              >
-                <Sparkles className="h-2.5 w-2.5" />
-                <span>
-                  {t.onlyAiFilter} ({aiCount})
-                </span>
-              </button>
-              <span className="font-mono text-[10px] text-outline">{t.orderedByDue}</span>
-            </div>
-          </div>
-
-          {displayedItems.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-surface-container-high bg-surface-container-lowest/50 p-5 text-center text-xs text-outline">
-              {t.noAiDrillsHint}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {displayedItems.map((item) => {
-                const due = formatDueLabel(item.nextReviewAt, t)
-                const isJustCreated = recentGeneratedIds.includes(item.id)
-                const isAiCustom = item.trackId === null
-
-                return (
-                  <div
-                    key={item.id}
-                    className={`flex flex-col justify-between gap-2 rounded-xl border bg-surface-container-lowest p-3 sm:flex-row sm:items-center ${
-                      isJustCreated
-                        ? 'border-primary/60 ring-1 ring-primary/25'
-                        : 'border-surface-container-high'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {isJustCreated && (
-                          <span className="inline-flex items-center gap-1 rounded bg-primary-container px-1.5 py-0.5 font-mono text-[9px] font-semibold text-on-primary-container">
-                            <Sparkles className="h-2.5 w-2.5" />
-                            {t.newAiBadge}
-                          </span>
-                        )}
-                        {!isJustCreated && isAiCustom && (
-                          <span className="inline-flex items-center gap-1 rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-primary">
-                            <Sparkles className="h-2.5 w-2.5" />
-                            {t.aiCustomBadge}
-                          </span>
-                        )}
-                        <span
-                          className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold ${
-                            due.isDue
-                              ? 'bg-tertiary-container/25 text-tertiary'
-                              : 'bg-surface-container text-outline'
-                          }`}
-                        >
-                          {due.label}
-                        </span>
-                        <span className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-[9px] text-primary">
-                          {item.category}
-                        </span>
-                        <span className="font-mono text-[10px] text-outline">
-                          {t.attempts}: {item.attemptsCount} • {t.last}:{' '}
-                          {item.lastScore !== null ? `${item.lastScore}%` : '—'}
-                        </span>
-                      </div>
-
-                      <p className="mt-1.5 text-xs font-medium text-on-surface">
-                        “{item.sentence}”
-                      </p>
-                      <p className="mt-0.5 truncate font-mono text-[10px] text-outline">
-                        {item.ipa}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-label={`${t.practiceInLab}: ${item.sentence}`}
-                      onClick={() => onPracticeItem(item.id)}
-                      className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-[11px] font-semibold text-on-primary-container transition-all hover:brightness-110"
-                    >
-                      <span>{t.practiceInLab}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </section>
+        <PhonemeHotspotsPanel errors={errors} t={t} />
+        <PracticeQueuePanel
+          queueSectionRef={queueSectionRef}
+          displayedItems={displayedItems}
+          aiCount={aiCount}
+          onlyAiFilter={onlyAiFilter}
+          onToggleOnlyAiFilter={() => setOnlyAiFilter((prev) => !prev)}
+          recentGeneratedIds={recentGeneratedIds}
+          onPracticeItem={onPracticeItem}
+          t={t}
+        />
       </div>
     </div>
   )

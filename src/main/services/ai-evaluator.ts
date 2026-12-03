@@ -37,14 +37,14 @@ import {
   getGeminiModelConfig
 } from './settings-store'
 
-function getAiClient(): {
+async function getAiClient(): Promise<{
   client: GoogleGenAI
   model: string
   fallbackModel: string | null
   language: AppLanguage
-} {
+}> {
   const language = getAppLanguage()
-  const apiKey = getGeminiApiKey()
+  const apiKey = await getGeminiApiKey()
   if (!apiKey) {
     throw new Error(
       language === 'pt-BR'
@@ -67,7 +67,7 @@ async function generateStructuredJson<T>(options: {
   schema: z.ZodType<T>
   responseJsonSchema?: unknown
 }): Promise<T> {
-  const { client, model, fallbackModel, language } = getAiClient()
+  const { client, model, fallbackModel, language } = await getAiClient()
   let lastAttemptedModel = model
 
   try {
@@ -116,7 +116,7 @@ function isSupportedTextOrAudioModel(id: string, supportedActions?: string[]): b
 }
 
 export async function listAvailableGeminiModels(): Promise<GeminiModelInfo[]> {
-  const { client, language } = getAiClient()
+  const { client, language } = await getAiClient()
 
   try {
     const pager = await client.models.list({

@@ -10,12 +10,15 @@ import {
   ExportBackupRequestSchema,
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
+  GetOfflineAudioRequestSchema,
   LessonActivityRecordSchema,
+  OfflineAudioClipSchema,
   PomodoroConfigSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
-  Uint8ArraySchema
+  Uint8ArraySchema,
+  UpdateStatusSchema
 } from '../src/shared/ipc-contracts.ts'
 
 describe('IPC Zod Contracts', () => {
@@ -195,11 +198,30 @@ describe('IPC Zod Contracts', () => {
         lessons: [],
         lessonActivities: [],
         lessonActivityAttempts: [],
-        practiceItems: [],
+        practiceItems: [
+          {
+            id: 1,
+            trackId: 1,
+            activityType: 'pronunciation',
+            sentence: 'I thought about the schedule.',
+            ipa: '/aɪ θɔːt əˈbaʊt ðə ˈskɛdʒuːl/',
+            category: 'TH',
+            promptPt: null,
+            contrastHint: null,
+            orderIndex: 1,
+            attemptsCount: 2,
+            lastScore: 84,
+            nextReviewAt: '2026-12-03T15:00:00.000Z'
+          }
+        ],
         phonemeErrors: []
       }
     })
     assert.equal(validJsonBackup.success, true)
+    if (validJsonBackup.success) {
+      assert.equal(validJsonBackup.data.tables.practiceItems[0]?.fsrsState, 'new')
+      assert.equal(validJsonBackup.data.tables.practiceItems[0]?.fsrsStability, 0)
+    }
 
     const unsupportedVersion = DatabaseBackupPayloadSchema.safeParse({
       version: 2,
@@ -270,6 +292,62 @@ describe('IPC Zod Contracts', () => {
         longBreakMinutes: 15,
         cyclesUntilLongBreak: 4,
         dailyGoalMinutes: 50
+      }).success,
+      false
+    )
+  })
+
+  it('validates offline seed audio lookup request and response clip schemas', () => {
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: 'She figured out the third bug.',
+        accent: 'US'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: '   ',
+        accent: 'UK'
+      }).success,
+      false
+    )
+
+    assert.equal(
+      OfflineAudioClipSchema.safeParse({
+        key: 'US-1234567890abcdef',
+        bytes: new Uint8Array([82, 73, 70, 70]),
+        mimeType: 'audio/wav',
+        voiceLabel: 'Gemini Neural US (Kore)'
+      }).success,
+      true
+    )
+  })
+
+  it('validates UpdateStatusSchema lifecycle states and download bounds', () => {
+    assert.equal(
+      UpdateStatusSchema.safeParse({
+        state: 'downloading',
+        currentVersion: '1.1.0',
+        availableVersion: '1.2.0',
+        releaseNotes: 'FSRS + Offline Neural Audio',
+        downloadPercent: 42,
+        errorMessage: null,
+        checkedAt: '2026-12-03T00:00:00.000Z'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      UpdateStatusSchema.safeParse({
+        state: 'downloading',
+        currentVersion: '1.1.0',
+        availableVersion: '1.2.0',
+        releaseNotes: null,
+        downloadPercent: 120,
+        errorMessage: null,
+        checkedAt: null
       }).success,
       false
     )

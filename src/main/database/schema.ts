@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 export const studySessions = sqliteTable('study_sessions', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -104,7 +104,17 @@ export const practiceItems = sqliteTable('practice_items', {
   orderIndex: integer('order_index').notNull().default(0),
   attemptsCount: integer('attempts_count').notNull().default(0),
   lastScore: integer('last_score'),
-  nextReviewAt: text('next_review_at')
+  nextReviewAt: text('next_review_at'),
+  fsrsState: text('fsrs_state', {
+    enum: ['new', 'learning', 'review', 'relearning']
+  })
+    .notNull()
+    .default('new'),
+  fsrsStability: real('fsrs_stability').notNull().default(0),
+  fsrsDifficulty: real('fsrs_difficulty').notNull().default(0),
+  fsrsReps: integer('fsrs_reps').notNull().default(0),
+  fsrsLapses: integer('fsrs_lapses').notNull().default(0),
+  lastReviewedAt: text('last_reviewed_at')
 })
 
 export const phonemeErrors = sqliteTable(

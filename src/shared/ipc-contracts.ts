@@ -20,6 +20,7 @@ export { IPC_CHANNELS }
 export type { IpcChannel } from './ipc-channels.ts'
 export * from './ai-response-contracts.ts'
 export * from './backup-contracts.ts'
+export * from './seed-audio.ts'
 export * from './tracks-contracts.ts'
 
 /**
@@ -172,6 +173,29 @@ export const StudySessionSchema = z.object({
 })
 export type StudySession = z.infer<typeof StudySessionSchema>
 
+export const FsrsStateSchema = z.enum(['new', 'learning', 'review', 'relearning'])
+export type FsrsState = z.infer<typeof FsrsStateSchema>
+
+export const DailyStudyPointSchema = z.object({
+  date: z.string(),
+  focusMinutes: z.number().nonnegative(),
+  sessionsCount: z.number().int().nonnegative(),
+  averageScore: z.number().min(0).max(100).nullable()
+})
+export type DailyStudyPoint = z.infer<typeof DailyStudyPointSchema>
+
+export const PhonemeCategoryStatsSchema = z.object({
+  category: z.string(),
+  totalItems: z.number().int().nonnegative(),
+  practicedItems: z.number().int().nonnegative(),
+  masteredItems: z.number().int().nonnegative(),
+  dueItems: z.number().int().nonnegative(),
+  averageScore: z.number().min(0).max(100).nullable(),
+  averageStabilityDays: z.number().nonnegative(),
+  totalLapses: z.number().int().nonnegative()
+})
+export type PhonemeCategoryStats = z.infer<typeof PhonemeCategoryStatsSchema>
+
 export const StudyStatsSchema = z.object({
   currentStreakDays: z.number().int().nonnegative(),
   totalFocusMinutes: z.number().nonnegative(),
@@ -179,7 +203,9 @@ export const StudyStatsSchema = z.object({
   todayPomodoroCount: z.number().int().nonnegative(),
   averageScore: z.number().min(0).max(100),
   totalSessions: z.number().int().nonnegative(),
-  recentSessions: z.array(StudySessionSchema)
+  recentSessions: z.array(StudySessionSchema),
+  dailyHistory: z.array(DailyStudyPointSchema),
+  categoryProgress: z.array(PhonemeCategoryStatsSchema)
 })
 export type StudyStats = z.infer<typeof StudyStatsSchema>
 
@@ -227,14 +253,20 @@ export const PracticeItemSchema = z.object({
   orderIndex: z.number().int(),
   attemptsCount: z.number().int(),
   lastScore: z.number().nullable(),
-  nextReviewAt: z.string().nullable()
+  nextReviewAt: z.string().nullable(),
+  fsrsState: FsrsStateSchema,
+  fsrsStability: z.number().nonnegative(),
+  fsrsDifficulty: z.number().nonnegative(),
+  fsrsReps: z.number().int().nonnegative(),
+  fsrsLapses: z.number().int().nonnegative(),
+  lastReviewedAt: z.string().nullable()
 })
 export type PracticeItem = z.infer<typeof PracticeItemSchema>
 
 export const UpdatePracticeReviewRequestSchema = z.object({
   itemId: z.number().int().positive(),
   score: z.number().min(0).max(100),
-  nextReviewAt: z.string()
+  nextReviewAt: z.string().optional()
 })
 export type UpdatePracticeReviewRequest = z.infer<
   typeof UpdatePracticeReviewRequestSchema
@@ -329,6 +361,43 @@ export const SaveAiSettingsRequestSchema = z.object({
 })
 export type SaveAiSettingsRequest = z.infer<typeof SaveAiSettingsRequestSchema>
 
+export const GetOfflineAudioRequestSchema = z.object({
+  text: z.string().trim().min(1).max(1000),
+  accent: AccentSchema
+})
+export type GetOfflineAudioRequest = z.infer<typeof GetOfflineAudioRequestSchema>
+
+export const OfflineAudioClipSchema = z.object({
+  key: z.string().min(1),
+  bytes: Uint8ArraySchema,
+  mimeType: z.string().min(1),
+  voiceLabel: z.string().min(1)
+})
+export type OfflineAudioClip = z.infer<typeof OfflineAudioClipSchema>
+
+export const UpdateLifecycleStateSchema = z.enum([
+  'idle',
+  'checking',
+  'available',
+  'not-available',
+  'downloading',
+  'downloaded',
+  'unsupported-dev',
+  'error'
+])
+export type UpdateLifecycleState = z.infer<typeof UpdateLifecycleStateSchema>
+
+export const UpdateStatusSchema = z.object({
+  state: UpdateLifecycleStateSchema,
+  currentVersion: z.string().min(1),
+  availableVersion: z.string().nullable(),
+  releaseNotes: z.string().nullable(),
+  downloadPercent: z.number().min(0).max(100).nullable(),
+  errorMessage: z.string().nullable(),
+  checkedAt: z.string().nullable()
+})
+export type UpdateStatus = z.infer<typeof UpdateStatusSchema>
+
 /**
  * Typed bridge exposed on `window.englishChecks` via Electron contextBridge.
  */
@@ -393,4 +462,12 @@ export interface EnglishChecksApi {
   saveAiSettings: (payload: SaveAiSettingsRequest) => Promise<IpcResult<SettingsStatus>>
   listGeminiModels: () => Promise<IpcResult<GeminiModelInfo[]>>
   onSettingsUpdated: (callback: (status: SettingsStatus) => void) => () => void
+  getOfflineAudio: (
+    payload: GetOfflineAudioRequest
+  ) => Promise<IpcResult<OfflineAudioClip | null>>
+  getUpdateStatus: () => Promise<IpcResult<UpdateStatus>>
+  checkForUpdates: () => Promise<IpcResult<UpdateStatus>>
+  downloadUpdate: () => Promise<IpcResult<UpdateStatus>>
+  installUpdateAndRestart: () => Promise<IpcResult<void>>
+  onUpdateStatusChanged: (callback: (status: UpdateStatus) => void) => () => void
 }

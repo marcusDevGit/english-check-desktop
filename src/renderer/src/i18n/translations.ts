@@ -77,6 +77,22 @@ export interface Translations {
     modelSavedSuccess: string
     detectModelsBtn: string
     detectingModelsBtn: string
+    updatesTitle: string
+    updatesHelp: string
+    currentVersionLabel: string
+    checkUpdatesBtn: string
+    checkingUpdatesBtn: string
+    downloadUpdateBtn: string
+    installUpdateBtn: string
+    updateIdleHint: string
+    updateUpToDate: string
+    updateAvailablePrefix: string
+    updateDownloadingPrefix: string
+    updateDownloadedPrefix: string
+    updateUnsupportedDev: string
+    updateErrorPrefix: string
+    updateLastCheckedPrefix: string
+    updatePreloadOutdated: string
   }
   pomodoroModal: {
     title: string
@@ -210,6 +226,14 @@ export interface Translations {
     aiCustomBadge: string
     onlyAiFilter: string
     noAiDrillsHint: string
+    fsrsStability: string
+    fsrsDaysSuffix: string
+    fsrsStates: {
+      new: string
+      learning: string
+      review: string
+      relearning: string
+    }
   }
   stats: {
     title: string
@@ -224,6 +248,28 @@ export interface Translations {
     dailyGoalTitle: string
     dailyGoalCompleted: string
     todayPomodorosLabel: string
+    tabEvolution: string
+    tabCategories: string
+    tabSessions: string
+    practicedOnlyFilter: string
+    allCategoriesFilter: string
+    noPracticedCategories: string
+    longitudinalTitle: string
+    window14d: string
+    window30d: string
+    minutesLabel: string
+    scoreTrendLabel: string
+    sessionsShort: string
+    periodMinutesLabel: string
+    activeDaysLabel: string
+    periodAvgLabel: string
+    noLongitudinalData: string
+    categoryProgressTitle: string
+    categorySubtitle: string
+    masteredLabel: string
+    dueShort: string
+    stabilityShort: string
+    lapsesShort: string
     recentSessions: string
     last10: string
     emptyHint: string
@@ -408,7 +454,23 @@ const PT_BR: Translations = {
     modelFallbackHint: 'Se o modelo principal atingir limite de cota (429) ou 404, o app tenta automaticamente o modelo de fallback.',
     modelSavedSuccess: 'Configuração de modelo Gemini atualizada.',
     detectModelsBtn: 'Detectar modelos',
-    detectingModelsBtn: 'Detectando...'
+    detectingModelsBtn: 'Detectando...',
+    updatesTitle: 'Atualizações via GitHub Releases',
+    updatesHelp: 'Verifica novas versões publicadas no repositório oficial usando electron-updater.',
+    currentVersionLabel: 'Versão instalada',
+    checkUpdatesBtn: 'Verificar atualizações',
+    checkingUpdatesBtn: 'Verificando...',
+    downloadUpdateBtn: 'Baixar atualização',
+    installUpdateBtn: 'Reiniciar e instalar',
+    updateIdleHint: 'Pronto para verificar atualizações no GitHub Releases.',
+    updateUpToDate: 'Você já está na versão mais recente.',
+    updateAvailablePrefix: 'Nova versão disponível:',
+    updateDownloadingPrefix: 'Baixando atualização...',
+    updateDownloadedPrefix: 'Atualização pronta para instalar:',
+    updateUnsupportedDev: 'Download automático indisponível em modo dev (requer instalador empacotado).',
+    updateErrorPrefix: 'Falha ao verificar atualização:',
+    updateLastCheckedPrefix: 'Última verificação:',
+    updatePreloadOutdated: 'Bridge de atualização indisponível na sessão atual. Reinicie o aplicativo.'
   },
   pomodoroModal: {
     title: 'Estúdio Pomodoro',
@@ -546,11 +608,19 @@ const PT_BR: Translations = {
     newAiBadge: 'Novo • IA',
     aiCustomBadge: 'IA Personalizado',
     onlyAiFilter: 'Somente IA',
-    noAiDrillsHint: 'Nenhum treino gerado por IA ainda. Clique em "Gerar 3 Treinos com IA" acima.'
+    noAiDrillsHint: 'Nenhum treino gerado por IA ainda. Clique em "Gerar 3 Treinos com IA" acima.',
+    fsrsStability: 'Estabilidade',
+    fsrsDaysSuffix: 'd',
+    fsrsStates: {
+      new: 'Novo',
+      learning: 'Aprendendo',
+      review: 'Memória',
+      relearning: 'Reaprendendo'
+    }
   },
   stats: {
     title: 'Progresso e Estatísticas de Estudo',
-    subtitle: 'Métricas locais persistidas no SQLite (study_sessions)',
+    subtitle: 'Métricas locais persistidas no SQLite (study_sessions e FSRS)',
     refresh: 'Atualizar',
     streak: 'Sequência de Estudos',
     days: 'dias',
@@ -561,6 +631,28 @@ const PT_BR: Translations = {
     dailyGoalTitle: 'Meta Diária de Foco',
     dailyGoalCompleted: 'Meta atingida hoje!',
     todayPomodorosLabel: 'Pomodoros hoje',
+    tabEvolution: 'Evolução Longitudinal',
+    tabCategories: 'Categorias Fonéticas',
+    tabSessions: 'Sessões Recentes',
+    practicedOnlyFilter: 'Somente praticadas',
+    allCategoriesFilter: 'Todas',
+    noPracticedCategories: 'Nenhuma categoria praticada ainda. Veja "Todas" ou pratique no Laboratório de Pronúncia.',
+    longitudinalTitle: 'Evolução Longitudinal',
+    window14d: '14 dias',
+    window30d: '30 dias',
+    minutesLabel: 'Minutos de estudo',
+    scoreTrendLabel: 'Média diária (%)',
+    sessionsShort: 'sessões',
+    periodMinutesLabel: 'No período',
+    activeDaysLabel: 'Dias ativos',
+    periodAvgLabel: 'Média do período',
+    noLongitudinalData: 'Complete algumas sessões para visualizar sua curva de evolução.',
+    categoryProgressTitle: 'Evolução por Categoria Fonética',
+    categorySubtitle: 'Estabilidade FSRS e domínio',
+    masteredLabel: 'dominados',
+    dueShort: 'devidos',
+    stabilityShort: 'estab.',
+    lapsesShort: 'lapsos',
     recentSessions: 'Sessões Recentes',
     last10: 'Últimas 10 sessões',
     emptyHint: 'Nenhuma sessão registrada ainda. Faça uma análise de pronúncia ou escrita para ver seu histórico aqui.',
@@ -750,7 +842,23 @@ const EN: Translations = {
     modelFallbackHint: 'If the primary model hits quota (429) or 404, the app automatically retries with the fallback model.',
     modelSavedSuccess: 'Gemini model configuration updated.',
     detectModelsBtn: 'Detect models',
-    detectingModelsBtn: 'Detecting...'
+    detectingModelsBtn: 'Detecting...',
+    updatesTitle: 'Updates via GitHub Releases',
+    updatesHelp: 'Checks the official repository for newer installer releases using electron-updater.',
+    currentVersionLabel: 'Installed version',
+    checkUpdatesBtn: 'Check for updates',
+    checkingUpdatesBtn: 'Checking...',
+    downloadUpdateBtn: 'Download update',
+    installUpdateBtn: 'Restart and install',
+    updateIdleHint: 'Ready to check GitHub Releases for updates.',
+    updateUpToDate: 'You are already running the latest version.',
+    updateAvailablePrefix: 'New version available:',
+    updateDownloadingPrefix: 'Downloading update...',
+    updateDownloadedPrefix: 'Update ready to install:',
+    updateUnsupportedDev: 'Automatic downloads are disabled in dev mode (requires packaged installer).',
+    updateErrorPrefix: 'Update check failed:',
+    updateLastCheckedPrefix: 'Last checked:',
+    updatePreloadOutdated: 'Update bridge unavailable in the current session. Restart the app.'
   },
   pomodoroModal: {
     title: 'Pomodoro Studio',
@@ -888,11 +996,19 @@ const EN: Translations = {
     newAiBadge: 'New • AI',
     aiCustomBadge: 'AI Custom',
     onlyAiFilter: 'AI Only',
-    noAiDrillsHint: 'No AI-generated drills yet. Click "Generate 3 AI Drills" above.'
+    noAiDrillsHint: 'No AI-generated drills yet. Click "Generate 3 AI Drills" above.',
+    fsrsStability: 'Stability',
+    fsrsDaysSuffix: 'd',
+    fsrsStates: {
+      new: 'New',
+      learning: 'Learning',
+      review: 'Review',
+      relearning: 'Relearning'
+    }
   },
   stats: {
     title: 'Progress & Study Statistics',
-    subtitle: 'Local metrics persisted in SQLite (study_sessions)',
+    subtitle: 'Local metrics persisted in SQLite (study_sessions & FSRS)',
     refresh: 'Refresh',
     streak: 'Study Streak',
     days: 'days',
@@ -903,6 +1019,28 @@ const EN: Translations = {
     dailyGoalTitle: 'Daily Focus Goal',
     dailyGoalCompleted: 'Daily goal achieved!',
     todayPomodorosLabel: 'Pomodoros today',
+    tabEvolution: 'Longitudinal',
+    tabCategories: 'Phonetic Categories',
+    tabSessions: 'Recent Sessions',
+    practicedOnlyFilter: 'Practiced only',
+    allCategoriesFilter: 'All',
+    noPracticedCategories: 'No practiced categories yet. Switch to "All" or practice in Pronunciation Lab.',
+    longitudinalTitle: 'Longitudinal Evolution',
+    window14d: '14 days',
+    window30d: '30 days',
+    minutesLabel: 'Study minutes',
+    scoreTrendLabel: 'Daily average (%)',
+    sessionsShort: 'sessions',
+    periodMinutesLabel: 'In window',
+    activeDaysLabel: 'Active days',
+    periodAvgLabel: 'Window avg',
+    noLongitudinalData: 'Complete a few study sessions to unlock your progress curve.',
+    categoryProgressTitle: 'Phonetic Category Progress',
+    categorySubtitle: 'FSRS stability & mastery',
+    masteredLabel: 'mastered',
+    dueShort: 'due',
+    stabilityShort: 'stab.',
+    lapsesShort: 'lapses',
     recentSessions: 'Recent Study Sessions',
     last10: 'Last 10 sessions',
     emptyHint: 'No study sessions logged yet. Complete a pronunciation check or writing evaluation to see your history here.',

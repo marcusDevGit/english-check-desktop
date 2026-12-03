@@ -26,9 +26,9 @@ export function registerPomodoroHandlers(): void {
   registerValidatedHandler(
     IPC_CHANNELS.POMODORO_UPDATE_CONFIG,
     PomodoroConfigSchema,
-    (input) => {
+    async (input) => {
       const nextState = updatePomodoroConfig(input)
-      const status = getSettingsStatus()
+      const status = await getSettingsStatus()
       for (const win of BrowserWindow.getAllWindows()) {
         if (!win.isDestroyed()) {
           win.webContents.send(IPC_CHANNELS.SETTINGS_UPDATED, status)

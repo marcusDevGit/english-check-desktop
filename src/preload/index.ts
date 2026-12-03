@@ -3,7 +3,8 @@ import { IPC_CHANNELS } from '../shared/ipc-channels'
 import type {
   EnglishChecksApi,
   PomodoroState,
-  SettingsStatus
+  SettingsStatus,
+  UpdateStatus
 } from '../shared/ipc-contracts'
 
 const englishChecksApi: EnglishChecksApi = {
@@ -118,6 +119,31 @@ const englishChecksApi: EnglishChecksApi = {
     ipcRenderer.on(IPC_CHANNELS.SETTINGS_UPDATED, listener)
     return () => {
       ipcRenderer.removeListener(IPC_CHANNELS.SETTINGS_UPDATED, listener)
+    }
+  },
+
+  getOfflineAudio: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_GET_OFFLINE_AUDIO, payload),
+
+  getUpdateStatus: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.UPDATE_GET_STATUS),
+
+  checkForUpdates: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.UPDATE_CHECK),
+
+  downloadUpdate: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.UPDATE_DOWNLOAD),
+
+  installUpdateAndRestart: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.UPDATE_INSTALL),
+
+  onUpdateStatusChanged: (callback) => {
+    const listener = (_event: IpcRendererEvent, status: UpdateStatus): void => {
+      callback(status)
+    }
+    ipcRenderer.on(IPC_CHANNELS.UPDATE_STATUS_CHANGED, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.UPDATE_STATUS_CHANGED, listener)
     }
   }
 }

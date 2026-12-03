@@ -1,4 +1,3 @@
-import { AlertTriangle, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type {
   Accent,
@@ -9,22 +8,14 @@ import type {
   PracticeItem
 } from '../../../shared/ipc-contracts'
 import { FeedbackPanel } from '../components/lab/FeedbackPanel'
+import { LabAlertBanners } from '../components/lab/LabAlertBanners'
+import { LabStatusFooter } from '../components/lab/LabStatusFooter'
 import { LabToolbar } from '../components/lab/LabToolbar'
 import { SentenceFocusCard } from '../components/lab/SentenceFocusCard'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
+import { useLabKeyboardShortcuts } from '../hooks/useLabKeyboardShortcuts'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  const tag = target.tagName
-  return (
-    tag === 'INPUT' ||
-    tag === 'TEXTAREA' ||
-    tag === 'SELECT' ||
-    target.isContentEditable
-  )
-}
 
 interface PronunciationLabViewProps {
   language: AppLanguage
@@ -201,40 +192,12 @@ export function PronunciationLabView({
     }
   }, [currentItem, isEvaluatingRecall, loadPracticeItems, onSessionRecorded, recallAnswer])
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (isEditableTarget(event.target)) return
-
-      if (event.code === 'Space') {
-        event.preventDefault()
-        if (document.activeElement instanceof HTMLButtonElement) {
-          document.activeElement.blur()
-        }
-        void toggleRecording()
-        return
-      }
-
-      if (event.ctrlKey && event.key.toLowerCase() === 'r') {
-        event.preventDefault()
-        shuffleExercise()
-        return
-      }
-
-      if (!event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'r') {
-        event.preventDefault()
-        resetCurrentAttempt()
-        return
-      }
-
-      if (event.key === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) {
-        event.preventDefault()
-        goToNextExercise()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [goToNextExercise, resetCurrentAttempt, shuffleExercise, toggleRecording])
+  useLabKeyboardShortcuts({
+    onToggleRecording: toggleRecording,
+    onShuffle: shuffleExercise,
+    onRetry: resetCurrentAttempt,
+    onNext: goToNextExercise
+  })
 
   const sentenceWords = useMemo(() => {
     if (!currentItem) return []
@@ -275,28 +238,11 @@ export function PronunciationLabView({
         onNext={goToNextExercise}
       />
 
-      {(recorder.error || tts.voiceWarning || analysisNotice) && (
-        <div className="relative z-10 flex flex-col gap-1.5">
-          {recorder.error && (
-            <div className="flex items-center gap-2 rounded-xl border border-error/30 bg-error-container/25 px-3 py-2 text-[11px] text-error">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              <span>{recorder.error}</span>
-            </div>
-          )}
-          {tts.voiceWarning && (
-            <div className="flex items-center gap-2 rounded-xl border border-tertiary/30 bg-tertiary-container/20 px-3 py-2 text-[11px] text-tertiary">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              <span>{tts.voiceWarning}</span>
-            </div>
-          )}
-          {analysisNotice && (
-            <div className="flex items-center gap-2 rounded-xl border border-error/30 bg-error-container/20 px-3 py-2 text-[11px] text-error">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              <span>{analysisNotice}</span>
-            </div>
-          )}
-        </div>
-      )}
+      <LabAlertBanners
+        recorderError={recorder.error}
+        voiceWarning={tts.voiceWarning}
+        analysisNotice={analysisNotice}
+      />
 
       <SentenceFocusCard
         language={language}
@@ -351,21 +297,7 @@ export function PronunciationLabView({
         onNextExercise={goToNextExercise}
       />
 
-      <footer className="relative z-10 flex w-full items-center justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest px-3 py-1.5 text-[11px] text-outline shadow-md">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-          <span className="font-medium text-on-surface">
-            {t.drillsLoaded} ({items.length})
-          </span>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-[10px]">
-          <span>{t.shortcutRecord}</span>
-          <span>•</span>
-          <span>{t.shortcutRetry}</span>
-          <span>•</span>
-          <span>{t.shortcutShuffle}</span>
-        </div>
-      </footer>
+      <LabStatusFooter drillsCount={items.length} t={t} />
     </div>
   )
 }

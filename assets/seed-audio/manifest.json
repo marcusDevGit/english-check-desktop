@@ -1,0 +1,1230 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-02T23:52:12.793Z",
+  "entries": {
+    "US-67b3e1d9eb1ea7ee": {
+      "key": "US-67b3e1d9eb1ea7ee",
+      "accent": "US",
+      "text": "I thought they worked through the whole problem together.",
+      "fileName": "US-67b3e1d9eb1ea7ee.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 202170
+    },
+    "US-7fb53c0c1496dd76": {
+      "key": "US-7fb53c0c1496dd76",
+      "accent": "US",
+      "text": "Although those paths seemed smooth, they gathered there.",
+      "fileName": "US-7fb53c0c1496dd76.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 215610
+    },
+    "US-7e56d76ac79b5bd0": {
+      "key": "US-7e56d76ac79b5bd0",
+      "accent": "US",
+      "text": "She decided to call after she finished the updated report.",
+      "fileName": "US-7e56d76ac79b5bd0.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 209850
+    },
+    "US-3b5478864377fe8f": {
+      "key": "US-3b5478864377fe8f",
+      "accent": "US",
+      "text": "Please leave his green keys near the big kitchen sink.",
+      "fileName": "US-3b5478864377fe8f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 254010
+    },
+    "US-5c038ab8666a5fe3": {
+      "key": "US-5c038ab8666a5fe3",
+      "accent": "US",
+      "text": "That man had a bad habit of laughing at sad facts.",
+      "fileName": "US-5c038ab8666a5fe3.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 244410
+    },
+    "US-6176f7a8894b6a8f": {
+      "key": "US-6176f7a8894b6a8f",
+      "accent": "US",
+      "text": "I doubt she knew how to fasten the subtle castle latch.",
+      "fileName": "US-6176f7a8894b6a8f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 242490
+    },
+    "US-fd70646518ea2e36": {
+      "key": "US-fd70646518ea2e36",
+      "accent": "US",
+      "text": "Harry rarely hears how heavy rain hits the red roof.",
+      "fileName": "US-fd70646518ea2e36.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 278970
+    },
+    "US-9c3ea15e1fc157cf": {
+      "key": "US-9c3ea15e1fc157cf",
+      "accent": "US",
+      "text": "The cold milk spilled across the old wooden table.",
+      "fileName": "US-9c3ea15e1fc157cf.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 217530
+    },
+    "US-7ae7e71d2ebabf3a": {
+      "key": "US-7ae7e71d2ebabf3a",
+      "accent": "US",
+      "text": "Ship the sheep before the cheap seats fill up.",
+      "fileName": "US-7ae7e71d2ebabf3a.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 254010
+    },
+    "US-5294c37bc1b72a7e": {
+      "key": "US-5294c37bc1b72a7e",
+      "accent": "US",
+      "text": "I taught three students what I thought about the theory.",
+      "fileName": "US-5294c37bc1b72a7e.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 219450
+    },
+    "US-a0edf9018c70b527": {
+      "key": "US-a0edf9018c70b527",
+      "accent": "US",
+      "text": "We need a comfortable room to record the project progress.",
+      "fileName": "US-a0edf9018c70b527.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 252090
+    },
+    "US-de9cbadb49970a80": {
+      "key": "US-de9cbadb49970a80",
+      "accent": "US",
+      "text": "They watched the demo, asked tough questions, and helped us ship.",
+      "fileName": "US-de9cbadb49970a80.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 261690
+    },
+    "US-2949af3e1cc8e44a": {
+      "key": "US-2949af3e1cc8e44a",
+      "accent": "US",
+      "text": "I have been working on the authentication bug for two days.",
+      "fileName": "US-2949af3e1cc8e44a.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 213690
+    },
+    "US-ddd90caef9f3a7fa": {
+      "key": "US-ddd90caef9f3a7fa",
+      "accent": "US",
+      "text": "I am thinking of refactoring this service before we deploy.",
+      "fileName": "US-ddd90caef9f3a7fa.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 234810
+    },
+    "US-ebb0c025d86bfc61": {
+      "key": "US-ebb0c025d86bfc61",
+      "accent": "US",
+      "text": "Could you walk me through how the database migration runs at startup?",
+      "fileName": "US-ebb0c025d86bfc61.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 267450
+    },
+    "US-b28ad058d1a7bf3d": {
+      "key": "US-b28ad058d1a7bf3d",
+      "accent": "US",
+      "text": "We caught a regression in staging, so we rolled back the release.",
+      "fileName": "US-b28ad058d1a7bf3d.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 254010
+    },
+    "US-839cbd6f01dc2aee": {
+      "key": "US-839cbd6f01dc2aee",
+      "accent": "US",
+      "text": "I am blocked waiting for credentials from the infrastructure team.",
+      "fileName": "US-839cbd6f01dc2aee.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 261690
+    },
+    "US-66661df31788ce27": {
+      "key": "US-66661df31788ce27",
+      "accent": "US",
+      "text": "Let us schedule an architecture review once the pull request passes.",
+      "fileName": "US-66661df31788ce27.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 252090
+    },
+    "US-de1253f7330d8577": {
+      "key": "US-de1253f7330d8577",
+      "accent": "US",
+      "text": "Would you mind repeating that a bit more slowly, please?",
+      "fileName": "US-de1253f7330d8577.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 186810
+    },
+    "US-4ae558d4653cdb4a": {
+      "key": "US-4ae558d4653cdb4a",
+      "accent": "US",
+      "text": "I usually grab a quick coffee before heading to the office.",
+      "fileName": "US-4ae558d4653cdb4a.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 200250
+    },
+    "US-0e5778862344c1ae": {
+      "key": "US-0e5778862344c1ae",
+      "accent": "US",
+      "text": "How long have you been living in this neighborhood?",
+      "fileName": "US-0e5778862344c1ae.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 161850
+    },
+    "US-27b7f93725ecc317": {
+      "key": "US-27b7f93725ecc317",
+      "accent": "US",
+      "text": "It depends on the weather, though I would rather stay indoors.",
+      "fileName": "US-27b7f93725ecc317.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 204090
+    },
+    "US-0154da75e145a96f": {
+      "key": "US-0154da75e145a96f",
+      "accent": "US",
+      "text": "I am looking forward to catching up with you this weekend.",
+      "fileName": "US-0154da75e145a96f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 211770
+    },
+    "US-ec86939d3a782291": {
+      "key": "US-ec86939d3a782291",
+      "accent": "US",
+      "text": "Could I have the check whenever you get a chance, thanks.",
+      "fileName": "US-ec86939d3a782291.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 192570
+    },
+    "US-2eea9c8b556e5f0e": {
+      "key": "US-2eea9c8b556e5f0e",
+      "accent": "US",
+      "text": "We figured out why the third request failed.",
+      "fileName": "US-2eea9c8b556e5f0e.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 204090
+    },
+    "US-f1309fd775786676": {
+      "key": "US-f1309fd775786676",
+      "accent": "US",
+      "text": "They worked through both checklists before noon.",
+      "fileName": "US-f1309fd775786676.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 200250
+    },
+    "US-9d728bede98e1dcd": {
+      "key": "US-9d728bede98e1dcd",
+      "accent": "US",
+      "text": "I double-checked the path before leaving the office.",
+      "fileName": "US-9d728bede98e1dcd.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 179130
+    },
+    "US-ea86eef8d340944e": {
+      "key": "US-ea86eef8d340944e",
+      "accent": "US",
+      "text": "I thought they worked through both checklists before lunch.",
+      "fileName": "US-ea86eef8d340944e.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 263610
+    },
+    "US-7b1bdf3eb572db4f": {
+      "key": "US-7b1bdf3eb572db4f",
+      "accent": "US",
+      "text": "She figured out the third bug and shipped the fix right away.",
+      "fileName": "US-7b1bdf3eb572db4f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 254010
+    },
+    "US-f08e18c4fc8f1949": {
+      "key": "US-f08e18c4fc8f1949",
+      "accent": "US",
+      "text": "Tell me about three small tasks you finished yesterday and how you double-checked your work.",
+      "fileName": "US-f08e18c4fc8f1949.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 303930
+    },
+    "US-f54f3670a120d429": {
+      "key": "US-f54f3670a120d429",
+      "accent": "US",
+      "text": "Hey! Did you get a chance to go through the third slide and test the audio clip?",
+      "fileName": "US-f54f3670a120d429.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 263610
+    },
+    "US-e3b5b0edefd9d769": {
+      "key": "US-e3b5b0edefd9d769",
+      "accent": "US",
+      "text": "We narrowed the bug down to a stale cache entry.",
+      "fileName": "US-e3b5b0edefd9d769.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 196410
+    },
+    "US-049f89cc5bec08fb": {
+      "key": "US-049f89cc5bec08fb",
+      "accent": "US",
+      "text": "Let's sync for five minutes so everyone is on the same page.",
+      "fileName": "US-049f89cc5bec08fb.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 219450
+    },
+    "US-f8410cd534b04193": {
+      "key": "US-f8410cd534b04193",
+      "accent": "US",
+      "text": "I'll reach out to the backend team if the endpoint still times out.",
+      "fileName": "US-f8410cd534b04193.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 209850
+    },
+    "US-1ef392245be6b44f": {
+      "key": "US-1ef392245be6b44f",
+      "accent": "US",
+      "text": "I finished the migration yesterday, and now I'm narrowing down a flaky test.",
+      "fileName": "US-1ef392245be6b44f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 288570
+    },
+    "US-1984c5578f502238": {
+      "key": "US-1984c5578f502238",
+      "accent": "US",
+      "text": "Before we merge this PR, let's make sure we're on the same page about edge cases.",
+      "fileName": "US-1984c5578f502238.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 319290
+    },
+    "US-3355b45cdfcda93a": {
+      "key": "US-3355b45cdfcda93a",
+      "accent": "US",
+      "text": "Give a quick 20-second daily standup update: what you shipped yesterday, today's focus, and any blocker.",
+      "fileName": "US-3355b45cdfcda93a.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 298170
+    },
+    "US-52b02c9395e64d1d": {
+      "key": "US-52b02c9395e64d1d",
+      "accent": "US",
+      "text": "Morning! How is the authentication PR looking for today's release?",
+      "fileName": "US-52b02c9395e64d1d.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 227130
+    },
+    "US-11dd2a76590d9ea2": {
+      "key": "US-11dd2a76590d9ea2",
+      "accent": "US",
+      "text": "Do you want to grab a coffee before the workshop starts?",
+      "fileName": "US-11dd2a76590d9ea2.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 165690
+    },
+    "US-46ee5acd8f3d37f8": {
+      "key": "US-46ee5acd8f3d37f8",
+      "accent": "US",
+      "text": "Sorry, traffic is heavy and I'm running ten minutes late.",
+      "fileName": "US-46ee5acd8f3d37f8.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 230970
+    },
+    "US-9b8c97f2e5b7e286": {
+      "key": "US-9b8c97f2e5b7e286",
+      "accent": "US",
+      "text": "Could I get a medium iced latte with oat milk, please?",
+      "fileName": "US-9b8c97f2e5b7e286.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 230970
+    },
+    "US-f19c6b4148c4c384": {
+      "key": "US-f19c6b4148c4c384",
+      "accent": "US",
+      "text": "Could I get an iced oat latte and a toasted bagel, please?",
+      "fileName": "US-f19c6b4148c4c384.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 217530
+    },
+    "US-23f967205e84bc5b": {
+      "key": "US-23f967205e84bc5b",
+      "accent": "US",
+      "text": "I'm running about ten minutes late — could we push our coffee back slightly?",
+      "fileName": "US-23f967205e84bc5b.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 296250
+    },
+    "US-bcc20ecc5e3cbbf1": {
+      "key": "US-bcc20ecc5e3cbbf1",
+      "accent": "US",
+      "text": "What do you usually order at a coffee shop or bakery, and when do you like to go there?",
+      "fileName": "US-bcc20ecc5e3cbbf1.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 288570
+    },
+    "US-519667abfaf17fef": {
+      "key": "US-519667abfaf17fef",
+      "accent": "US",
+      "text": "Hi there! What can I get started for you today — for here or to go?",
+      "fileName": "US-519667abfaf17fef.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 219450
+    },
+    "US-2b49fb40ef9c6a9f": {
+      "key": "US-2b49fb40ef9c6a9f",
+      "accent": "US",
+      "text": "Please keep your boarding pass handy at the transfer desk.",
+      "fileName": "US-2b49fb40ef9c6a9f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 198330
+    },
+    "US-f8455e175f8cf0b5": {
+      "key": "US-f8455e175f8cf0b5",
+      "accent": "US",
+      "text": "Because of the storm, several passengers had a missed connection.",
+      "fileName": "US-f8455e175f8cf0b5.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 238650
+    },
+    "US-99b38388192d3593": {
+      "key": "US-99b38388192d3593",
+      "accent": "US",
+      "text": "Could you put me on standby for the 4 PM flight?",
+      "fileName": "US-99b38388192d3593.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 194490
+    },
+    "US-5e6d1c9f9fe9d9a2": {
+      "key": "US-5e6d1c9f9fe9d9a2",
+      "accent": "US",
+      "text": "My connecting flight was delayed, so I'm worried I might miss my boarding window.",
+      "fileName": "US-5e6d1c9f9fe9d9a2.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 257850
+    },
+    "US-23be6929e568a06a": {
+      "key": "US-23be6929e568a06a",
+      "accent": "US",
+      "text": "Could you check if there's an earlier seat available or put me on standby?",
+      "fileName": "US-23be6929e568a06a.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 261690
+    },
+    "US-661249d4d7f45f97": {
+      "key": "US-661249d4d7f45f97",
+      "accent": "US",
+      "text": "What steps would you take first if your international flight got delayed by three hours?",
+      "fileName": "US-661249d4d7f45f97.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 261690
+    },
+    "US-6895c05988e8c802": {
+      "key": "US-6895c05988e8c802",
+      "accent": "US",
+      "text": "Good afternoon, I see your flight just arrived late. May I scan your boarding pass so we can check rebooking options?",
+      "fileName": "US-6895c05988e8c802.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 326970
+    },
+    "US-2085efdc24f700a9": {
+      "key": "US-2085efdc24f700a9",
+      "accent": "US",
+      "text": "Database lock contention was the main bottleneck during checkout.",
+      "fileName": "US-2085efdc24f700a9.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 219450
+    },
+    "US-3c461e4ff085a1c3": {
+      "key": "US-3c461e4ff085a1c3",
+      "accent": "US",
+      "text": "I took ownership of profiling the API and documenting the fix.",
+      "fileName": "US-3c461e4ff085a1c3.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 345148
+    },
+    "US-e06d880c47f61282": {
+      "key": "US-e06d880c47f61282",
+      "accent": "US",
+      "text": "Let me walk you through the root cause and the metrics afterward.",
+      "fileName": "US-e06d880c47f61282.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 177210
+    },
+    "US-11d237cd043d2c9e": {
+      "key": "US-11d237cd043d2c9e",
+      "accent": "US",
+      "text": "The index change had a measurable impact, cutting latency by 45%.",
+      "fileName": "US-11d237cd043d2c9e.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 259770
+    },
+    "US-67c197054c079bdd": {
+      "key": "US-67c197054c079bdd",
+      "accent": "US",
+      "text": "When we noticed a database bottleneck, I took ownership of profiling the slowest queries.",
+      "fileName": "US-67c197054c079bdd.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 252090
+    },
+    "US-dc50160a9b0818d4": {
+      "key": "US-dc50160a9b0818d4",
+      "accent": "US",
+      "text": "Walking stakeholders through the root cause helped us avoid rolling back the whole release.",
+      "fileName": "US-dc50160a9b0818d4.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 250170
+    },
+    "US-c3c968de2bcd56bd": {
+      "key": "US-c3c968de2bcd56bd",
+      "accent": "US",
+      "text": "Tell me about a tough bug or performance issue you solved recently and its measurable impact.",
+      "fileName": "US-c3c968de2bcd56bd.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 284730
+    },
+    "US-eddd40c1d894e905": {
+      "key": "US-eddd40c1d894e905",
+      "accent": "US",
+      "text": "Thanks for joining! To start off, could you walk me through a technical challenge where you had to take ownership under a tight deadline?",
+      "fileName": "US-eddd40c1d894e905.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 319290
+    },
+    "US-fcb2927e01fffcfb": {
+      "key": "US-fcb2927e01fffcfb",
+      "accent": "US",
+      "text": "Storing denormalized summaries improves reads, with the trade-off of extra sync logic.",
+      "fileName": "US-fcb2927e01fffcfb.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 273210
+    },
+    "US-1a3aa42b2f916f2d": {
+      "key": "US-1a3aa42b2f916f2d",
+      "accent": "US",
+      "text": "A single un-replicated auth service becomes a single point of failure.",
+      "fileName": "US-1a3aa42b2f916f2d.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 225210
+    },
+    "US-80f0a30aff886c43": {
+      "key": "US-80f0a30aff886c43",
+      "accent": "US",
+      "text": "We baked graceful degradation into recommendations so checkout stays fast.",
+      "fileName": "US-80f0a30aff886c43.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 242490
+    },
+    "US-d39b4372c5196c10": {
+      "key": "US-d39b4372c5196c10",
+      "accent": "US",
+      "text": "Splitting into twenty microservices right now hits diminishing returns.",
+      "fileName": "US-d39b4372c5196c10.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 269370
+    },
+    "US-cf96ff4ff7a7cfba": {
+      "key": "US-cf96ff4ff7a7cfba",
+      "accent": "US",
+      "text": "Adding a distributed cache slashes read latency, though the trade-off is eventual consistency.",
+      "fileName": "US-cf96ff4ff7a7cfba.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 311610
+    },
+    "US-a81546efe7f59c9f": {
+      "key": "US-a81546efe7f59c9f",
+      "accent": "US",
+      "text": "If we bake graceful degradation into the gateway, one downstream outage won't trigger cascading failures.",
+      "fileName": "US-a81546efe7f59c9f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 376890
+    },
+    "US-a08962a7c7a5c785": {
+      "key": "US-a08962a7c7a5c785",
+      "accent": "US",
+      "text": "When choosing between strong consistency and lower read latency, how do you decide which trade-off fits the product?",
+      "fileName": "US-a08962a7c7a5c785.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 371130
+    },
+    "US-af5c29ecae12f42a": {
+      "key": "US-af5c29ecae12f42a",
+      "accent": "US",
+      "text": "Caching permission lookups definitely cuts database load, but what happens if a user's access is revoked and the cache serves stale roles for five minutes?",
+      "fileName": "US-af5c29ecae12f42a.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural US (Kore)",
+      "bytes": 588028
+    },
+    "UK-ab01b6f6db790239": {
+      "key": "UK-ab01b6f6db790239",
+      "accent": "UK",
+      "text": "I thought they worked through the whole problem together.",
+      "fileName": "UK-ab01b6f6db790239.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 148410
+    },
+    "UK-317bbcf2222ec3e9": {
+      "key": "UK-317bbcf2222ec3e9",
+      "accent": "UK",
+      "text": "Although those paths seemed smooth, they gathered there.",
+      "fileName": "UK-317bbcf2222ec3e9.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 181050
+    },
+    "UK-0dde90f51d4b58c0": {
+      "key": "UK-0dde90f51d4b58c0",
+      "accent": "UK",
+      "text": "She decided to call after she finished the updated report.",
+      "fileName": "UK-0dde90f51d4b58c0.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 207930
+    },
+    "UK-a8fdfb57d28558e4": {
+      "key": "UK-a8fdfb57d28558e4",
+      "accent": "UK",
+      "text": "Please leave his green keys near the big kitchen sink.",
+      "fileName": "UK-a8fdfb57d28558e4.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 202170
+    },
+    "UK-05e5c2385661544f": {
+      "key": "UK-05e5c2385661544f",
+      "accent": "UK",
+      "text": "That man had a bad habit of laughing at sad facts.",
+      "fileName": "UK-05e5c2385661544f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 213690
+    },
+    "UK-9cb22428ea65938d": {
+      "key": "UK-9cb22428ea65938d",
+      "accent": "UK",
+      "text": "I doubt she knew how to fasten the subtle castle latch.",
+      "fileName": "UK-9cb22428ea65938d.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 198330
+    },
+    "UK-51f42b49162faf44": {
+      "key": "UK-51f42b49162faf44",
+      "accent": "UK",
+      "text": "Harry rarely hears how heavy rain hits the red roof.",
+      "fileName": "UK-51f42b49162faf44.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 230970
+    },
+    "UK-b41db2ce9aa1d361": {
+      "key": "UK-b41db2ce9aa1d361",
+      "accent": "UK",
+      "text": "The cold milk spilled across the old wooden table.",
+      "fileName": "UK-b41db2ce9aa1d361.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 190650
+    },
+    "UK-0b3a5d4b6dbc9d80": {
+      "key": "UK-0b3a5d4b6dbc9d80",
+      "accent": "UK",
+      "text": "Ship the sheep before the cheap seats fill up.",
+      "fileName": "UK-0b3a5d4b6dbc9d80.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 165690
+    },
+    "UK-6120e05c517ea7d7": {
+      "key": "UK-6120e05c517ea7d7",
+      "accent": "UK",
+      "text": "I taught three students what I thought about the theory.",
+      "fileName": "UK-6120e05c517ea7d7.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 182970
+    },
+    "UK-f0de6775f6dc0c1c": {
+      "key": "UK-f0de6775f6dc0c1c",
+      "accent": "UK",
+      "text": "We need a comfortable room to record the project progress.",
+      "fileName": "UK-f0de6775f6dc0c1c.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 194490
+    },
+    "UK-e387f15ace760c6b": {
+      "key": "UK-e387f15ace760c6b",
+      "accent": "UK",
+      "text": "They watched the demo, asked tough questions, and helped us ship.",
+      "fileName": "UK-e387f15ace760c6b.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 240570
+    },
+    "UK-4cff1a207967aa0f": {
+      "key": "UK-4cff1a207967aa0f",
+      "accent": "UK",
+      "text": "I have been working on the authentication bug for two days.",
+      "fileName": "UK-4cff1a207967aa0f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 198330
+    },
+    "UK-f50d22b7ef795dfd": {
+      "key": "UK-f50d22b7ef795dfd",
+      "accent": "UK",
+      "text": "I am thinking of refactoring this service before we deploy.",
+      "fileName": "UK-f50d22b7ef795dfd.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 188730
+    },
+    "UK-d7698ee319a6b6a5": {
+      "key": "UK-d7698ee319a6b6a5",
+      "accent": "UK",
+      "text": "Could you walk me through how the database migration runs at startup?",
+      "fileName": "UK-d7698ee319a6b6a5.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 192570
+    },
+    "UK-0e223a3836add398": {
+      "key": "UK-0e223a3836add398",
+      "accent": "UK",
+      "text": "We caught a regression in staging, so we rolled back the release.",
+      "fileName": "UK-0e223a3836add398.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 215610
+    },
+    "UK-40a6479eb9a383b7": {
+      "key": "UK-40a6479eb9a383b7",
+      "accent": "UK",
+      "text": "I am blocked waiting for credentials from the infrastructure team.",
+      "fileName": "UK-40a6479eb9a383b7.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 211770
+    },
+    "UK-f0403c9732fd2a44": {
+      "key": "UK-f0403c9732fd2a44",
+      "accent": "UK",
+      "text": "Let us schedule an architecture review once the pull request passes.",
+      "fileName": "UK-f0403c9732fd2a44.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 217530
+    },
+    "UK-86d9167e80170942": {
+      "key": "UK-86d9167e80170942",
+      "accent": "UK",
+      "text": "Would you mind repeating that a bit more slowly, please?",
+      "fileName": "UK-86d9167e80170942.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 169530
+    },
+    "UK-b8668c09b6a56e8f": {
+      "key": "UK-b8668c09b6a56e8f",
+      "accent": "UK",
+      "text": "I usually grab a quick coffee before heading to the office.",
+      "fileName": "UK-b8668c09b6a56e8f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 182970
+    },
+    "UK-233173388e59e8f6": {
+      "key": "UK-233173388e59e8f6",
+      "accent": "UK",
+      "text": "How long have you been living in this neighborhood?",
+      "fileName": "UK-233173388e59e8f6.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 148410
+    },
+    "UK-066cfeb6387aa742": {
+      "key": "UK-066cfeb6387aa742",
+      "accent": "UK",
+      "text": "It depends on the weather, though I would rather stay indoors.",
+      "fileName": "UK-066cfeb6387aa742.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 198268
+    },
+    "UK-679652abcd41c48c": {
+      "key": "UK-679652abcd41c48c",
+      "accent": "UK",
+      "text": "I am looking forward to catching up with you this weekend.",
+      "fileName": "UK-679652abcd41c48c.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 175290
+    },
+    "UK-e3b7816cf2a812c8": {
+      "key": "UK-e3b7816cf2a812c8",
+      "accent": "UK",
+      "text": "Could I have the check whenever you get a chance, thanks.",
+      "fileName": "UK-e3b7816cf2a812c8.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 200668
+    },
+    "UK-cd8a0058f708d1f1": {
+      "key": "UK-cd8a0058f708d1f1",
+      "accent": "UK",
+      "text": "We figured out why the third request failed.",
+      "fileName": "UK-cd8a0058f708d1f1.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 156090
+    },
+    "UK-7985ff1862e8b372": {
+      "key": "UK-7985ff1862e8b372",
+      "accent": "UK",
+      "text": "They worked through both checklists before noon.",
+      "fileName": "UK-7985ff1862e8b372.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 158010
+    },
+    "UK-40ed3c4d051f9e35": {
+      "key": "UK-40ed3c4d051f9e35",
+      "accent": "UK",
+      "text": "I double-checked the path before leaving the office.",
+      "fileName": "UK-40ed3c4d051f9e35.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 159930
+    },
+    "UK-919ca91316ce4353": {
+      "key": "UK-919ca91316ce4353",
+      "accent": "UK",
+      "text": "I thought they worked through both checklists before lunch.",
+      "fileName": "UK-919ca91316ce4353.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 163770
+    },
+    "UK-b509a2241772da76": {
+      "key": "UK-b509a2241772da76",
+      "accent": "UK",
+      "text": "She figured out the third bug and shipped the fix right away.",
+      "fileName": "UK-b509a2241772da76.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 190650
+    },
+    "UK-f9cdbfa00f69cba4": {
+      "key": "UK-f9cdbfa00f69cba4",
+      "accent": "UK",
+      "text": "Tell me about three small tasks you finished yesterday and how you double-checked your work.",
+      "fileName": "UK-f9cdbfa00f69cba4.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 286650
+    },
+    "UK-250227e129f13616": {
+      "key": "UK-250227e129f13616",
+      "accent": "UK",
+      "text": "Hey! Did you get a chance to go through the third slide and test the audio clip?",
+      "fileName": "UK-250227e129f13616.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 236730
+    },
+    "UK-5557a490c4b591fb": {
+      "key": "UK-5557a490c4b591fb",
+      "accent": "UK",
+      "text": "We narrowed the bug down to a stale cache entry.",
+      "fileName": "UK-5557a490c4b591fb.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 181050
+    },
+    "UK-84be5f6347cf8550": {
+      "key": "UK-84be5f6347cf8550",
+      "accent": "UK",
+      "text": "Let's sync for five minutes so everyone is on the same page.",
+      "fileName": "UK-84be5f6347cf8550.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 200250
+    },
+    "UK-2116d6bcb84a2cfe": {
+      "key": "UK-2116d6bcb84a2cfe",
+      "accent": "UK",
+      "text": "I'll reach out to the backend team if the endpoint still times out.",
+      "fileName": "UK-2116d6bcb84a2cfe.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 192570
+    },
+    "UK-6fb68dacbc005b1a": {
+      "key": "UK-6fb68dacbc005b1a",
+      "accent": "UK",
+      "text": "I finished the migration yesterday, and now I'm narrowing down a flaky test.",
+      "fileName": "UK-6fb68dacbc005b1a.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 271290
+    },
+    "UK-a9d957ecdc7421fb": {
+      "key": "UK-a9d957ecdc7421fb",
+      "accent": "UK",
+      "text": "Before we merge this PR, let's make sure we're on the same page about edge cases.",
+      "fileName": "UK-a9d957ecdc7421fb.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 286650
+    },
+    "UK-e250a5035865cf4c": {
+      "key": "UK-e250a5035865cf4c",
+      "accent": "UK",
+      "text": "Give a quick 20-second daily standup update: what you shipped yesterday, today's focus, and any blocker.",
+      "fileName": "UK-e250a5035865cf4c.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 311610
+    },
+    "UK-41e23ead672ec83f": {
+      "key": "UK-41e23ead672ec83f",
+      "accent": "UK",
+      "text": "Morning! How is the authentication PR looking for today's release?",
+      "fileName": "UK-41e23ead672ec83f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 234810
+    },
+    "UK-3484f14dbec4b62c": {
+      "key": "UK-3484f14dbec4b62c",
+      "accent": "UK",
+      "text": "Do you want to grab a coffee before the workshop starts?",
+      "fileName": "UK-3484f14dbec4b62c.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 150330
+    },
+    "UK-7e729bb99791c18d": {
+      "key": "UK-7e729bb99791c18d",
+      "accent": "UK",
+      "text": "Sorry, traffic is heavy and I'm running ten minutes late.",
+      "fileName": "UK-7e729bb99791c18d.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 204090
+    },
+    "UK-e0c5585772c6d5f6": {
+      "key": "UK-e0c5585772c6d5f6",
+      "accent": "UK",
+      "text": "Could I get a medium iced latte with oat milk, please?",
+      "fileName": "UK-e0c5585772c6d5f6.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 186810
+    },
+    "UK-35d56b74ac59130e": {
+      "key": "UK-35d56b74ac59130e",
+      "accent": "UK",
+      "text": "Could I get an iced oat latte and a toasted bagel, please?",
+      "fileName": "UK-35d56b74ac59130e.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 213690
+    },
+    "UK-ee0c604a66e41b71": {
+      "key": "UK-ee0c604a66e41b71",
+      "accent": "UK",
+      "text": "I'm running about ten minutes late — could we push our coffee back slightly?",
+      "fileName": "UK-ee0c604a66e41b71.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 238650
+    },
+    "UK-4950857039d8e6b8": {
+      "key": "UK-4950857039d8e6b8",
+      "accent": "UK",
+      "text": "What do you usually order at a coffee shop or bakery, and when do you like to go there?",
+      "fileName": "UK-4950857039d8e6b8.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 290490
+    },
+    "UK-57d8f7c66d483965": {
+      "key": "UK-57d8f7c66d483965",
+      "accent": "UK",
+      "text": "Hi there! What can I get started for you today — for here or to go?",
+      "fileName": "UK-57d8f7c66d483965.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 252090
+    },
+    "UK-05fd5a5c4f38c365": {
+      "key": "UK-05fd5a5c4f38c365",
+      "accent": "UK",
+      "text": "Please keep your boarding pass handy at the transfer desk.",
+      "fileName": "UK-05fd5a5c4f38c365.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 227130
+    },
+    "UK-463ab9342cbc9cdc": {
+      "key": "UK-463ab9342cbc9cdc",
+      "accent": "UK",
+      "text": "Because of the storm, several passengers had a missed connection.",
+      "fileName": "UK-463ab9342cbc9cdc.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 215610
+    },
+    "UK-c73f260cc6db1d3c": {
+      "key": "UK-c73f260cc6db1d3c",
+      "accent": "UK",
+      "text": "Could you put me on standby for the 4 PM flight?",
+      "fileName": "UK-c73f260cc6db1d3c.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 186810
+    },
+    "UK-09debdef3e246646": {
+      "key": "UK-09debdef3e246646",
+      "accent": "UK",
+      "text": "My connecting flight was delayed, so I'm worried I might miss my boarding window.",
+      "fileName": "UK-09debdef3e246646.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 286650
+    },
+    "UK-eafb5f4453f78506": {
+      "key": "UK-eafb5f4453f78506",
+      "accent": "UK",
+      "text": "Could you check if there's an earlier seat available or put me on standby?",
+      "fileName": "UK-eafb5f4453f78506.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 221370
+    },
+    "UK-7fdae8dfe39af7dc": {
+      "key": "UK-7fdae8dfe39af7dc",
+      "accent": "UK",
+      "text": "What steps would you take first if your international flight got delayed by three hours?",
+      "fileName": "UK-7fdae8dfe39af7dc.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 277050
+    },
+    "UK-62293a526494a958": {
+      "key": "UK-62293a526494a958",
+      "accent": "UK",
+      "text": "Good afternoon, I see your flight just arrived late. May I scan your boarding pass so we can check rebooking options?",
+      "fileName": "UK-62293a526494a958.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 411450
+    },
+    "UK-9a75493907aed57c": {
+      "key": "UK-9a75493907aed57c",
+      "accent": "UK",
+      "text": "Database lock contention was the main bottleneck during checkout.",
+      "fileName": "UK-9a75493907aed57c.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 254010
+    },
+    "UK-380552ea971a9b42": {
+      "key": "UK-380552ea971a9b42",
+      "accent": "UK",
+      "text": "I took ownership of profiling the API and documenting the fix.",
+      "fileName": "UK-380552ea971a9b42.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 273210
+    },
+    "UK-fe6c89760b57f72f": {
+      "key": "UK-fe6c89760b57f72f",
+      "accent": "UK",
+      "text": "Let me walk you through the root cause and the metrics afterward.",
+      "fileName": "UK-fe6c89760b57f72f.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 239068
+    },
+    "UK-32e7ff706e01b189": {
+      "key": "UK-32e7ff706e01b189",
+      "accent": "UK",
+      "text": "The index change had a measurable impact, cutting latency by 45%.",
+      "fileName": "UK-32e7ff706e01b189.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 292410
+    },
+    "UK-5d6d00989110ace3": {
+      "key": "UK-5d6d00989110ace3",
+      "accent": "UK",
+      "text": "When we noticed a database bottleneck, I took ownership of profiling the slowest queries.",
+      "fileName": "UK-5d6d00989110ace3.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 338490
+    },
+    "UK-585d72f3fab69456": {
+      "key": "UK-585d72f3fab69456",
+      "accent": "UK",
+      "text": "Walking stakeholders through the root cause helped us avoid rolling back the whole release.",
+      "fileName": "UK-585d72f3fab69456.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 326970
+    },
+    "UK-338a7204b0ba3ced": {
+      "key": "UK-338a7204b0ba3ced",
+      "accent": "UK",
+      "text": "Tell me about a tough bug or performance issue you solved recently and its measurable impact.",
+      "fileName": "UK-338a7204b0ba3ced.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 334650
+    },
+    "UK-887fac68985c5cba": {
+      "key": "UK-887fac68985c5cba",
+      "accent": "UK",
+      "text": "Thanks for joining! To start off, could you walk me through a technical challenge where you had to take ownership under a tight deadline?",
+      "fileName": "UK-887fac68985c5cba.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 432570
+    },
+    "UK-fb78577db67f5cac": {
+      "key": "UK-fb78577db67f5cac",
+      "accent": "UK",
+      "text": "Storing denormalized summaries improves reads, with the trade-off of extra sync logic.",
+      "fileName": "UK-fb78577db67f5cac.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 344250
+    },
+    "UK-02da5ec038d4efa8": {
+      "key": "UK-02da5ec038d4efa8",
+      "accent": "UK",
+      "text": "A single un-replicated auth service becomes a single point of failure.",
+      "fileName": "UK-02da5ec038d4efa8.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 288570
+    },
+    "UK-b1903753983df186": {
+      "key": "UK-b1903753983df186",
+      "accent": "UK",
+      "text": "We baked graceful degradation into recommendations so checkout stays fast.",
+      "fileName": "UK-b1903753983df186.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 294330
+    },
+    "UK-6e282ef6b4f3ac62": {
+      "key": "UK-6e282ef6b4f3ac62",
+      "accent": "UK",
+      "text": "Splitting into twenty microservices right now hits diminishing returns.",
+      "fileName": "UK-6e282ef6b4f3ac62.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 273210
+    },
+    "UK-dbfc5851ae331262": {
+      "key": "UK-dbfc5851ae331262",
+      "accent": "UK",
+      "text": "Adding a distributed cache slashes read latency, though the trade-off is eventual consistency.",
+      "fileName": "UK-dbfc5851ae331262.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 388410
+    },
+    "UK-608b98004dfc695d": {
+      "key": "UK-608b98004dfc695d",
+      "accent": "UK",
+      "text": "If we bake graceful degradation into the gateway, one downstream outage won't trigger cascading failures.",
+      "fileName": "UK-608b98004dfc695d.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 413370
+    },
+    "UK-9dec34f06bed9831": {
+      "key": "UK-9dec34f06bed9831",
+      "accent": "UK",
+      "text": "When choosing between strong consistency and lower read latency, how do you decide which trade-off fits the product?",
+      "fileName": "UK-9dec34f06bed9831.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 409530
+    },
+    "UK-76701fced37f4a3e": {
+      "key": "UK-76701fced37f4a3e",
+      "accent": "UK",
+      "text": "Caching permission lookups definitely cuts database load, but what happens if a user's access is revoked and the cache serves stale roles for five minutes?",
+      "fileName": "UK-76701fced37f4a3e.wav",
+      "mimeType": "audio/wav",
+      "voiceLabel": "Gemini Neural UK (Aoede)",
+      "bytes": 553530
+    }
+  }
+}

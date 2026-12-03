@@ -66,7 +66,7 @@ const SEED_TRACKS: SeedTrack[] = [
   }
 ]
 
-const SEED_PRACTICE_ITEMS: SeedPracticeItem[] = [
+export const SEED_PRACTICE_ITEMS: SeedPracticeItem[] = [
   // Track 1: Critical Phonetics (10 activities)
   {
     trackSlug: 'critical-phonetics',

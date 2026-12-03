@@ -100,7 +100,13 @@ export const DatabaseBackupPayloadSchema = z.object({
         orderIndex: z.number().int(),
         attemptsCount: z.number().int(),
         lastScore: z.number().int().nullable(),
-        nextReviewAt: z.string().nullable()
+        nextReviewAt: z.string().nullable(),
+        fsrsState: z.enum(['new', 'learning', 'review', 'relearning']).default('new'),
+        fsrsStability: z.number().nonnegative().default(0),
+        fsrsDifficulty: z.number().nonnegative().default(0),
+        fsrsReps: z.number().int().nonnegative().default(0),
+        fsrsLapses: z.number().int().nonnegative().default(0),
+        lastReviewedAt: z.string().nullable().default(null)
       })
     ),
     phonemeErrors: z.array(
