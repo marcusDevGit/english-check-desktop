@@ -17,6 +17,7 @@ import {
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
+  SettingsStatusSchema,
   Uint8ArraySchema,
   UpdateStatusSchema
 } from '../src/shared/ipc-contracts.ts'
@@ -348,6 +349,50 @@ describe('IPC Zod Contracts', () => {
         downloadPercent: 120,
         errorMessage: null,
         checkedAt: null
+      }).success,
+      false
+    )
+  })
+
+  it('validates SettingsStatusSchema including non-empty appVersion', () => {
+    assert.equal(
+      SettingsStatusSchema.safeParse({
+        appVersion: '1.2.1',
+        hasApiKey: true,
+        source: 'safeStorage',
+        model: 'gemini-3.8-flash',
+        fallbackModel: null,
+        modelSource: 'default',
+        safeStorageAvailable: true,
+        language: 'pt-BR',
+        pomodoroConfig: {
+          focusMinutes: 25,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          cyclesUntilLongBreak: 4,
+          dailyGoalMinutes: 50
+        }
+      }).success,
+      true
+    )
+
+    assert.equal(
+      SettingsStatusSchema.safeParse({
+        appVersion: '',
+        hasApiKey: false,
+        source: 'none',
+        model: 'gemini-3.8-flash',
+        fallbackModel: null,
+        modelSource: 'default',
+        safeStorageAvailable: true,
+        language: 'en',
+        pomodoroConfig: {
+          focusMinutes: 25,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          cyclesUntilLongBreak: 4,
+          dailyGoalMinutes: 50
+        }
       }).success,
       false
     )
