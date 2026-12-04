@@ -5,12 +5,14 @@ import type {
   AppLanguage,
   EvaluateRecallResponse,
   LearningTrackProgress,
-  PracticeItem
+  PracticeItem,
+  PreparePhraseResponse
 } from '../../../shared/ipc-contracts'
 import { FeedbackPanel } from '../components/lab/FeedbackPanel'
 import { LabAlertBanners } from '../components/lab/LabAlertBanners'
 import { LabStatusFooter } from '../components/lab/LabStatusFooter'
-import { LabToolbar } from '../components/lab/LabToolbar'
+import { LabToolbar, type LabMode } from '../components/lab/LabToolbar'
+import { PhraseModeComposer } from '../components/lab/PhraseModeComposer'
 import { SentenceFocusCard } from '../components/lab/SentenceFocusCard'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
 import { useLabKeyboardShortcuts } from '../hooks/useLabKeyboardShortcuts'
@@ -48,6 +50,15 @@ export function PronunciationLabView({
   const [recallAnswer, setRecallAnswer] = useState('')
   const [isSentenceHidden, setIsSentenceHidden] = useState(false)
   const [analysisNotice, setAnalysisNotice] = useState<string | null>(null)
+  const [labMode, setLabMode] = useState<LabMode>('drill')
+  const [hasUkSeed, setHasUkSeed] = useState(false)
+  const [phraseInput, setPhraseInput] = useState('')
+  const [phraseContextInput, setPhraseContextInput] = useState('')
+  const [preparedPhrase, setPreparedPhrase] = useState<PreparePhraseResponse | null>(null)
+  const [savedCustomItem, setSavedCustomItem] = useState<PracticeItem | null>(null)
+  const [savePhraseNotice, setSavePhraseNotice] = useState<'saved' | 'exists' | null>(null)
+  const [isPreparingPhrase, setIsPreparingPhrase] = useState(false)
+  const [isSavingPhrase, setIsSavingPhrase] = useState(false)
 
   const recorder = useAudioRecorder(language)
   const { toggleRecording, clearRecording } = recorder
@@ -98,19 +109,78 @@ export function PronunciationLabView({
     }
   }, [filteredItems.length, selectedPracticeItemId, trackScopedItems])
 
-  const currentItem = filteredItems[currentIndex] ?? filteredItems[0] ?? null
+  const activeDrillItem = filteredItems[currentIndex] ?? filteredItems[0] ?? null
+
+  const customPhraseItem = useMemo<PracticeItem | null>(() => {
+    if (savedCustomItem) {
+      return items.find((item) => item.id === savedCustomItem.id) ?? savedCustomItem
+    }
+    if (!preparedPhrase) return null
+    return {
+      id: 0,
+      trackId: null,
+      activityType: 'pronunciation',
+      sentence: preparedPhrase.sentence,
+      ipa: preparedPhrase.ipa,
+      category: preparedPhrase.category,
+      promptPt: preparedPhrase.promptPt,
+      contrastHint: preparedPhrase.contrastHint,
+      orderIndex: 99,
+      attemptsCount: 0,
+      lastScore: null,
+      nextReviewAt: null,
+      fsrsState: 'new',
+      fsrsStability: 0,
+      fsrsDifficulty: 0,
+      fsrsReps: 0,
+      fsrsLapses: 0,
+      lastReviewedAt: null
+    }
+  }, [items, preparedPhrase, savedCustomItem])
+
+  const currentItem = labMode === 'phrase' ? customPhraseItem : activeDrillItem
 
   useEffect(() => {
-    if (!currentItem) return
+    if (labMode !== 'drill' || !activeDrillItem) return
     const shouldHideByDefault =
-      currentItem.activityType === 'shadowing' ||
-      currentItem.activityType === 'active_recall'
+      activeDrillItem.activityType === 'shadowing' ||
+      activeDrillItem.activityType === 'active_recall'
     setIsSentenceHidden(shouldHideByDefault)
     setRecallAnswer('')
     setRecallResult(null)
     setAnalysisResult(null)
     setAnalysisNotice(null)
-  }, [currentItem?.id])
+  }, [activeDrillItem?.id, labMode])
+
+  useEffect(() => {
+    let cancelled = false
+
+    if (labMode === 'phrase' || !activeDrillItem) {
+      setHasUkSeed(false)
+      setAccent('US')
+      return
+    }
+
+    void window.englishChecks
+      .hasUkSeedAudio({ text: activeDrillItem.sentence })
+      .then((res) => {
+        if (cancelled) return
+        const available = res.ok && res.data
+        setHasUkSeed(available)
+        if (!available) {
+          setAccent('US')
+        }
+      })
+      .catch(() => {
+        if (cancelled) return
+        setHasUkSeed(false)
+        setAccent('US')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [activeDrillItem?.sentence, labMode])
 
   const resetCurrentAttempt = useCallback(() => {
     clearRecording()
@@ -119,18 +189,98 @@ export function PronunciationLabView({
     setAnalysisNotice(null)
   }, [clearRecording])
 
+  const handleChangeLabMode = useCallback(
+    (nextMode: LabMode) => {
+      if (nextMode === labMode) return
+      tts.stopSpeaking()
+      resetCurrentAttempt()
+      setLabMode(nextMode)
+      if (nextMode === 'phrase') {
+        setAccent('US')
+        setIsSentenceHidden(false)
+      }
+    },
+    [labMode, resetCurrentAttempt, tts]
+  )
+
   const goToNextExercise = useCallback(() => {
-    if (filteredItems.length <= 1) return
+    if (labMode !== 'drill' || filteredItems.length <= 1) return
     resetCurrentAttempt()
     setCurrentIndex((prev) => (prev + 1) % filteredItems.length)
-  }, [filteredItems.length, resetCurrentAttempt])
+  }, [filteredItems.length, labMode, resetCurrentAttempt])
 
   const shuffleExercise = useCallback(() => {
-    if (filteredItems.length <= 1) return
+    if (labMode !== 'drill' || filteredItems.length <= 1) return
     resetCurrentAttempt()
     const nextIdx = Math.floor(Math.random() * filteredItems.length)
     setCurrentIndex(nextIdx === currentIndex ? (nextIdx + 1) % filteredItems.length : nextIdx)
-  }, [currentIndex, filteredItems.length, resetCurrentAttempt])
+  }, [currentIndex, filteredItems.length, labMode, resetCurrentAttempt])
+
+  const handlePreparePhrase = useCallback(async () => {
+    const trimmed = phraseInput.trim()
+    if (trimmed.length < 2 || isPreparingPhrase) return
+
+    tts.stopSpeaking()
+    resetCurrentAttempt()
+    setIsPreparingPhrase(true)
+
+    try {
+      const result = await window.englishChecks.preparePhrase({
+        sentence: trimmed,
+        customContextPt: phraseContextInput.trim() || undefined
+      })
+
+      if (result.ok) {
+        setPreparedPhrase(result.data)
+        setPhraseInput(result.data.sentence)
+        setSavedCustomItem(null)
+        setSavePhraseNotice(null)
+        setIsSentenceHidden(false)
+      } else {
+        setAnalysisNotice(result.error)
+      }
+    } finally {
+      setIsPreparingPhrase(false)
+    }
+  }, [isPreparingPhrase, phraseContextInput, phraseInput, resetCurrentAttempt, tts])
+
+  const handleSavePhraseToDeck = useCallback(async () => {
+    if (!preparedPhrase || isSavingPhrase) return
+    setIsSavingPhrase(true)
+    setAnalysisNotice(null)
+
+    try {
+      const result = await window.englishChecks.saveCustomPhrase({
+        sentence: preparedPhrase.sentence,
+        ipa: preparedPhrase.ipa,
+        category: preparedPhrase.category,
+        promptPt: preparedPhrase.promptPt,
+        contrastHint: preparedPhrase.contrastHint,
+        activityType: 'pronunciation'
+      })
+
+      if (result.ok) {
+        setSavedCustomItem(result.data.item)
+        setSavePhraseNotice(result.data.alreadyExists ? 'exists' : 'saved')
+        void loadPracticeItems()
+        onSessionRecorded?.()
+      } else {
+        setAnalysisNotice(result.error)
+      }
+    } finally {
+      setIsSavingPhrase(false)
+    }
+  }, [isSavingPhrase, loadPracticeItems, onSessionRecorded, preparedPhrase])
+
+  const handleClearPhrase = useCallback(() => {
+    tts.stopSpeaking()
+    resetCurrentAttempt()
+    setPhraseInput('')
+    setPhraseContextInput('')
+    setPreparedPhrase(null)
+    setSavedCustomItem(null)
+    setSavePhraseNotice(null)
+  }, [resetCurrentAttempt, tts])
 
   const handleAnalyze = useCallback(async () => {
     if (!currentItem || !recorder.audioBytes || !recorder.mimeType) return
@@ -143,7 +293,7 @@ export function PronunciationLabView({
       mimeType: recorder.mimeType,
       targetText: currentItem.sentence,
       accent,
-      practiceItemId: currentItem.id,
+      practiceItemId: currentItem.id > 0 ? currentItem.id : undefined,
       durationSeconds: Math.max(1, Math.round(recorder.durationMs / 1000))
     })
 
@@ -211,6 +361,8 @@ export function PronunciationLabView({
 
       <LabToolbar
         language={language}
+        labMode={labMode}
+        onChangeLabMode={handleChangeLabMode}
         devices={recorder.devices}
         selectedDeviceId={recorder.selectedDeviceId}
         onSelectDevice={recorder.setSelectedDeviceId}
@@ -218,6 +370,7 @@ export function PronunciationLabView({
         isRecording={recorder.isRecording}
         inputLevel={recorder.inputLevel}
         accent={accent}
+        showUkToggle={hasUkSeed}
         onSelectAccent={setAccent}
         tracks={tracks}
         selectedTrackId={selectedTrackId}
@@ -237,6 +390,24 @@ export function PronunciationLabView({
         onShuffle={shuffleExercise}
         onNext={goToNextExercise}
       />
+
+      {labMode === 'phrase' && (
+        <PhraseModeComposer
+          language={language}
+          phraseInput={phraseInput}
+          contextInput={phraseContextInput}
+          onChangePhraseInput={setPhraseInput}
+          onChangeContextInput={setPhraseContextInput}
+          onPreparePhrase={() => void handlePreparePhrase()}
+          isPreparing={isPreparingPhrase}
+          hasPreparedPhrase={Boolean(preparedPhrase)}
+          savedItem={savedCustomItem}
+          saveNotice={savePhraseNotice}
+          isSavingToDeck={isSavingPhrase}
+          onSaveToDeck={() => void handleSavePhraseToDeck()}
+          onClear={handleClearPhrase}
+        />
+      )}
 
       <LabAlertBanners
         recorderError={recorder.error}
@@ -295,7 +466,7 @@ export function PronunciationLabView({
         isSentenceHidden={isSentenceHidden}
         analysisResult={analysisResult}
         recallResult={recallResult}
-        onNextExercise={goToNextExercise}
+        onNextExercise={labMode === 'drill' ? goToNextExercise : undefined}
       />
 
       <LabStatusFooter drillsCount={items.length} t={t} />

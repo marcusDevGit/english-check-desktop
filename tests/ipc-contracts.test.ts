@@ -11,12 +11,16 @@ import {
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
   GetOfflineAudioRequestSchema,
+  HasSeedAudioRequestSchema,
   LessonActivityRecordSchema,
   OfflineAudioClipSchema,
   PomodoroConfigSchema,
+  PreparePhraseRequestSchema,
+  PreparePhraseResponseSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
+  SaveCustomPhraseRequestSchema,
   SettingsStatusSchema,
   TtsCacheStatsSchema,
   Uint8ArraySchema,
@@ -408,5 +412,37 @@ describe('IPC Zod Contracts', () => {
       TtsCacheStatsSchema.safeParse({ clipCount: -1, totalBytes: 0 }).success,
       false
     )
+  })
+
+  it('validates Phrase Mode schemas and HasSeedAudioRequestSchema', () => {
+    assert.equal(
+      PreparePhraseRequestSchema.safeParse({
+        sentence: 'I thought through the edge cases before merging.',
+        customContextPt: 'Eu analisei os casos extremos antes do merge.'
+      }).success,
+      true
+    )
+    assert.equal(PreparePhraseRequestSchema.safeParse({ sentence: 'x' }).success, false)
+
+    assert.equal(
+      PreparePhraseResponseSchema.safeParse({
+        sentence: 'We need to align on the release checklist.',
+        ipa: '/wiː niːd tuː əˈlaɪn ɒn ðə rɪˈliːs ˈtʃɛklɪst/',
+        promptPt: 'Precisamos alinhar o checklist da release.',
+        contrastHint: 'Atenção ao /ð/ em "the" e à redução de "to".',
+        category: 'Work & Releases'
+      }).success,
+      true
+    )
+
+    const savedParsed = SaveCustomPhraseRequestSchema.parse({
+      sentence: '  Can you double-check the migration logs? ',
+      ipa: '/kæn juː ˈdʌbəl tʃɛk ðə maɪˈɡreɪʃən lɔːɡz/'
+    })
+    assert.equal(savedParsed.category, 'Custom Phrase')
+    assert.equal(savedParsed.activityType, 'pronunciation')
+
+    assert.equal(HasSeedAudioRequestSchema.safeParse({ text: '   ' }).success, false)
+    assert.equal(HasSeedAudioRequestSchema.safeParse({ text: 'Hello world' }).success, true)
   })
 })

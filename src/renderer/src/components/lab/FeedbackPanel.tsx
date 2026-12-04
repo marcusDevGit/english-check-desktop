@@ -15,7 +15,7 @@ interface FeedbackPanelProps {
   isSentenceHidden: boolean
   analysisResult: AnalyzePronunciationResponse | null
   recallResult: EvaluateRecallResponse | null
-  onNextExercise: () => void
+  onNextExercise?: () => void
 }
 
 export function FeedbackPanel({
@@ -183,14 +183,16 @@ export function FeedbackPanel({
             `${t.defaultTipPrefix} "${category ?? 'phonetics'}": ${t.defaultTipSuffix}`}
         </div>
 
-        <button
-          type="button"
-          onClick={onNextExercise}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-surface-container-high px-3 py-1.5 text-[11px] font-semibold text-primary shadow-sm transition-all hover:bg-primary hover:text-on-primary"
-        >
-          <span>{t.nextSentence}</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        {onNextExercise && (
+          <button
+            type="button"
+            onClick={onNextExercise}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-surface-container-high px-3 py-1.5 text-[11px] font-semibold text-primary shadow-sm transition-all hover:bg-primary hover:text-on-primary"
+          >
+            <span>{t.nextSentence}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     </section>
   )

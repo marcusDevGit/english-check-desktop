@@ -1,4 +1,4 @@
-import { Mic, RefreshCw, Shuffle } from 'lucide-react'
+import { MessageSquarePlus, Mic, RefreshCw, Shuffle } from 'lucide-react'
 import type {
   Accent,
   AppLanguage,
@@ -7,8 +7,12 @@ import type {
 import type { AudioInputDevice } from '../../hooks/useAudioRecorder'
 import { getTranslations } from '../../i18n/translations'
 
+export type LabMode = 'drill' | 'phrase'
+
 interface LabToolbarProps {
   language: AppLanguage
+  labMode: LabMode
+  onChangeLabMode: (mode: LabMode) => void
   devices: AudioInputDevice[]
   selectedDeviceId: string
   onSelectDevice: (deviceId: string) => void
@@ -16,6 +20,7 @@ interface LabToolbarProps {
   isRecording: boolean
   inputLevel: number
   accent: Accent
+  showUkToggle: boolean
   onSelectAccent: (accent: Accent) => void
   tracks: LearningTrackProgress[]
   selectedTrackId: number | null
@@ -29,6 +34,8 @@ interface LabToolbarProps {
 
 export function LabToolbar({
   language,
+  labMode,
+  onChangeLabMode,
   devices,
   selectedDeviceId,
   onSelectDevice,
@@ -36,6 +43,7 @@ export function LabToolbar({
   isRecording,
   inputLevel,
   accent,
+  showUkToggle,
   onSelectAccent,
   tracks,
   selectedTrackId,
@@ -49,10 +57,34 @@ export function LabToolbar({
   const translations = getTranslations(language)
   const t = translations.lab
   const tTracks = translations.tracks
+  const accentOptions: readonly Accent[] =
+    labMode === 'drill' && showUkToggle ? ['US', 'UK'] : ['US']
 
   return (
     <section className="relative z-10 flex w-full items-center justify-between gap-2.5 rounded-xl border border-surface-container-high bg-surface-container-low/95 px-2.5 py-1.5 text-xs shadow-md backdrop-blur-md">
       <div className="flex shrink-0 items-center gap-2">
+        <div className="flex items-center rounded-lg bg-surface-container-lowest p-0.5">
+          {(['drill', 'phrase'] as const).map((mode) => {
+            const active = labMode === mode
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onChangeLabMode(mode)}
+                className={
+                  active
+                    ? 'flex items-center gap-1 rounded bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary shadow-sm transition-all'
+                    : 'flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium text-on-surface-variant transition-all hover:text-on-surface'
+                }
+              >
+                {mode === 'phrase' && <MessageSquarePlus className="h-3 w-3" />}
+                <span>{mode === 'drill' ? t.modeDrill : t.modePhrase}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="hidden h-4 w-px bg-surface-container-high sm:block" />
         <div className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 shadow-sm">
           <Mic className="h-3.5 w-3.5 shrink-0 text-primary" />
           <select
@@ -109,8 +141,8 @@ export function LabToolbar({
         <div className="hidden h-4 w-px bg-surface-container-high sm:block" />
 
         <div className="flex items-center rounded-lg bg-surface-container-lowest p-0.5">
-          {(['US', 'UK'] as const).map((option) => {
-            const active = accent === option
+          {accentOptions.map((option) => {
+            const active = accent === option || accentOptions.length === 1
             return (
               <button
                 key={option}
@@ -133,73 +165,77 @@ export function LabToolbar({
         </div>
       </div>
 
-      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
-        {tracks.length > 0 && (
-          <select
-            aria-label={tTracks.allTracks}
-            value={selectedTrackId ?? ''}
-            onChange={(e) =>
-              onSelectTrack(e.target.value ? Number(e.target.value) : null)
-            }
-            className="max-w-[170px] shrink-0 cursor-pointer rounded-lg border border-surface-container-high bg-surface-container px-2 py-1 text-[11px] font-medium text-primary outline-none"
-          >
-            <option value="" className="bg-surface-container text-on-surface">
-              {tTracks.allTracks}
-            </option>
-            {tracks.map((track) => (
-              <option
-                key={track.id}
-                value={track.id}
-                className="bg-surface-container text-on-surface"
+      {labMode === 'drill' && (
+        <>
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+            {tracks.length > 0 && (
+              <select
+                aria-label={tTracks.allTracks}
+                value={selectedTrackId ?? ''}
+                onChange={(e) =>
+                  onSelectTrack(e.target.value ? Number(e.target.value) : null)
+                }
+                className="max-w-[170px] shrink-0 cursor-pointer rounded-lg border border-surface-container-high bg-surface-container px-2 py-1 text-[11px] font-medium text-primary outline-none"
               >
-                {language === 'pt-BR' ? track.titlePt : track.titleEn}
-              </option>
-            ))}
-          </select>
-        )}
-        {categories.map((category) => {
-          const active = selectedCategory === category
-          const label = category === 'All' ? t.allCategories : category
-          return (
-            <button
-              key={category}
-              type="button"
-              onClick={() => onSelectCategory(category)}
-              className={
-                active
-                  ? 'flex shrink-0 items-center gap-1 rounded-lg bg-surface-container-high px-2 py-1 text-[11px] font-semibold text-primary shadow-sm'
-                  : 'shrink-0 rounded-lg bg-surface-container px-2 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-on-surface'
-              }
-            >
-              {active && <span className="h-1 w-1 rounded-full bg-primary" />}
-              <span>{label}</span>
-            </button>
-          )
-        })}
-      </div>
+                <option value="" className="bg-surface-container text-on-surface">
+                  {tTracks.allTracks}
+                </option>
+                {tracks.map((track) => (
+                  <option
+                    key={track.id}
+                    value={track.id}
+                    className="bg-surface-container text-on-surface"
+                  >
+                    {language === 'pt-BR' ? track.titlePt : track.titleEn}
+                  </option>
+                ))}
+              </select>
+            )}
+            {categories.map((category) => {
+              const active = selectedCategory === category
+              const label = category === 'All' ? t.allCategories : category
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => onSelectCategory(category)}
+                  className={
+                    active
+                      ? 'flex shrink-0 items-center gap-1 rounded-lg bg-surface-container-high px-2 py-1 text-[11px] font-semibold text-primary shadow-sm'
+                      : 'shrink-0 rounded-lg bg-surface-container px-2 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-on-surface'
+                  }
+                >
+                  {active && <span className="h-1 w-1 rounded-full bg-primary" />}
+                  <span>{label}</span>
+                </button>
+              )
+            })}
+          </div>
 
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onShuffle}
-          title={t.shuffleTitle}
-          aria-label={t.shuffleTitle}
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant shadow-sm transition-colors hover:bg-surface-container-high hover:text-on-surface"
-        >
-          <Shuffle className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          aria-label={t.nextAria}
-          className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-110 active:scale-95"
-        >
-          <span>{t.next}</span>
-          <kbd aria-hidden="true" className="rounded bg-on-primary/20 px-1 py-0.5 font-mono text-[9px] text-on-primary">
-            Enter
-          </kbd>
-        </button>
-      </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onShuffle}
+              title={t.shuffleTitle}
+              aria-label={t.shuffleTitle}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant shadow-sm transition-colors hover:bg-surface-container-high hover:text-on-surface"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label={t.nextAria}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-110 active:scale-95"
+            >
+              <span>{t.next}</span>
+              <kbd aria-hidden="true" className="rounded bg-on-primary/20 px-1 py-0.5 font-mono text-[9px] text-on-primary">
+                Enter
+              </kbd>
+            </button>
+          </div>
+        </>
+      )}
     </section>
   )
 }

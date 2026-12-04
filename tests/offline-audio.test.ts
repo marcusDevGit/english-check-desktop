@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import {
   clearOfflineAudioManifestCache,
+  hasOfflineSeedAudioClip,
   resolveOfflineSeedAudioClip
 } from '../src/main/services/offline-audio-store.ts'
 import {
@@ -94,6 +95,8 @@ describe('Offline Neural Seed Audio Pipeline', () => {
       assert.equal(resolved.key, validKey)
       assert.equal(resolved.mimeType, 'audio/wav')
       assert.equal(resolved.bytes.byteLength, sampleWav.byteLength)
+      assert.equal(hasOfflineSeedAudioClip(tempDir, 'Good morning team', 'US'), true)
+      assert.equal(hasOfflineSeedAudioClip(tempDir, 'Good morning team', 'UK'), false)
       assert.equal(resolveOfflineSeedAudioClip(tempDir, 'Good morning team', 'UK'), null)
 
       clearOfflineAudioManifestCache()

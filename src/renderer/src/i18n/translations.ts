@@ -187,6 +187,19 @@ export interface Translations {
     recallBetterLabel: string
     recallAccurate: string
     recallNeedsWork: string
+    modeDrill: string
+    modePhrase: string
+    freePhraseBadge: string
+    phraseInputPlaceholder: string
+    contextInputPlaceholder: string
+    prepareWithAi: string
+    preparingPhrase: string
+    saveToDeck: string
+    savingToDeck: string
+    savedToDeckSuccess: string
+    alreadyInDeckNotice: string
+    phraseReadyHint: string
+    newPhraseBtn: string
   }
   writing: {
     contextLabel: string
@@ -571,7 +584,20 @@ const PT_BR: Translations = {
     evaluatingRecall: 'Avaliando...',
     recallBetterLabel: 'Forma mais natural:',
     recallAccurate: 'Sentido Correto',
-    recallNeedsWork: 'Precisa Ajuste'
+    recallNeedsWork: 'Precisa Ajuste',
+    modeDrill: 'Drills',
+    modePhrase: 'Modo Frase',
+    freePhraseBadge: 'Frase Livre',
+    phraseInputPlaceholder: 'Digite qualquer frase em inglês para praticar pronúncia (General US)...',
+    contextInputPlaceholder: 'Tradução ou contexto em PT-BR (opcional — a IA preenche se ficar vazio)',
+    prepareWithAi: 'Preparar com IA (IPA + Dica)',
+    preparingPhrase: 'Preparando IPA e dicas...',
+    saveToDeck: 'Enviar ao Deck FSRS',
+    savingToDeck: 'Salvando no Deck...',
+    savedToDeckSuccess: 'Frase salva no seu Deck FSRS para revisão espaçada!',
+    alreadyInDeckNotice: 'Esta frase já existe no seu Deck FSRS.',
+    phraseReadyHint: 'Escreva uma frase em inglês acima e clique em "Preparar com IA" para gerar IPA, áudio US e dicas fonéticas.',
+    newPhraseBtn: 'Limpar'
   },
   writing: {
     contextLabel: 'Contexto:',
@@ -966,7 +992,20 @@ const EN: Translations = {
     evaluatingRecall: 'Checking...',
     recallBetterLabel: 'More natural phrasing:',
     recallAccurate: 'Meaning Accurate',
-    recallNeedsWork: 'Needs Adjustment'
+    recallNeedsWork: 'Needs Adjustment',
+    modeDrill: 'Drills',
+    modePhrase: 'Phrase Mode',
+    freePhraseBadge: 'Free Phrase',
+    phraseInputPlaceholder: 'Type any English phrase to practice pronunciation (General US)...',
+    contextInputPlaceholder: 'PT-BR meaning or context (optional — AI fills it in if empty)',
+    prepareWithAi: 'Prepare with AI (IPA + Tip)',
+    preparingPhrase: 'Preparing IPA & tips...',
+    saveToDeck: 'Add to FSRS Deck',
+    savingToDeck: 'Saving to Deck...',
+    savedToDeckSuccess: 'Phrase added to your FSRS Deck for spaced repetition!',
+    alreadyInDeckNotice: 'This phrase is already in your FSRS Deck.',
+    phraseReadyHint: 'Type any English phrase above and click "Prepare with AI" to generate US IPA, neural audio, and phonetics notes.',
+    newPhraseBtn: 'Clear'
   },
   writing: {
     contextLabel: 'Context:',
