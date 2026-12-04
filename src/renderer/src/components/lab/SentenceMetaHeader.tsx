@@ -24,7 +24,7 @@ export function SentenceMetaHeader({
           <Volume2 className="h-2.5 w-2.5" />
         </span>
         <span className="font-mono text-[10px] font-semibold tracking-wider text-primary uppercase">
-          Drill #{item?.id ?? '—'}
+          {item && item.id <= 0 ? t.freePhraseBadge : `Drill #${item?.id ?? '—'}`}
         </span>
         {item && (
           <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-primary">

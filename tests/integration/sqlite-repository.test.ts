@@ -16,6 +16,7 @@ import {
   getPracticeItems,
   getStudyStats,
   getTrackLessons,
+  saveCustomPracticePhrase,
   saveStudySession,
   updatePracticeReview,
   upsertPhonemeErrors
@@ -219,5 +220,31 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true })
     }
+  })
+
+  it('saves a custom free phrase to the FSRS deck and deduplicates case-insensitively', () => {
+    const first = saveCustomPracticePhrase({
+      sentence: '  We should profile   this slow SQL query first. ',
+      ipa: '/wiː ʃʊd ˈproʊfaɪl ðɪs sloʊ ˌɛs.kjuːˈɛl ˈkwɪri fɜːrst/',
+      category: 'Backend & DB',
+      promptPt: 'Devemos perfilar essa query SQL lenta primeiro.',
+      contrastHint: 'Evite adicionar vogal extra antes de "slow" (/s/).',
+      activityType: 'pronunciation'
+    })
+
+    assert.equal(first.alreadyExists, false)
+    assert.equal(first.item.trackId, null)
+    assert.equal(first.item.sentence, 'We should profile this slow SQL query first.')
+    assert.equal(first.item.fsrsState, 'new')
+
+    const duplicate = saveCustomPracticePhrase({
+      sentence: 'we should profile this slow sql query first.',
+      ipa: '/other/',
+      category: 'Custom Phrase',
+      activityType: 'pronunciation'
+    })
+
+    assert.equal(duplicate.alreadyExists, true)
+    assert.equal(duplicate.item.id, first.item.id)
   })
 })

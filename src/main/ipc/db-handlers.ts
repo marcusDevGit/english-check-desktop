@@ -3,6 +3,7 @@ import {
   ExportBackupRequestSchema,
   GetTrackLessonsRequestSchema,
   IPC_CHANNELS,
+  SaveCustomPhraseRequestSchema,
   SaveSessionRequestSchema,
   UpdatePracticeReviewRequestSchema
 } from '../../shared/ipc-contracts'
@@ -17,6 +18,7 @@ import {
   getPracticeItems,
   getStudyStats,
   getTrackLessons,
+  saveCustomPracticePhrase,
   saveStudySession,
   updatePracticeReview
 } from '../database/repository'
@@ -49,6 +51,12 @@ export function registerDbHandlers(): void {
 
   registerValidatedHandler(IPC_CHANNELS.DB_GET_PRACTICE_ITEMS, null, () =>
     getPracticeItems()
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_SAVE_CUSTOM_PHRASE,
+    SaveCustomPhraseRequestSchema,
+    (input) => saveCustomPracticePhrase(input)
   )
 
   registerValidatedHandler(

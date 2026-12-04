@@ -368,6 +368,42 @@ export const GetOfflineAudioRequestSchema = z.object({
 })
 export type GetOfflineAudioRequest = z.infer<typeof GetOfflineAudioRequestSchema>
 
+export const HasSeedAudioRequestSchema = z.object({
+  text: z.string().trim().min(1).max(1000)
+})
+export type HasSeedAudioRequest = z.infer<typeof HasSeedAudioRequestSchema>
+
+export const PreparePhraseRequestSchema = z.object({
+  sentence: z.string().trim().min(2, 'Phrase is too short').max(280, 'Phrase is too long'),
+  customContextPt: z.string().trim().max(240).optional()
+})
+export type PreparePhraseRequest = z.infer<typeof PreparePhraseRequestSchema>
+
+export const PreparePhraseResponseSchema = z.object({
+  sentence: z.string().min(1),
+  ipa: z.string().min(1),
+  promptPt: z.string().min(1),
+  contrastHint: z.string().min(1),
+  category: z.string().min(1)
+})
+export type PreparePhraseResponse = z.infer<typeof PreparePhraseResponseSchema>
+
+export const SaveCustomPhraseRequestSchema = z.object({
+  sentence: z.string().trim().min(2).max(280),
+  ipa: z.string().trim().min(1).max(400),
+  category: z.string().trim().min(1).max(60).default('Custom Phrase'),
+  promptPt: z.string().trim().max(240).nullable().optional(),
+  contrastHint: z.string().trim().max(320).nullable().optional(),
+  activityType: ActivityTypeSchema.default('pronunciation')
+})
+export type SaveCustomPhraseRequest = z.infer<typeof SaveCustomPhraseRequestSchema>
+
+export const SaveCustomPhraseResponseSchema = z.object({
+  item: PracticeItemSchema,
+  alreadyExists: z.boolean()
+})
+export type SaveCustomPhraseResponse = z.infer<typeof SaveCustomPhraseResponseSchema>
+
 export const OfflineAudioClipSchema = z.object({
   key: z.string().min(1),
   bytes: Uint8ArraySchema,
@@ -427,9 +463,12 @@ export interface EnglishChecksApi {
   generateCustomTrack: (
     payload: GenerateCustomTrackRequest
   ) => Promise<IpcResult<LearningTrackProgress>>
-  generateCustomDrills: (
+    generateCustomDrills: (
     payload?: GenerateDrillsRequest
   ) => Promise<IpcResult<PracticeItem[]>>
+  preparePhrase: (
+    payload: PreparePhraseRequest
+  ) => Promise<IpcResult<PreparePhraseResponse>>
   getStats: () => Promise<IpcResult<StudyStats>>
   saveSession: (
     payload: SaveSessionRequest
@@ -442,6 +481,9 @@ export interface EnglishChecksApi {
     payload: CompleteLessonActivityRequest
   ) => Promise<IpcResult<CompleteLessonActivityResponse>>
   getPracticeItems: () => Promise<IpcResult<PracticeItem[]>>
+  saveCustomPhrase: (
+    payload: SaveCustomPhraseRequest
+  ) => Promise<IpcResult<SaveCustomPhraseResponse>>
   updatePracticeReview: (
     payload: UpdatePracticeReviewRequest
   ) => Promise<IpcResult<PracticeItem>>
@@ -472,6 +514,9 @@ export interface EnglishChecksApi {
   getOfflineAudio: (
     payload: GetOfflineAudioRequest
   ) => Promise<IpcResult<OfflineAudioClip | null>>
+  hasUkSeedAudio: (
+    payload: HasSeedAudioRequest
+  ) => Promise<IpcResult<boolean>>
   getTtsCacheStats: () => Promise<IpcResult<TtsCacheStats>>
   clearTtsCache: () => Promise<IpcResult<TtsCacheStats>>
   getUpdateStatus: () => Promise<IpcResult<UpdateStatus>>

@@ -8,6 +8,7 @@ import {
   GeneratedDrillsPayloadSchema,
   GeneratedLessonSchema,
   GeneratedTrackSchema,
+  PreparePhraseResponseSchema,
   RoleplayTurnResponseSchema,
   type AnalyzePronunciationRequest,
   type AnalyzePronunciationResponse,
@@ -22,6 +23,8 @@ import {
   type GenerateCustomTrackRequest,
   type GeneratedTrack,
   type PhonemeError,
+  type PreparePhraseRequest,
+  type PreparePhraseResponse,
   type RoleplayTurnRequest,
   type RoleplayTurnResponse
 } from '../../shared/ipc-contracts'
@@ -528,4 +531,38 @@ Requirements:
       }
     ]
   })
+}
+
+export async function preparePhraseForPractice(
+  input: PreparePhraseRequest
+): Promise<PreparePhraseResponse> {
+  const normalizedSentence = input.sentence.trim().replace(/\s+/g, ' ')
+  const responseSchema = z.toJSONSchema(PreparePhraseResponseSchema)
+  const customContextNote = input.customContextPt?.trim()
+    ? `User's Portuguese meaning/context note (preserve or refine naturally): "${input.customContextPt.trim()}"`
+    : 'Translate naturally into idiomatic Brazilian Portuguese (pt-BR).'
+
+  const prompt = `You are a General American (US) English phonetics coach for Brazilian Portuguese (PT-BR) speakers.
+Prepare this free-form English phrase for pronunciation practice:
+Phrase: "${normalizedSentence}"
+${customContextNote}
+
+Requirements:
+1. "sentence": Clean punctuation/capitalization only if clearly missing, preserving the user's exact wording and intended US English phrasing.
+2. "ipa": Accurate General American (General US) IPA transcription wrapped in slashes (/.../).
+3. "promptPt": Concise, natural Brazilian Portuguese translation/meaning for the card prompt.
+4. "contrastHint": 1-2 short sentences in Brazilian Portuguese (pt-BR) highlighting key articulatory traps or connected speech (linking, flap /ɾ/, /θ/-/ð/, dark /ɫ/, vowel length, word stress) for a Brazilian speaker.
+5. "category": Short 1-3 word English topic/phonetics category tag (e.g. "Connected Speech", "Work & Meetings", "TH & Consonants", "Everyday US", "Custom Phrase").`
+
+  const parsed = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.25,
+    responseJsonSchema: responseSchema,
+    schema: PreparePhraseResponseSchema
+  })
+
+  return {
+    ...parsed,
+    sentence: parsed.sentence.trim() || normalizedSentence
+  }
 }

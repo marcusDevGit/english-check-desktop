@@ -15,6 +15,8 @@ import {
   type PhonemeCategoryStats,
   type PhonemeError,
   type PracticeItem,
+  type SaveCustomPhraseRequest,
+  type SaveCustomPhraseResponse,
   type SaveSessionRequest,
   type StudySession,
   type StudyStats,
@@ -752,6 +754,55 @@ export function insertCustomPracticeItems(
   }
 
   return created
+}
+
+export function saveCustomPracticePhrase(
+  input: SaveCustomPhraseRequest
+): SaveCustomPhraseResponse {
+  const db = getDb()
+  const normalizedSentence = input.sentence.trim().replace(/\s+/g, ' ')
+
+  const existing = db
+    .select()
+    .from(practiceItems)
+    .where(sql`lower(${practiceItems.sentence}) = ${normalizedSentence.toLowerCase()}`)
+    .get()
+
+  if (existing) {
+    return { item: existing, alreadyExists: true }
+  }
+
+  const inserted = db
+    .insert(practiceItems)
+    .values({
+      trackId: null,
+      activityType: input.activityType ?? 'pronunciation',
+      sentence: normalizedSentence,
+      ipa: input.ipa.trim(),
+      category: input.category.trim() || 'Custom Phrase',
+      promptPt: input.promptPt?.trim() || null,
+      contrastHint: input.contrastHint?.trim() || null,
+      orderIndex: 99
+    })
+    .onConflictDoNothing()
+    .returning()
+    .get()
+
+  if (inserted) {
+    return { item: inserted, alreadyExists: false }
+  }
+
+  const fallback = db
+    .select()
+    .from(practiceItems)
+    .where(eq(practiceItems.sentence, normalizedSentence))
+    .get()
+
+  if (!fallback) {
+    throw new Error('Failed to persist custom phrase.')
+  }
+
+  return { item: fallback, alreadyExists: true }
 }
 
 export function upsertPhonemeErrors(
