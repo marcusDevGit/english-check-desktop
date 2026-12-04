@@ -187,21 +187,23 @@ export async function getGeminiApiKey(): Promise<string | null> {
 
 export async function getSettingsStatus(): Promise<SettingsStatus> {
   const safeStorageAvailable = await safeStorage.isAsyncEncryptionAvailable()
-  const language = getAppLanguage()
   const { model, fallbackModel, modelSource } = getGeminiModelConfig()
-  const pomodoroConfig = getPomodoroConfig()
+  const baseStatus = {
+    appVersion: app.getVersion(),
+    model,
+    fallbackModel,
+    modelSource,
+    safeStorageAvailable,
+    language: getAppLanguage(),
+    pomodoroConfig: getPomodoroConfig()
+  }
   const storedKey = await readEncryptedApiKey(safeStorageAvailable)
 
   if (storedKey) {
     return {
+      ...baseStatus,
       hasApiKey: true,
-      source: 'safeStorage',
-      model,
-      fallbackModel,
-      modelSource,
-      safeStorageAvailable,
-      language,
-      pomodoroConfig
+      source: 'safeStorage'
     }
   }
 
@@ -209,27 +211,17 @@ export async function getSettingsStatus(): Promise<SettingsStatus> {
     loadDevEnvOnce()
     if (process.env['GEMINI_API_KEY']?.trim()) {
       return {
+        ...baseStatus,
         hasApiKey: true,
-        source: 'env',
-        model,
-        fallbackModel,
-        modelSource,
-        safeStorageAvailable,
-        language,
-        pomodoroConfig
+        source: 'env'
       }
     }
   }
 
   return {
+    ...baseStatus,
     hasApiKey: false,
-    source: 'none',
-    model,
-    fallbackModel,
-    modelSource,
-    safeStorageAvailable,
-    language,
-    pomodoroConfig
+    source: 'none'
   }
 }
 

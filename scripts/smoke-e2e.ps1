@@ -93,16 +93,51 @@ $lblOpenPomodoroPt = "Abrir configura$([char]0x00E7)$([char]0x00F5)es do Pomodor
 $lblSettingsPt = "Configura$([char]0x00E7)$([char]0x00F5)es do Est$([char]0x00FA)dio"
 $lblCloseSettingsPt = "Fechar janela de configura$([char]0x00E7)$([char]0x00F5)es"
 
+function Get-MainWindowId {
+  $res = Invoke-AgentDesktopJson -CliArgs @("list-windows", "--app", "English Checks.exe")
+  if ($res.ok -ne $true -or -not $res.data) {
+    return $null
+  }
+  $mainWin = @($res.data) | Where-Object { $_.title -eq "English Checks" } | Select-Object -First 1
+  if ($mainWin -and $mainWin.id) {
+    return [string]$mainWin.id
+  }
+  return $null
+}
+
+function Wait-RefByNames {
+  param(
+    [string]$WindowId,
+    [string[]]$Candidates,
+    [int]$MaxAttempts = 12
+  )
+  for ($i = 0; $i -lt $MaxAttempts; $i++) {
+    $snap = Invoke-AgentDesktopJson -CliArgs @("snapshot", "-i", "--window-id", $WindowId)
+    if ($snap.ok -eq $true -and $snap.data.complete -eq $true) {
+      $found = Find-RefByNames -Node $snap.data.tree -Candidates $Candidates
+      if ($found) {
+        return $found
+      }
+    }
+    Start-Sleep -Milliseconds 400
+  }
+  return $null
+}
+
 function Wait-ReadySnapshot {
   param([int]$MaxAttempts = 15)
   $lastSnap = $null
+  $windowId = $null
   for ($i = 0; $i -lt $MaxAttempts; $i++) {
-    $snap = Invoke-AgentDesktopJson -CliArgs @("snapshot", "-i", "--app", "English Checks.exe")
-    $lastSnap = $snap
-    if ($snap.ok -eq $true -and $snap.data.complete -eq $true) {
-      $navRef = Find-RefByNames -Node $snap.data.tree -Candidates @($lblPronunciationPt, "Pronunciation Lab")
-      if ($navRef) {
-        return $snap
+    $windowId = Get-MainWindowId
+    if ($windowId) {
+      $snap = Invoke-AgentDesktopJson -CliArgs @("snapshot", "-i", "--window-id", $windowId)
+      $lastSnap = $snap
+      if ($snap.ok -eq $true -and $snap.data.complete -eq $true) {
+        $navRef = Find-RefByNames -Node $snap.data.tree -Candidates @($lblPronunciationPt, "Pronunciation Lab")
+        if ($navRef) {
+          return @{ WindowId = $windowId; Snapshot = $snap }
+        }
       }
     }
     Start-Sleep -Milliseconds 600
@@ -126,17 +161,19 @@ New-Item -ItemType Directory -Path $agentDesktopHome -Force | Out-Null
 $env:AGENT_DESKTOP_HOME = $agentDesktopHome
 
 $launchedPid = $null
+$previousA11yEnv = $env:ENGLISH_CHECKS_A11Y
 try {
   Write-Host "[1/4] Launching packaged app with ENGLISH_CHECKS_A11Y=1..."
-  $launch = Invoke-AgentDesktopJson -CliArgs @("launch", $resolvedExe, "--no-attach", "--activate", "--env", "ENGLISH_CHECKS_A11Y=1")
-  Assert-True ($launch.ok -eq $true) "Failed to launch app: $($launch | ConvertTo-Json -Compress)"
-  if ($launch.data.window -and $launch.data.window.title -eq "Error") {
-    throw "App opened a native Error dialog instead of main window."
-  }
-  $launchedPid = $launch.data.pid
+  $env:ENGLISH_CHECKS_A11Y = "1"
+  $proc = Start-Process -FilePath $resolvedExe -PassThru
+  $launchedPid = $proc.Id
+  Start-Sleep -Milliseconds 500
+  Assert-True (-not $proc.HasExited) "Packaged app exited prematurely with code $($proc.ExitCode)."
 
   Write-Host "[2/4] Waiting for complete UIA snapshot..."
-  $snap1 = Wait-ReadySnapshot
+  $ready = Wait-ReadySnapshot
+  $mainWindowId = $ready.WindowId
+  $snap1 = $ready.Snapshot
   $tree = $snap1.data.tree
 
   $navTracks = Find-RefByNames -Node $tree -Candidates @("Trilhas", "Tracks")
@@ -153,22 +190,16 @@ try {
   Write-Host "[3/4] Opening & closing Pomodoro modal..."
   $clickPomodoro = Invoke-AgentDesktopJson -CliArgs @("click", $pomodoroBtn)
   Assert-True ($clickPomodoro.ok -eq $true) "Failed clicking Pomodoro button."
-  Start-Sleep -Milliseconds 500
-  $snapPomodoro = Invoke-AgentDesktopJson -CliArgs @("snapshot", "-i", "--app", "English Checks.exe")
-  $closePomodoro = Find-RefByNames -Node $snapPomodoro.data.tree -Candidates @("Fechar painel do Pomodoro", "Close Pomodoro panel")
+  $closePomodoro = Wait-RefByNames -WindowId $mainWindowId -Candidates @("Fechar painel do Pomodoro", "Close Pomodoro panel")
   Assert-True ($null -ne $closePomodoro) "Pomodoro modal did not open cleanly."
   $null = Invoke-AgentDesktopJson -CliArgs @("click", $closePomodoro)
-  Start-Sleep -Milliseconds 400
 
   Write-Host "[4/4] Opening & closing Studio Settings modal..."
-  $snapBeforeSettings = Invoke-AgentDesktopJson -CliArgs @("snapshot", "-i", "--app", "English Checks.exe")
-  $settingsRef = Find-RefByNames -Node $snapBeforeSettings.data.tree -Candidates @($lblSettingsPt, "Studio Settings")
+  $settingsRef = Wait-RefByNames -WindowId $mainWindowId -Candidates @($lblSettingsPt, "Studio Settings")
   Assert-True ($null -ne $settingsRef) "Settings button ref not found after closing Pomodoro."
   $clickSettings = Invoke-AgentDesktopJson -CliArgs @("click", $settingsRef)
   Assert-True ($clickSettings.ok -eq $true) "Failed clicking Settings button."
-  Start-Sleep -Milliseconds 500
-  $snapSettings = Invoke-AgentDesktopJson -CliArgs @("snapshot", "-i", "--app", "English Checks.exe")
-  $closeSettings = Find-RefByNames -Node $snapSettings.data.tree -Candidates @($lblCloseSettingsPt, "Close settings dialog")
+  $closeSettings = Wait-RefByNames -WindowId $mainWindowId -Candidates @($lblCloseSettingsPt, "Close settings dialog")
   Assert-True ($null -ne $closeSettings) "Settings modal did not open cleanly."
   $null = Invoke-AgentDesktopJson -CliArgs @("click", $closeSettings)
 
@@ -177,6 +208,11 @@ try {
   Stop-EnglishChecksProcesses
   if ($launchedPid) {
     Stop-Process -Id $launchedPid -Force -ErrorAction SilentlyContinue
+  }
+  if ($null -ne $previousA11yEnv -and $previousA11yEnv -ne "") {
+    $env:ENGLISH_CHECKS_A11Y = $previousA11yEnv
+  } else {
+    Remove-Item Env:ENGLISH_CHECKS_A11Y -ErrorAction SilentlyContinue
   }
   if ($null -ne $previousAgentDesktopHome -and $previousAgentDesktopHome -ne "") {
     $env:AGENT_DESKTOP_HOME = $previousAgentDesktopHome
