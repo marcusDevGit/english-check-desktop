@@ -18,6 +18,7 @@ import {
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
   SettingsStatusSchema,
+  TtsCacheStatsSchema,
   Uint8ArraySchema,
   UpdateStatusSchema
 } from '../src/shared/ipc-contracts.ts'
@@ -394,6 +395,17 @@ describe('IPC Zod Contracts', () => {
           dailyGoalMinutes: 50
         }
       }).success,
+      false
+    )
+  })
+
+  it('validates TtsCacheStatsSchema non-negative clip counts and byte totals', () => {
+    assert.equal(
+      TtsCacheStatsSchema.safeParse({ clipCount: 12, totalBytes: 2457600 }).success,
+      true
+    )
+    assert.equal(
+      TtsCacheStatsSchema.safeParse({ clipCount: -1, totalBytes: 0 }).success,
       false
     )
   })

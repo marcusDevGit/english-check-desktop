@@ -251,6 +251,7 @@ export function PronunciationLabView({
         playbackRate={playbackRate}
         onChangePlaybackRate={setPlaybackRate}
         isSpeaking={tts.isSpeaking}
+        isLoadingAudio={tts.isLoadingAudio}
         onToggleSpeak={() => {
           if (!currentItem) return
           if (tts.isSpeaking) {

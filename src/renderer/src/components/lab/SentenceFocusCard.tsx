@@ -11,6 +11,7 @@ interface SentenceFocusCardProps {
   playbackRate: 1.0 | 0.8
   onChangePlaybackRate: (rate: 1.0 | 0.8) => void
   isSpeaking: boolean
+  isLoadingAudio?: boolean
   onToggleSpeak: () => void
   activeVoiceLabel: string | null
   isSentenceHidden: boolean
@@ -39,6 +40,7 @@ export function SentenceFocusCard({
   playbackRate,
   onChangePlaybackRate,
   isSpeaking,
+  isLoadingAudio = false,
   onToggleSpeak,
   activeVoiceLabel,
   isSentenceHidden,
@@ -81,6 +83,7 @@ export function SentenceFocusCard({
         playbackRate={playbackRate}
         onChangePlaybackRate={onChangePlaybackRate}
         isSpeaking={isSpeaking}
+        isLoadingAudio={isLoadingAudio}
         onToggleSpeak={onToggleSpeak}
         isSentenceHidden={isSentenceHidden}
         onToggleHideSentence={onToggleHideSentence}

@@ -22,6 +22,7 @@ import {
   type SettingsStatus
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import { TtsCacheSection } from './TtsCacheSection'
 import { UpdateSection } from './UpdateSection'
 
 interface SettingsModalProps {
@@ -535,6 +536,8 @@ export function SettingsModal({
               </div>
             )}
           </div>
+
+          <TtsCacheSection isOpen={isOpen} t={t} />
 
           <UpdateSection isOpen={isOpen} t={t} />
 

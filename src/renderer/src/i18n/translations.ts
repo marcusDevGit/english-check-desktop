@@ -93,6 +93,12 @@ export interface Translations {
     updateErrorPrefix: string
     updateLastCheckedPrefix: string
     updatePreloadOutdated: string
+    ttsCacheTitle: string
+    ttsCacheHelp: string
+    ttsCacheClipsUnit: string
+    clearTtsCacheBtn: string
+    ttsCacheClearing: string
+    ttsCacheCleared: string
   }
   pomodoroModal: {
     title: string
@@ -133,6 +139,7 @@ export interface Translations {
     loadingDrills: string
     listenNative: string
     stopNative: string
+    loadingAudio: string
     recordingLive: string
     captured: string
     micReady: string
@@ -470,7 +477,13 @@ const PT_BR: Translations = {
     updateUnsupportedDev: 'Download automático indisponível em modo dev (requer instalador empacotado).',
     updateErrorPrefix: 'Falha ao verificar atualização:',
     updateLastCheckedPrefix: 'Última verificação:',
-    updatePreloadOutdated: 'Bridge de atualização indisponível na sessão atual. Reinicie o aplicativo.'
+    updatePreloadOutdated: 'Bridge de atualização indisponível na sessão atual. Reinicie o aplicativo.',
+    ttsCacheTitle: 'Cache de Áudio Neural Dinâmico',
+    ttsCacheHelp: 'Clipes sintetizados sob demanda para drills da IA e frases livres ficam salvos offline em userData/tts-cache.',
+    ttsCacheClipsUnit: 'clipes em cache',
+    clearTtsCacheBtn: 'Limpar cache TTS',
+    ttsCacheClearing: 'Limpando...',
+    ttsCacheCleared: 'Cache de áudio dinâmico limpo.'
   },
   pomodoroModal: {
     title: 'Estúdio Pomodoro',
@@ -511,6 +524,7 @@ const PT_BR: Translations = {
     loadingDrills: 'Carregando frases do banco local...',
     listenNative: 'Ouvir Nativo',
     stopNative: 'Parar Áudio',
+    loadingAudio: 'Gerando voz...',
     recordingLive: 'Gravando entrada ao vivo...',
     captured: 'Capturado',
     micReady: 'Microfone pronto',
@@ -858,7 +872,13 @@ const EN: Translations = {
     updateUnsupportedDev: 'Automatic downloads are disabled in dev mode (requires packaged installer).',
     updateErrorPrefix: 'Update check failed:',
     updateLastCheckedPrefix: 'Last checked:',
-    updatePreloadOutdated: 'Update bridge unavailable in the current session. Restart the app.'
+    updatePreloadOutdated: 'Update bridge unavailable in the current session. Restart the app.',
+    ttsCacheTitle: 'Dynamic Neural Audio Cache',
+    ttsCacheHelp: 'On-demand synthesized clips for AI drills and free phrases are stored offline in userData/tts-cache.',
+    ttsCacheClipsUnit: 'cached clips',
+    clearTtsCacheBtn: 'Clear TTS cache',
+    ttsCacheClearing: 'Clearing...',
+    ttsCacheCleared: 'Dynamic audio cache cleared.'
   },
   pomodoroModal: {
     title: 'Pomodoro Studio',
@@ -899,6 +919,7 @@ const EN: Translations = {
     loadingDrills: 'Loading drills from local database...',
     listenNative: 'Listen Native',
     stopNative: 'Stop Native',
+    loadingAudio: 'Synthesizing...',
     recordingLive: 'Recording Live Input...',
     captured: 'Captured',
     micReady: 'Microphone Ready',

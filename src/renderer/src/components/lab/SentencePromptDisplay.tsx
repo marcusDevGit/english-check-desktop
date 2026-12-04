@@ -1,4 +1,4 @@
-import { Eye, Play, Send, Square } from 'lucide-react'
+import { Eye, Loader2, Play, Send, Square } from 'lucide-react'
 import type { PracticeItem } from '../../../../shared/ipc-contracts'
 import type { Translations } from '../../i18n/translations'
 
@@ -7,6 +7,7 @@ interface SentencePromptDisplayProps {
   playbackRate: 1.0 | 0.8
   onChangePlaybackRate: (rate: 1.0 | 0.8) => void
   isSpeaking: boolean
+  isLoadingAudio?: boolean
   onToggleSpeak: () => void
   isSentenceHidden: boolean
   onToggleHideSentence: () => void
@@ -23,6 +24,7 @@ export function SentencePromptDisplay({
   playbackRate,
   onChangePlaybackRate,
   isSpeaking,
+  isLoadingAudio = false,
   onToggleSpeak,
   isSentenceHidden,
   onToggleHideSentence,
@@ -106,16 +108,24 @@ export function SentencePromptDisplay({
         <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
-            disabled={!item}
+            disabled={!item || isLoadingAudio}
             onClick={onToggleSpeak}
             className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 font-sans text-[11px] font-medium text-primary transition-colors hover:bg-surface-container-high disabled:opacity-40"
           >
-            {isSpeaking ? (
+            {isLoadingAudio ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : isSpeaking ? (
               <Square className="h-3 w-3 fill-current" />
             ) : (
               <Play className="h-3 w-3 fill-current" />
             )}
-            <span>{isSpeaking ? t.stopNative : t.listenNative}</span>
+            <span>
+              {isLoadingAudio
+                ? t.loadingAudio
+                : isSpeaking
+                  ? t.stopNative
+                  : t.listenNative}
+            </span>
           </button>
 
           <div className="flex rounded bg-surface-container-high p-0.5 font-mono text-[10px]">

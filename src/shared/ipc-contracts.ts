@@ -376,6 +376,12 @@ export const OfflineAudioClipSchema = z.object({
 })
 export type OfflineAudioClip = z.infer<typeof OfflineAudioClipSchema>
 
+export const TtsCacheStatsSchema = z.object({
+  clipCount: z.number().int().min(0),
+  totalBytes: z.number().int().min(0)
+})
+export type TtsCacheStats = z.infer<typeof TtsCacheStatsSchema>
+
 export const UpdateLifecycleStateSchema = z.enum([
   'idle',
   'checking',
@@ -466,6 +472,8 @@ export interface EnglishChecksApi {
   getOfflineAudio: (
     payload: GetOfflineAudioRequest
   ) => Promise<IpcResult<OfflineAudioClip | null>>
+  getTtsCacheStats: () => Promise<IpcResult<TtsCacheStats>>
+  clearTtsCache: () => Promise<IpcResult<TtsCacheStats>>
   getUpdateStatus: () => Promise<IpcResult<UpdateStatus>>
   checkForUpdates: () => Promise<IpcResult<UpdateStatus>>
   downloadUpdate: () => Promise<IpcResult<UpdateStatus>>
