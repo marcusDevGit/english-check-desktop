@@ -1,5 +1,6 @@
 import type { Accent, AppLanguage, PracticeItem } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import type { ComparePhase, SupportedPlaybackRate } from '../../utils/audio-playback-sequence'
 import { RecordingStageControls } from './RecordingStageControls'
 import { SentenceMetaHeader } from './SentenceMetaHeader'
 import { SentencePromptDisplay } from './SentencePromptDisplay'
@@ -8,10 +9,12 @@ interface SentenceFocusCardProps {
   language: AppLanguage
   item: PracticeItem | null
   accent: Accent
-  playbackRate: 1.0 | 0.8
-  onChangePlaybackRate: (rate: 1.0 | 0.8) => void
+  playbackRate: SupportedPlaybackRate
+  onChangePlaybackRate: (rate: SupportedPlaybackRate) => void
   isSpeaking: boolean
   isLoadingAudio?: boolean
+  isLooping: boolean
+  onToggleLoop: () => void
   onToggleSpeak: () => void
   activeVoiceLabel: string | null
   isSentenceHidden: boolean
@@ -22,6 +25,7 @@ interface SentenceFocusCardProps {
   onEvaluateRecall: () => void
   isRecording: boolean
   isPlayingRecording: boolean
+  comparePhase: ComparePhase
   liveSamples: number[]
   recordedPeaks: number[]
   durationMs: number
@@ -30,6 +34,7 @@ interface SentenceFocusCardProps {
   isAnalyzing: boolean
   onToggleRecording: () => void
   onTogglePlayRecording: () => void
+  onToggleCompare: () => void
   onRetry: () => void
   onAnalyze: () => void
 }
@@ -41,6 +46,8 @@ export function SentenceFocusCard({
   onChangePlaybackRate,
   isSpeaking,
   isLoadingAudio = false,
+  isLooping,
+  onToggleLoop,
   onToggleSpeak,
   activeVoiceLabel,
   isSentenceHidden,
@@ -51,6 +58,7 @@ export function SentenceFocusCard({
   onEvaluateRecall,
   isRecording,
   isPlayingRecording,
+  comparePhase,
   liveSamples,
   recordedPeaks,
   durationMs,
@@ -59,6 +67,7 @@ export function SentenceFocusCard({
   isAnalyzing,
   onToggleRecording,
   onTogglePlayRecording,
+  onToggleCompare,
   onRetry,
   onAnalyze
 }: SentenceFocusCardProps) {
@@ -84,6 +93,8 @@ export function SentenceFocusCard({
         onChangePlaybackRate={onChangePlaybackRate}
         isSpeaking={isSpeaking}
         isLoadingAudio={isLoadingAudio}
+        isLooping={isLooping}
+        onToggleLoop={onToggleLoop}
         onToggleSpeak={onToggleSpeak}
         isSentenceHidden={isSentenceHidden}
         onToggleHideSentence={onToggleHideSentence}
@@ -99,6 +110,8 @@ export function SentenceFocusCard({
         activeVoiceLabel={activeVoiceLabel}
         isRecording={isRecording}
         isPlayingRecording={isPlayingRecording}
+        comparePhase={comparePhase}
+        hasTargetText={Boolean(item?.sentence)}
         liveSamples={liveSamples}
         recordedPeaks={recordedPeaks}
         durationMs={durationMs}
@@ -107,6 +120,7 @@ export function SentenceFocusCard({
         isAnalyzing={isAnalyzing}
         onToggleRecording={onToggleRecording}
         onTogglePlayRecording={onTogglePlayRecording}
+        onToggleCompare={onToggleCompare}
         onRetry={onRetry}
         onAnalyze={onAnalyze}
         t={t}

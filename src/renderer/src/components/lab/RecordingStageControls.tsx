@@ -1,11 +1,14 @@
-import { Mic, Play, RotateCcw, Sparkles, Square } from 'lucide-react'
+import { ArrowLeftRight, Mic, Play, RotateCcw, Sparkles, Square } from 'lucide-react'
 import type { Translations } from '../../i18n/translations'
+import type { ComparePhase } from '../../utils/audio-playback-sequence'
 import { WaveformCanvas } from '../audio/WaveformCanvas'
 
 interface RecordingStageControlsProps {
   activeVoiceLabel: string | null
   isRecording: boolean
   isPlayingRecording: boolean
+  comparePhase: ComparePhase
+  hasTargetText: boolean
   liveSamples: number[]
   recordedPeaks: number[]
   durationMs: number
@@ -14,6 +17,7 @@ interface RecordingStageControlsProps {
   isAnalyzing: boolean
   onToggleRecording: () => void
   onTogglePlayRecording: () => void
+  onToggleCompare: () => void
   onRetry: () => void
   onAnalyze: () => void
   t: Translations['lab']
@@ -30,6 +34,8 @@ export function RecordingStageControls({
   activeVoiceLabel,
   isRecording,
   isPlayingRecording,
+  comparePhase,
+  hasTargetText,
   liveSamples,
   recordedPeaks,
   durationMs,
@@ -38,10 +44,18 @@ export function RecordingStageControls({
   isAnalyzing,
   onToggleRecording,
   onTogglePlayRecording,
+  onToggleCompare,
   onRetry,
   onAnalyze,
   t
 }: RecordingStageControlsProps) {
+  const isComparing = comparePhase !== 'idle'
+  const compareLabel =
+    comparePhase === 'native'
+      ? t.comparingNative
+      : comparePhase === 'user'
+        ? t.comparingUser
+        : t.compareSequence
   return (
     <>
       <div className="relative flex w-full flex-col gap-1 overflow-hidden rounded-xl bg-surface-container-lowest px-3 py-2 shadow-inner">
@@ -93,6 +107,25 @@ export function RecordingStageControls({
               <Play className="h-3.5 w-3.5 text-secondary" />
             )}
             <span>{isPlayingRecording ? t.stopPlayback : t.playRecording}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!hasAudioBytes || !hasTargetText || isRecording}
+            onClick={onToggleCompare}
+            title={isComparing ? t.stopCompare : t.compareSequence}
+            className={
+              isComparing
+                ? 'flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/15 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40'
+                : 'flex items-center gap-1.5 rounded-lg bg-surface-container px-3 py-1.5 text-xs font-medium text-primary shadow-sm transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40'
+            }
+          >
+            {isComparing ? (
+              <Square className="h-3 w-3 fill-current" />
+            ) : (
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+            )}
+            <span>{compareLabel}</span>
           </button>
 
           <button
