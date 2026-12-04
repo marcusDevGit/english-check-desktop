@@ -334,6 +334,7 @@ export const GeminiModelIdSchema = z
   .regex(/^[a-zA-Z0-9._-]+$/, 'Model ID contains invalid characters')
 
 export const SettingsStatusSchema = z.object({
+  appVersion: z.string().min(1),
   hasApiKey: z.boolean(),
   source: z.enum(['safeStorage', 'env', 'none']),
   model: z.string(),

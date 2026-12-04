@@ -69,6 +69,7 @@ function createMainWindow(): BrowserWindow {
 
   win.once('ready-to-show', () => {
     win.show()
+    win.focus()
   })
 
   win.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {

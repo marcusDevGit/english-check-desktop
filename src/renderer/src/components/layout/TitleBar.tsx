@@ -4,6 +4,7 @@ import type { AppLanguage, PomodoroState } from '../../../../shared/ipc-contract
 import { getTranslations } from '../../i18n/translations'
 
 interface TitleBarProps {
+  appVersion: string
   streakDays: number
   language: AppLanguage
   pomodoro: PomodoroState
@@ -22,6 +23,7 @@ function formatTimer(totalSeconds: number): string {
 }
 
 export function TitleBar({
+  appVersion,
   streakDays,
   language,
   pomodoro,
@@ -64,7 +66,7 @@ export function TitleBar({
           </span>
         </div>
         <span className="rounded bg-surface-container-high px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-on-surface-variant uppercase">
-          v1.1.0
+          {appVersion ? `v${appVersion}` : 'v...'}
         </span>
       </div>
 

@@ -31,6 +31,7 @@ export default function App() {
       window.location.hash === '#quick-check'
   )
   const [language, setLanguage] = useState<AppLanguage>('pt-BR')
+  const [appVersion, setAppVersion] = useState<string>('')
   const [activeView, setActiveView] = useState<StudioView>('pronunciation-lab')
   const [streakDays, setStreakDays] = useState<number>(0)
   const [pomodoroState, setPomodoroState] = useState<PomodoroState>(
@@ -50,6 +51,7 @@ export default function App() {
       .then((res) => {
         if (active && res.ok) {
           setLanguage(res.data.language)
+          setAppVersion(res.data.appVersion)
         }
       })
       .catch(() => {
@@ -59,6 +61,7 @@ export default function App() {
     const unsubscribe = window.englishChecks.onSettingsUpdated((status) => {
       if (active) {
         setLanguage(status.language)
+        setAppVersion(status.appVersion)
       }
     })
 
@@ -175,6 +178,7 @@ export default function App() {
   return (
     <div className="h-screen overflow-hidden bg-surface-dim text-on-surface">
       <TitleBar
+        appVersion={appVersion}
         streakDays={streakDays}
         language={language}
         pomodoro={pomodoroState}
