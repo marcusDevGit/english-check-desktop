@@ -200,6 +200,11 @@ export interface Translations {
     alreadyInDeckNotice: string
     phraseReadyHint: string
     newPhraseBtn: string
+    loopShadowing: string
+    compareSequence: string
+    stopCompare: string
+    comparingNative: string
+    comparingUser: string
   }
   writing: {
     contextLabel: string
@@ -597,7 +602,12 @@ const PT_BR: Translations = {
     savedToDeckSuccess: 'Frase salva no seu Deck FSRS para revisão espaçada!',
     alreadyInDeckNotice: 'Esta frase já existe no seu Deck FSRS.',
     phraseReadyHint: 'Escreva uma frase em inglês acima e clique em "Preparar com IA" para gerar IPA, áudio US e dicas fonéticas.',
-    newPhraseBtn: 'Limpar'
+    newPhraseBtn: 'Limpar',
+    loopShadowing: 'Loop de Shadowing contínuo',
+    compareSequence: 'Comparar',
+    stopCompare: 'Parar Comparação',
+    comparingNative: '1/2 Nativo...',
+    comparingUser: '2/2 Sua Voz...'
   },
   writing: {
     contextLabel: 'Contexto:',
@@ -1005,7 +1015,12 @@ const EN: Translations = {
     savedToDeckSuccess: 'Phrase added to your FSRS Deck for spaced repetition!',
     alreadyInDeckNotice: 'This phrase is already in your FSRS Deck.',
     phraseReadyHint: 'Type any English phrase above and click "Prepare with AI" to generate US IPA, neural audio, and phonetics notes.',
-    newPhraseBtn: 'Clear'
+    newPhraseBtn: 'Clear',
+    loopShadowing: 'Continuous Shadowing Loop',
+    compareSequence: 'Compare',
+    stopCompare: 'Stop Compare',
+    comparingNative: '1/2 Native...',
+    comparingUser: '2/2 Your Voice...'
   },
   writing: {
     contextLabel: 'Context:',

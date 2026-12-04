@@ -1,9 +1,11 @@
 import {
+  ArrowLeftRight,
   ArrowRight,
   Eye,
   EyeOff,
   Loader2,
   Mic,
+  Repeat,
   Sparkles,
   Square,
   Volume2
@@ -16,6 +18,11 @@ import type {
   AppLanguage
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import type {
+  ComparePhase,
+  SupportedPlaybackRate
+} from '../../utils/audio-playback-sequence'
+import { PlaybackRateSwitch } from '../audio/PlaybackRateSwitch'
 import { AttemptHistoryPanel } from './AttemptHistoryPanel'
 import { PlaybackRecordingButton } from './PlaybackRecordingButton'
 
@@ -29,6 +36,10 @@ interface AudioRepetitionStepProps {
   payload: AudioRepetitionPayload
   attempts?: ActivityAttemptRecord[]
   isSpeaking: boolean
+  isLoadingAudio?: boolean
+  isLooping: boolean
+  playbackRate: SupportedPlaybackRate
+  comparePhase: ComparePhase
   isRecording: boolean
   isPlayingRecording: boolean
   hasRecording: boolean
@@ -36,6 +47,9 @@ interface AudioRepetitionStepProps {
   result: AnalyzePronunciationResponse | null
   hasNextStep: boolean
   onSpeakToggle: (sentence: string) => void
+  onToggleLoop: () => void
+  onChangePlaybackRate: (rate: SupportedPlaybackRate) => void
+  onToggleCompare: (sentence: string) => void
   onToggleRecording: () => void
   onTogglePlayback: () => void
   onAnalyze: () => void
@@ -47,6 +61,10 @@ export function AudioRepetitionStep({
   payload,
   attempts = [],
   isSpeaking,
+  isLoadingAudio = false,
+  isLooping,
+  playbackRate,
+  comparePhase,
   isRecording,
   isPlayingRecording,
   hasRecording,
@@ -54,14 +72,26 @@ export function AudioRepetitionStep({
   result,
   hasNextStep,
   onSpeakToggle,
+  onToggleLoop,
+  onChangePlaybackRate,
+  onToggleCompare,
   onToggleRecording,
   onTogglePlayback,
   onAnalyze,
   onNextStep
 }: AudioRepetitionStepProps) {
-  const t = getTranslations(language).tracks
+  const translations = getTranslations(language)
+  const t = translations.tracks
+  const tLab = translations.lab
   const isPt = language === 'pt-BR'
   const [revealText, setRevealText] = useState(payload.type === 'shadowing')
+  const isComparing = comparePhase !== 'idle'
+  const compareLabel =
+    comparePhase === 'native'
+      ? tLab.comparingNative
+      : comparePhase === 'user'
+        ? tLab.comparingUser
+        : tLab.compareSequence
 
   const showSentence = payload.type === 'shadowing' || revealText
 
@@ -126,12 +156,44 @@ export function AudioRepetitionStep({
       <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
+          disabled={isLoadingAudio}
           onClick={() => onSpeakToggle(payload.sentence)}
-          className="flex items-center gap-1.5 rounded-xl bg-surface-container px-3.5 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+          className="flex items-center gap-1.5 rounded-xl bg-surface-container px-3.5 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high disabled:opacity-50"
         >
-          <Volume2 className="h-4 w-4 text-primary" />
-          <span>{isSpeaking ? (isPt ? 'Parar Áudio' : 'Stop Audio') : t.listenNative}</span>
+          {isLoadingAudio ? (
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          ) : (
+            <Volume2 className="h-4 w-4 text-primary" />
+          )}
+          <span>
+            {isLoadingAudio
+              ? tLab.loadingAudio
+              : isSpeaking
+                ? tLab.stopNative
+                : t.listenNative}
+          </span>
         </button>
+
+        <button
+          type="button"
+          onClick={onToggleLoop}
+          title={tLab.loopShadowing}
+          aria-pressed={isLooping}
+          className={
+            isLooping
+              ? 'flex items-center gap-1 rounded-xl border border-primary/40 bg-primary/15 px-2.5 py-2 text-xs font-semibold text-primary'
+              : 'flex items-center gap-1 rounded-xl bg-surface-container px-2.5 py-2 text-xs font-medium text-outline hover:bg-surface-container-high hover:text-on-surface'
+          }
+        >
+          <Repeat className="h-3.5 w-3.5" />
+          <span>Loop</span>
+        </button>
+
+        <PlaybackRateSwitch
+          rate={playbackRate}
+          onChange={onChangePlaybackRate}
+          className="py-1"
+        />
 
         <button
           type="button"
@@ -162,6 +224,24 @@ export function AudioRepetitionStep({
               isPlaying={isPlayingRecording}
               onToggle={onTogglePlayback}
             />
+
+            <button
+              type="button"
+              onClick={() => onToggleCompare(payload.sentence)}
+              title={isComparing ? tLab.stopCompare : tLab.compareSequence}
+              className={
+                isComparing
+                  ? 'flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/15 px-3 py-2 text-xs font-semibold text-primary'
+                  : 'flex items-center gap-1.5 rounded-xl bg-surface-container px-3 py-2 text-xs font-medium text-primary hover:bg-surface-container-high'
+              }
+            >
+              {isComparing ? (
+                <Square className="h-3 w-3 fill-current" />
+              ) : (
+                <ArrowLeftRight className="h-3.5 w-3.5" />
+              )}
+              <span>{compareLabel}</span>
+            </button>
 
             <button
               type="button"

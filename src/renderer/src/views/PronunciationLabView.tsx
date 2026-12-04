@@ -16,8 +16,10 @@ import { PhraseModeComposer } from '../components/lab/PhraseModeComposer'
 import { SentenceFocusCard } from '../components/lab/SentenceFocusCard'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
 import { useLabKeyboardShortcuts } from '../hooks/useLabKeyboardShortcuts'
+import { useNativeCompare } from '../hooks/useNativeCompare'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
+import type { SupportedPlaybackRate } from '../utils/audio-playback-sequence'
 
 interface PronunciationLabViewProps {
   language: AppLanguage
@@ -41,7 +43,8 @@ export function PronunciationLabView({
   const [selectedCategory, setSelectedCategory] = useState<string>('All')
   const [currentIndex, setCurrentIndex] = useState<number>(0)
   const [accent, setAccent] = useState<Accent>('US')
-  const [playbackRate, setPlaybackRate] = useState<1.0 | 0.8>(1.0)
+  const [playbackRate, setPlaybackRate] = useState<SupportedPlaybackRate>(1.0)
+  const [isLooping, setIsLooping] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [isEvaluatingRecall, setIsEvaluatingRecall] = useState(false)
   const [analysisResult, setAnalysisResult] =
@@ -61,8 +64,15 @@ export function PronunciationLabView({
   const [isSavingPhrase, setIsSavingPhrase] = useState(false)
 
   const recorder = useAudioRecorder(language)
-  const { toggleRecording, clearRecording } = recorder
+  const { toggleRecording, clearRecording, playRecording, stopPlayback } = recorder
   const tts = useSpeechSynthesis(accent, language)
+  const { speak, stopSpeaking } = tts
+  const { comparePhase, stopCompare, toggleCompare } = useNativeCompare({
+    speak,
+    stopSpeaking,
+    playRecording,
+    stopPlayback
+  })
 
   const loadPracticeItems = useCallback(async () => {
     try {
@@ -142,6 +152,9 @@ export function PronunciationLabView({
 
   useEffect(() => {
     if (labMode !== 'drill' || !activeDrillItem) return
+    stopSpeaking()
+    stopCompare()
+    setIsLooping(false)
     const shouldHideByDefault =
       activeDrillItem.activityType === 'shadowing' ||
       activeDrillItem.activityType === 'active_recall'
@@ -150,7 +163,7 @@ export function PronunciationLabView({
     setRecallResult(null)
     setAnalysisResult(null)
     setAnalysisNotice(null)
-  }, [activeDrillItem?.id, labMode])
+  }, [activeDrillItem?.id, labMode, stopCompare, stopSpeaking])
 
   useEffect(() => {
     let cancelled = false
@@ -183,16 +196,27 @@ export function PronunciationLabView({
   }, [activeDrillItem?.sentence, labMode])
 
   const resetCurrentAttempt = useCallback(() => {
+    stopCompare()
     clearRecording()
     setAnalysisResult(null)
     setRecallResult(null)
     setAnalysisNotice(null)
-  }, [clearRecording])
+  }, [clearRecording, stopCompare])
+
+  const handleToggleRecording = useCallback(async () => {
+    stopCompare()
+    if (!recorder.isRecording) {
+      tts.stopSpeaking()
+      setIsLooping(false)
+    }
+    await toggleRecording()
+  }, [recorder.isRecording, stopCompare, toggleRecording, tts])
 
   const handleChangeLabMode = useCallback(
     (nextMode: LabMode) => {
       if (nextMode === labMode) return
       tts.stopSpeaking()
+      setIsLooping(false)
       resetCurrentAttempt()
       setLabMode(nextMode)
       if (nextMode === 'phrase') {
@@ -343,7 +367,7 @@ export function PronunciationLabView({
   }, [currentItem, isEvaluatingRecall, loadPracticeItems, onSessionRecorded, recallAnswer])
 
   useLabKeyboardShortcuts({
-    onToggleRecording: toggleRecording,
+    onToggleRecording: handleToggleRecording,
     onShuffle: shuffleExercise,
     onRetry: resetCurrentAttempt,
     onNext: goToNextExercise
@@ -423,12 +447,23 @@ export function PronunciationLabView({
         onChangePlaybackRate={setPlaybackRate}
         isSpeaking={tts.isSpeaking}
         isLoadingAudio={tts.isLoadingAudio}
+        isLooping={isLooping}
+        onToggleLoop={() => {
+          setIsLooping((prev) => {
+            const next = !prev
+            if (!next && tts.isSpeaking) {
+              tts.stopSpeaking()
+            }
+            return next
+          })
+        }}
         onToggleSpeak={() => {
           if (!currentItem) return
+          stopCompare()
           if (tts.isSpeaking) {
             tts.stopSpeaking()
           } else {
-            tts.speak(currentItem.sentence, accent, playbackRate)
+            tts.speak(currentItem.sentence, accent, playbackRate, { loop: isLooping })
           }
         }}
         activeVoiceLabel={tts.activeVoiceLabel}
@@ -440,19 +475,26 @@ export function PronunciationLabView({
         onEvaluateRecall={() => void handleEvaluateRecall()}
         isRecording={recorder.isRecording}
         isPlayingRecording={recorder.isPlayingRecording}
+        comparePhase={comparePhase}
         liveSamples={recorder.liveSamples}
         recordedPeaks={recorder.recordedPeaks}
         durationMs={recorder.durationMs}
         hasAudioBytes={Boolean(recorder.audioBytes)}
         mimeType={recorder.mimeType}
         isAnalyzing={isAnalyzing}
-        onToggleRecording={() => void toggleRecording()}
+        onToggleRecording={() => void handleToggleRecording()}
         onTogglePlayRecording={() => {
+          stopCompare()
           if (recorder.isPlayingRecording) {
             recorder.stopPlayback()
           } else {
             recorder.playRecording()
           }
+        }}
+        onToggleCompare={() => {
+          if (!currentItem) return
+          setIsLooping(false)
+          toggleCompare(currentItem.sentence, accent, playbackRate)
         }}
         onRetry={resetCurrentAttempt}
         onAnalyze={() => void handleAnalyze()}

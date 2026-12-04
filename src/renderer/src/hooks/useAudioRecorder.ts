@@ -7,6 +7,11 @@ export interface AudioInputDevice {
   label: string
 }
 
+export interface PlayRecordingOptions {
+  onEnded?: () => void
+  onError?: () => void
+}
+
 interface UseAudioRecorderResult {
   devices: AudioInputDevice[]
   selectedDeviceId: string
@@ -24,7 +29,7 @@ interface UseAudioRecorderResult {
   startRecording: () => Promise<void>
   stopRecording: () => void
   toggleRecording: () => Promise<void>
-  playRecording: () => void
+  playRecording: (options?: PlayRecordingOptions) => void
   stopPlayback: () => void
   clearRecording: () => void
 }
@@ -68,6 +73,8 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   const startTimeRef = useRef<number>(0)
   const objectUrlRef = useRef<string | null>(null)
   const playbackAudioRef = useRef<HTMLAudioElement | null>(null)
+  const playbackOnEndedRef = useRef<(() => void) | undefined>(undefined)
+  const playbackOnErrorRef = useRef<(() => void) | undefined>(undefined)
 
   const refreshDevices = useCallback(async () => {
     if (!navigator.mediaDevices?.enumerateDevices) return
@@ -124,7 +131,11 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   }, [])
 
   const stopPlayback = useCallback(() => {
+    playbackOnEndedRef.current = undefined
+    playbackOnErrorRef.current = undefined
     if (playbackAudioRef.current) {
+      playbackAudioRef.current.onended = null
+      playbackAudioRef.current.onerror = null
       playbackAudioRef.current.pause()
       playbackAudioRef.current.currentTime = 0
       playbackAudioRef.current = null
@@ -288,29 +299,49 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     await startRecording()
   }, [isRecording, startRecording, stopRecording])
 
-  const playRecording = useCallback(() => {
-    if (!objectUrlRef.current) return
-    stopPlayback()
-    setError(null)
+  const playRecording = useCallback(
+    (options?: PlayRecordingOptions) => {
+      if (!objectUrlRef.current) {
+        options?.onError?.()
+        return
+      }
+      stopPlayback()
+      setError(null)
+      playbackOnEndedRef.current = options?.onEnded
+      playbackOnErrorRef.current = options?.onError
 
-    const audio = new Audio(objectUrlRef.current)
-    playbackAudioRef.current = audio
-    audio.onended = () => {
-      setIsPlayingRecording(false)
-      playbackAudioRef.current = null
-    }
-    audio.onerror = () => {
-      setIsPlayingRecording(false)
-      playbackAudioRef.current = null
-      setError(t.playbackError)
-    }
-    setIsPlayingRecording(true)
-    void audio.play().catch(() => {
-      setIsPlayingRecording(false)
-      playbackAudioRef.current = null
-      setError(t.playbackError)
-    })
-  }, [stopPlayback, t.playbackError])
+      const audio = new Audio(objectUrlRef.current)
+      playbackAudioRef.current = audio
+      audio.onended = () => {
+        const callback = playbackOnEndedRef.current
+        playbackOnEndedRef.current = undefined
+        playbackOnErrorRef.current = undefined
+        setIsPlayingRecording(false)
+        playbackAudioRef.current = null
+        callback?.()
+      }
+      audio.onerror = () => {
+        const onErr = playbackOnErrorRef.current
+        playbackOnEndedRef.current = undefined
+        playbackOnErrorRef.current = undefined
+        setIsPlayingRecording(false)
+        playbackAudioRef.current = null
+        setError(t.playbackError)
+        onErr?.()
+      }
+      setIsPlayingRecording(true)
+      void audio.play().catch(() => {
+        const onErr = playbackOnErrorRef.current
+        playbackOnEndedRef.current = undefined
+        playbackOnErrorRef.current = undefined
+        setIsPlayingRecording(false)
+        playbackAudioRef.current = null
+        setError(t.playbackError)
+        onErr?.()
+      })
+    },
+    [stopPlayback, t.playbackError]
+  )
 
   useEffect(() => {
     return () => {
