@@ -125,6 +125,12 @@ const englishChecksApi: EnglishChecksApi = {
   getOfflineAudio: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.TTS_GET_OFFLINE_AUDIO, payload),
 
+  getTtsCacheStats: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_GET_CACHE_STATS),
+
+  clearTtsCache: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_CLEAR_CACHE),
+
   getUpdateStatus: () =>
     ipcRenderer.invoke(IPC_CHANNELS.UPDATE_GET_STATUS),
 

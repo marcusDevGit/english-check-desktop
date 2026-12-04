@@ -6,6 +6,7 @@ export type SpeechPlaybackSource = 'offline-neural' | 'speech-synthesis'
 
 interface UseSpeechSynthesisResult {
   isSpeaking: boolean
+  isLoadingAudio: boolean
   voiceWarning: string | null
   activeVoiceLabel: string | null
   audioSource: SpeechPlaybackSource
@@ -32,6 +33,7 @@ export function useSpeechSynthesis(
   const t = getTranslations(language).hooks
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false)
   const [offlineVoiceLabel, setOfflineVoiceLabel] = useState<string | null>(null)
   const [audioSource, setAudioSource] = useState<SpeechPlaybackSource>('speech-synthesis')
 
@@ -52,6 +54,10 @@ export function useSpeechSynthesis(
       objectUrlRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    setOfflineVoiceLabel(null)
+  }, [accent])
 
   useEffect(() => {
     const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -94,18 +100,21 @@ export function useSpeechSynthesis(
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel()
     }
+    setIsLoadingAudio(false)
     setIsSpeaking(false)
   }, [cleanupOfflineAudio])
 
   const speakWithSapiFallback = useCallback(
     (text: string, targetAccent: Accent, rate: number) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        setIsLoadingAudio(false)
         setIsSpeaking(false)
         return
       }
 
       setAudioSource('speech-synthesis')
       setOfflineVoiceLabel(null)
+      setIsLoadingAudio(false)
       window.speechSynthesis.cancel()
 
       const utterance = new SpeechSynthesisUtterance(text)
@@ -138,6 +147,7 @@ export function useSpeechSynthesis(
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel()
       }
+      setOfflineVoiceLabel(null)
       setIsSpeaking(false)
 
       const api = typeof window !== 'undefined' ? window.englishChecks : undefined
@@ -146,10 +156,13 @@ export function useSpeechSynthesis(
         return
       }
 
+      setIsLoadingAudio(true)
+
       void api
         .getOfflineAudio({ text: normalized, accent: targetAccent })
         .then((res) => {
           if (requestSeqRef.current !== seq) return
+          setIsLoadingAudio(false)
 
           if (!res.ok || !res.data || res.data.bytes.byteLength === 0) {
             speakWithSapiFallback(normalized, targetAccent, rate)
@@ -194,6 +207,7 @@ export function useSpeechSynthesis(
         })
         .catch(() => {
           if (requestSeqRef.current === seq) {
+            setIsLoadingAudio(false)
             speakWithSapiFallback(normalized, targetAccent, rate)
           }
         })
@@ -203,6 +217,7 @@ export function useSpeechSynthesis(
 
   return {
     isSpeaking,
+    isLoadingAudio,
     voiceWarning,
     activeVoiceLabel: offlineVoiceLabel ?? sapiVoiceLabel,
     audioSource,

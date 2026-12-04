@@ -3,18 +3,18 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { GoogleGenAI } from '@google/genai'
 import { SEED_PRACTICE_ITEMS } from '../src/main/database/seed'
+import { synthesizeGeminiTtsClip } from '../src/main/services/gemini-tts-client'
 import {
   buildSeedAudioKey,
   collectCurriculumSeedSentences,
-  extractSampleRateFromMimeType,
-  isSeedAudioOversized,
-  pcm16ToWav
+  isSeedAudioOversized
 } from '../src/main/services/wav-utils'
 import {
   SeedAudioManifestSchema,
   type Accent,
   type SeedAudioManifest
 } from '../src/shared/ipc-contracts'
+import { DEFAULT_GEMINI_TTS_MODEL } from '../src/shared/seed-audio'
 import { CurriculumSeedSchema } from '../src/shared/tracks-contracts'
 
 interface CliOptions {
@@ -27,19 +27,6 @@ interface CliOptions {
   forceAccent: Accent | 'both' | null
   forceOversized: boolean
   model: string
-}
-
-const VOICE_PROFILES: Record<Accent, { voiceName: string; label: string; promptPrefix: string }> = {
-  US: {
-    voiceName: 'Kore',
-    label: 'Gemini Neural US (Kore)',
-    promptPrefix: ''
-  },
-  UK: {
-    voiceName: 'Aoede',
-    label: 'Gemini Neural UK (Aoede)',
-    promptPrefix: '[British English accent] '
-  }
 }
 
 function loadEnvSafely(): void {
@@ -58,7 +45,7 @@ function parseCliArgs(argv: string[]): CliOptions {
   let force = false
   let forceAccent: Accent | 'both' | null = null
   let forceOversized = false
-  let model = process.env.GEMINI_TTS_MODEL?.trim() || 'gemini-2.5-flash-preview-tts'
+  let model = process.env.GEMINI_TTS_MODEL?.trim() || DEFAULT_GEMINI_TTS_MODEL
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
@@ -106,39 +93,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function getErrorStatus(error: unknown): number | null {
-  if (typeof error === 'object' && error !== null && 'status' in error) {
-    const status = (error as { status?: unknown }).status
-    if (typeof status === 'number') return status
-  }
-  return null
-}
-
-function extractRetryDelayMs(error: unknown): number {
-  const raw = error instanceof Error ? error.message : String(error)
-  const retryInMatch = /retry in (\d+(?:\.\d+)?)s/i.exec(raw)
-  if (retryInMatch?.[1]) {
-    return Math.ceil(Number.parseFloat(retryInMatch[1]) * 1000) + 2000
-  }
-  const jsonDelayMatch = /"retryDelay"\s*:\s*"(\d+)s"/i.exec(raw)
-  if (jsonDelayMatch?.[1]) {
-    return Number.parseInt(jsonDelayMatch[1], 10) * 1000 + 2000
-  }
-  return 50_000
-}
-
-function isRetryableTtsError(error: unknown): boolean {
-  const status = getErrorStatus(error)
-  const raw = (error instanceof Error ? error.message : String(error)).toLowerCase()
-  if (status === 429) {
-    return !raw.includes('perday')
-  }
-  if (status !== null && status >= 500 && status <= 504) {
-    return true
-  }
-  return /econnreset|etimedout|fetch failed|network|resource_exhausted|returned no audio/i.test(raw)
-}
-
 async function loadOrCreateManifest(manifestPath: string): Promise<SeedAudioManifest> {
   if (!existsSync(manifestPath)) {
     return {
@@ -154,71 +108,6 @@ async function loadOrCreateManifest(manifestPath: string): Promise<SeedAudioMani
     throw new Error('Existing assets/seed-audio/manifest.json failed schema validation.')
   }
   return parsed.data
-}
-
-async function synthesizeClip(
-  ai: GoogleGenAI,
-  model: string,
-  text: string,
-  accent: Accent
-): Promise<{ wavBytes: Uint8Array; voiceLabel: string }> {
-  const profile = VOICE_PROFILES[accent]
-  const maxAttempts = 4
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      const contentPrompt =
-        attempt === 1 ? `${profile.promptPrefix}${text}` : text
-      const response = await ai.models.generateContent({
-        model,
-        contents: contentPrompt,
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: {
-                voiceName: profile.voiceName
-              }
-            }
-          }
-        }
-      })
-
-      for (const candidate of response.candidates ?? []) {
-        for (const part of candidate.content?.parts ?? []) {
-          const inline = part.inlineData
-          if (inline?.data) {
-            const rawBytes = Uint8Array.from(Buffer.from(inline.data, 'base64'))
-            const mime = (inline.mimeType ?? '').toLowerCase()
-            if (mime.includes('wav')) {
-              return { wavBytes: rawBytes, voiceLabel: profile.label }
-            }
-            const sampleRate = extractSampleRateFromMimeType(inline.mimeType, 24000)
-            return {
-              wavBytes: pcm16ToWav(rawBytes, sampleRate, 1),
-              voiceLabel: profile.label
-            }
-          }
-        }
-      }
-
-      throw new Error(`Gemini TTS (${model}) returned no audio inlineData.`)
-    } catch (error) {
-      if (attempt >= maxAttempts || !isRetryableTtsError(error)) {
-        throw error
-      }
-      const status = getErrorStatus(error)
-      const waitMs = status === 429 ? extractRetryDelayMs(error) : 3000 * attempt
-      console.warn(
-        `  Rate/transient error (attempt ${attempt}/${maxAttempts}), retrying in ${Math.ceil(
-          waitMs / 1000
-        )}s...`
-      )
-      await sleep(waitMs)
-    }
-  }
-
-  throw new Error(`Gemini TTS (${model}) exhausted retries.`)
 }
 
 async function listProfileAudioModels(ai: GoogleGenAI): Promise<void> {
@@ -357,12 +246,21 @@ async function main(): Promise<void> {
       }"`
     )
 
-    const { wavBytes, voiceLabel } = await synthesizeClip(
+    const { wavBytes, voiceLabel } = await synthesizeGeminiTtsClip({
       ai,
-      options.model,
-      task.text,
-      task.accent
-    )
+      model: options.model,
+      text: task.text,
+      accent: task.accent,
+      maxAttempts: 4,
+      retryOn429: true,
+      onRetry: (attempt, maxAttempts, waitMs) => {
+        console.warn(
+          `  Rate/transient error (attempt ${attempt}/${maxAttempts}), retrying in ${Math.ceil(
+            waitMs / 1000
+          )}s...`
+        )
+      }
+    })
     await fs.writeFile(filePath, wavBytes)
 
     manifest.generatedAt = new Date().toISOString()
