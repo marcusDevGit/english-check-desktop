@@ -26,6 +26,8 @@ interface PronunciationLabViewProps {
   selectedTrackId?: number | null
   onSelectTrackId?: (trackId: number | null) => void
   selectedPracticeItemId?: number | null
+  initialPhrase?: string | null
+  onConsumedInitialPhrase?: () => void
   onSessionRecorded?: () => void
 }
 
@@ -34,6 +36,8 @@ export function PronunciationLabView({
   selectedTrackId = null,
   onSelectTrackId,
   selectedPracticeItemId,
+  initialPhrase = null,
+  onConsumedInitialPhrase,
   onSessionRecorded
 }: PronunciationLabViewProps) {
   const t = getTranslations(language).lab
@@ -118,6 +122,30 @@ export function PronunciationLabView({
       setCurrentIndex(idx)
     }
   }, [filteredItems.length, selectedPracticeItemId, trackScopedItems])
+
+  useEffect(() => {
+    if (!initialPhrase) return
+    setLabMode('phrase')
+    setPhraseInput(initialPhrase)
+    setPhraseContextInput('')
+    setPreparedPhrase(null)
+    setSavedCustomItem(null)
+    setSavePhraseNotice(null)
+    setAnalysisResult(null)
+    setRecallResult(null)
+    setAnalysisNotice(null)
+    onConsumedInitialPhrase?.()
+  }, [initialPhrase, onConsumedInitialPhrase])
+
+  const handleSpeakWord = useCallback(
+    (word: string) => {
+      if (recorder.isRecording) return
+      stopCompare()
+      setIsLooping(false)
+      tts.speak(word, 'US', playbackRate)
+    },
+    [playbackRate, recorder.isRecording, stopCompare, tts]
+  )
 
   const activeDrillItem = filteredItems[currentIndex] ?? filteredItems[0] ?? null
 
@@ -511,6 +539,8 @@ export function PronunciationLabView({
         isSentenceHidden={isSentenceHidden}
         analysisResult={analysisResult}
         recallResult={recallResult}
+        onSpeakWord={handleSpeakWord}
+        isSpeakingDisabled={recorder.isRecording}
         onNextExercise={labMode === 'drill' ? goToNextExercise : undefined}
       />
 

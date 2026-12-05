@@ -17,6 +17,7 @@ import {
   PomodoroConfigSchema,
   PreparePhraseRequestSchema,
   PreparePhraseResponseSchema,
+  ResolvePhonemeErrorRequestSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
@@ -444,5 +445,12 @@ describe('IPC Zod Contracts', () => {
 
     assert.equal(HasSeedAudioRequestSchema.safeParse({ text: '   ' }).success, false)
     assert.equal(HasSeedAudioRequestSchema.safeParse({ text: 'Hello world' }).success, true)
+  })
+
+  it('validates ResolvePhonemeErrorRequestSchema positive integer IDs', () => {
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 1 }).success, true)
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 0 }).success, false)
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: -3 }).success, false)
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 1.5 }).success, false)
   })
 })

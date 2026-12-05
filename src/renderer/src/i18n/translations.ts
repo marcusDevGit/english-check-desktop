@@ -163,6 +163,8 @@ export interface Translations {
     ready: string
     target: string
     wordBreakdown: string
+    speakWordHint: string
+    speakWordLabel: string
     geminiEval: string
     previewTokens: string
     accurate: string
@@ -236,6 +238,12 @@ export interface Translations {
     sqliteTracked: string
     noErrorsTitle: string
     noErrorsHint: string
+    issueSingular: string
+    issuesPlural: string
+    listenWordUs: string
+    practiceWord: string
+    resolveHotspot: string
+    resolveHotspotHint: string
     practiceQueue: string
     orderedByDue: string
     newReady: string
@@ -571,6 +579,8 @@ const PT_BR: Translations = {
     ready: 'Pronto',
     target: 'Sotaque',
     wordBreakdown: 'Análise Palavra por Palavra',
+    speakWordHint: 'Ouvir pronúncia (US)',
+    speakWordLabel: 'Ouvir palavra',
     geminiEval: 'Avaliação Gemini',
     previewTokens: 'Prévia das palavras',
     accurate: 'Correto',
@@ -649,6 +659,12 @@ const PT_BR: Translations = {
     sqliteTracked: 'Salvos no SQLite',
     noErrorsTitle: 'Nenhum erro de fonema registrado ainda',
     noErrorsHint: 'Analise uma gravação na aba Pronúncia e os fonemas com erro aparecerão aqui automaticamente.',
+    issueSingular: 'desvio',
+    issuesPlural: 'desvios',
+    listenWordUs: 'Ouvir US',
+    practiceWord: 'Praticar',
+    resolveHotspot: 'Resolver',
+    resolveHotspotHint: 'Marcar erro como dominado e remover do painel',
     practiceQueue: 'Fila de Prática',
     orderedByDue: 'Ordenada pela próxima revisão',
     newReady: 'Nova • Pronta',
@@ -989,6 +1005,8 @@ const EN: Translations = {
     ready: 'Ready',
     target: 'Target',
     wordBreakdown: 'Word-by-Word Breakdown',
+    speakWordHint: 'Listen pronunciation (US)',
+    speakWordLabel: 'Listen word',
     geminiEval: 'Gemini Evaluation',
     previewTokens: 'Preview tokens',
     accurate: 'Accurate',
@@ -1067,6 +1085,12 @@ const EN: Translations = {
     sqliteTracked: 'SQLite Tracked',
     noErrorsTitle: 'No phoneme errors recorded yet',
     noErrorsHint: 'Analyze a recording in Pronunciation Lab and flagged phonemes will appear here automatically.',
+    issueSingular: 'issue',
+    issuesPlural: 'issues',
+    listenWordUs: 'Listen US',
+    practiceWord: 'Practice',
+    resolveHotspot: 'Resolve',
+    resolveHotspotHint: 'Mark phoneme issue as mastered and clear from panel',
     practiceQueue: 'Practice Queue',
     orderedByDue: 'Ordered by next due review',
     newReady: 'New • Ready',

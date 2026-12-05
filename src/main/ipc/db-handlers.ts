@@ -3,6 +3,7 @@ import {
   ExportBackupRequestSchema,
   GetTrackLessonsRequestSchema,
   IPC_CHANNELS,
+  ResolvePhonemeErrorRequestSchema,
   SaveCustomPhraseRequestSchema,
   SaveSessionRequestSchema,
   UpdatePracticeReviewRequestSchema
@@ -18,6 +19,7 @@ import {
   getPracticeItems,
   getStudyStats,
   getTrackLessons,
+  resolvePhonemeError,
   saveCustomPracticePhrase,
   saveStudySession,
   updatePracticeReview
@@ -67,6 +69,12 @@ export function registerDbHandlers(): void {
 
   registerValidatedHandler(IPC_CHANNELS.DB_GET_PHONEME_ERRORS, null, () =>
     getPhonemeErrors()
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_RESOLVE_PHONEME_ERROR,
+    ResolvePhonemeErrorRequestSchema,
+    (input) => resolvePhonemeError(input)
   )
 
   registerValidatedHandler(

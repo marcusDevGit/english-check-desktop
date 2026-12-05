@@ -282,6 +282,13 @@ export const PhonemeErrorSchema = z.object({
 })
 export type PhonemeError = z.infer<typeof PhonemeErrorSchema>
 
+export const ResolvePhonemeErrorRequestSchema = z.object({
+  id: z.number().int().positive()
+})
+export type ResolvePhonemeErrorRequest = z.infer<
+  typeof ResolvePhonemeErrorRequestSchema
+>
+
 export const PomodoroModeSchema = z.enum(['focus', 'short_break', 'long_break'])
 export type PomodoroMode = z.infer<typeof PomodoroModeSchema>
 
@@ -488,6 +495,9 @@ export interface EnglishChecksApi {
     payload: UpdatePracticeReviewRequest
   ) => Promise<IpcResult<PracticeItem>>
   getPhonemeErrors: () => Promise<IpcResult<PhonemeError[]>>
+  resolvePhonemeError: (
+    payload: ResolvePhonemeErrorRequest
+  ) => Promise<IpcResult<{ deleted: boolean }>>
   exportDatabaseBackup: (
     payload: ExportBackupRequest
   ) => Promise<IpcResult<BackupActionResult>>

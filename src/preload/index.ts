@@ -57,6 +57,9 @@ const englishChecksApi: EnglishChecksApi = {
   getPhonemeErrors: () =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_GET_PHONEME_ERRORS),
 
+  resolvePhonemeError: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_RESOLVE_PHONEME_ERROR, payload),
+
   exportDatabaseBackup: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_EXPORT_BACKUP, payload),
 

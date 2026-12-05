@@ -18,6 +18,7 @@ export const IPC_CHANNELS = {
   DB_GET_PRACTICE_ITEMS: 'db:get-practice-items',
   DB_UPDATE_PRACTICE_REVIEW: 'db:update-practice-review',
   DB_GET_PHONEME_ERRORS: 'db:get-phoneme-errors',
+  DB_RESOLVE_PHONEME_ERROR: 'db:resolve-phoneme-error',
   DB_EXPORT_BACKUP: 'db:export-backup',
   DB_RESTORE_BACKUP: 'db:restore-backup',
   WINDOW_TOGGLE_QUICK_CHECK: 'window:toggle-quick-check',
