@@ -13,6 +13,7 @@ import {
   GetOfflineAudioRequestSchema,
   HasSeedAudioRequestSchema,
   LessonActivityRecordSchema,
+  MAX_AUDIO_PAYLOAD_BYTES,
   OfflineAudioClipSchema,
   PomodoroConfigSchema,
   PreparePhraseRequestSchema,
@@ -29,12 +30,17 @@ import {
 } from '../src/shared/ipc-contracts.ts'
 
 describe('IPC Zod Contracts', () => {
-  it('validates non-empty Uint8Array payloads and rejects empty or plain ArrayBuffer', () => {
+  it('validates non-empty Uint8Array payloads within max byte limit and rejects empty, oversized, or plain ArrayBuffer', () => {
     const valid = Uint8ArraySchema.safeParse(new Uint8Array([1, 2, 3]))
     assert.equal(valid.success, true)
 
     const empty = Uint8ArraySchema.safeParse(new Uint8Array([]))
     assert.equal(empty.success, false)
+
+    const oversized = Uint8ArraySchema.safeParse(
+      new Uint8Array(MAX_AUDIO_PAYLOAD_BYTES + 1)
+    )
+    assert.equal(oversized.success, false)
 
     const rawBuffer = Uint8ArraySchema.safeParse(new ArrayBuffer(8))
     assert.equal(rawBuffer.success, false)

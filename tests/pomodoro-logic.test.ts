@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import {
   advancePomodoroPhase,
   applyPomodoroConfigToState,
+  computeRemainingSecondsFromDeadline,
   createInitialPomodoroState
 } from '../src/main/services/pomodoro-logic.ts'
 import { DEFAULT_POMODORO_CONFIG } from '../src/shared/ipc-contracts.ts'
@@ -77,5 +78,26 @@ describe('Pomodoro V2 Phase & Config Logic', () => {
     })
     assert.equal(updatedRunning.remainingSeconds, 900)
     assert.equal(updatedRunning.config.focusMinutes, 45)
+  })
+
+  it('computes accurate remaining seconds from wall-clock deadline across sleep jumps', () => {
+    const startMs = 1_700_000_000_000
+    const deadlineMs = startMs + 25 * 60 * 1000
+
+    assert.equal(computeRemainingSecondsFromDeadline(deadlineMs, startMs), 1500)
+    assert.equal(
+      computeRemainingSecondsFromDeadline(deadlineMs, startMs + 10_200),
+      1490
+    )
+    // Simulated 20-minute OS suspend jump
+    assert.equal(
+      computeRemainingSecondsFromDeadline(deadlineMs, startMs + 20 * 60 * 1000),
+      300
+    )
+    // Past deadline clamps cleanly to 0
+    assert.equal(
+      computeRemainingSecondsFromDeadline(deadlineMs, deadlineMs + 5_000),
+      0
+    )
   })
 })

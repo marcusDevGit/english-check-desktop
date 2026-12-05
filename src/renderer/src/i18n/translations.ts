@@ -350,6 +350,8 @@ export interface Translations {
     micDenied: string
     micAccessError: string
     recordError: string
+    audioTooLargeError: string
+    maxDurationReached: string
     playbackError: string
     testMic: string
     stopMicTest: string
@@ -771,6 +773,8 @@ const PT_BR: Translations = {
     micDenied: 'Permissão de microfone negada. Habilite o microfone nas configurações do Windows.',
     micAccessError: 'Não foi possível acessar o dispositivo de áudio selecionado.',
     recordError: 'Erro durante a gravação do microfone.',
+    audioTooLargeError: 'O áudio gravado excedeu o limite máximo de 10 MB. Grave um trecho mais curto.',
+    maxDurationReached: 'Limite máximo de 60 segundos atingido. A gravação foi encerrada automaticamente.',
     playbackError: 'Falha ao reproduzir a gravação.',
     testMic: 'Testar Mic',
     stopMicTest: 'Parar Teste',
@@ -1197,6 +1201,8 @@ const EN: Translations = {
     micDenied: 'Microphone permission denied. Enable microphone access in Windows Settings.',
     micAccessError: 'Unable to access the selected audio device.',
     recordError: 'Error while recording from microphone.',
+    audioTooLargeError: 'Recorded audio exceeded the 10 MB safety limit. Please record a shorter clip.',
+    maxDurationReached: 'Maximum 60-second recording limit reached. Recording stopped automatically.',
     playbackError: 'Failed to play recorded audio.',
     testMic: 'Test Mic',
     stopMicTest: 'Stop Test',

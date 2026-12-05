@@ -30,13 +30,20 @@ export type IpcResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string }
 
+export const MAX_AUDIO_PAYLOAD_BYTES = 10 * 1024 * 1024
+
 /**
  * Validates raw Uint8Array payloads across Chromium/Electron contextBridge realms.
  * Avoids `instanceof ArrayBuffer`, which can fail across isolated execution contexts.
  */
 export const Uint8ArraySchema = z.custom<Uint8Array>(
-  (value) => value instanceof Uint8Array && value.byteLength > 0,
-  { message: 'Audio payload must be a non-empty Uint8Array.' }
+  (value) =>
+    value instanceof Uint8Array &&
+    value.byteLength > 0 &&
+    value.byteLength <= MAX_AUDIO_PAYLOAD_BYTES,
+  {
+    message: `Audio payload must be a non-empty Uint8Array up to ${MAX_AUDIO_PAYLOAD_BYTES} bytes.`
+  }
 )
 
 export const AccentSchema = z.enum(['US', 'UK'])

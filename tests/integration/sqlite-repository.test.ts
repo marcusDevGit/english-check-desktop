@@ -5,6 +5,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import {
+  stageSqliteBackupSnapshot,
+  validateSqliteBackupFile
+} from '../../src/main/database/backup-validation'
+import {
   closeDatabase,
   getSqliteInstance,
   openDatabaseConnection
@@ -274,5 +278,53 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     assert.equal(errors[0]?.word, 'thought')
     assert.equal(errors[0]?.occurrences, 2)
     assert.equal(errors[0]?.expectedSound, '/θɔːt/')
+  })
+
+  it('validates SQLite backups for required tables, foreign keys, and WAL staging', async () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'english-checks-backup-val-'))
+    const validFile = join(tempDir, 'valid.db')
+    const stagedFile = join(tempDir, 'staged.db')
+    const incompleteFile = join(tempDir, 'incomplete.db')
+    const brokenFkFile = join(tempDir, 'broken-fk.db')
+
+    try {
+      await getSqliteInstance().backup(validFile)
+      assert.doesNotThrow(() => validateSqliteBackupFile(validFile, false))
+
+      // Staging creates a valid self-contained snapshot
+      await stageSqliteBackupSnapshot(validFile, stagedFile)
+      assert.doesNotThrow(() => validateSqliteBackupFile(stagedFile, false))
+
+      // Missing lesson_activity_attempts table must fail validation
+      await getSqliteInstance().backup(incompleteFile)
+      const incompleteDb = new Database(incompleteFile)
+      try {
+        incompleteDb.exec('DROP TABLE lesson_activity_attempts')
+      } finally {
+        incompleteDb.close()
+      }
+      assert.throws(
+        () => validateSqliteBackupFile(incompleteFile, false),
+        /lesson_activity_attempts/
+      )
+
+      // Foreign key violation must fail validation
+      await getSqliteInstance().backup(brokenFkFile)
+      const brokenFkDb = new Database(brokenFkFile)
+      try {
+        brokenFkDb.pragma('foreign_keys = OFF')
+        brokenFkDb.exec(
+          'UPDATE lessons SET track_id = 999999 WHERE id = (SELECT id FROM lessons LIMIT 1)'
+        )
+      } finally {
+        brokenFkDb.close()
+      }
+      assert.throws(
+        () => validateSqliteBackupFile(brokenFkFile, false),
+        /foreign key/i
+      )
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true })
+    }
   })
 })

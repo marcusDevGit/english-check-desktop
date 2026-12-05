@@ -9,6 +9,7 @@ import { saveStudySession } from '../database/repository'
 import {
   advancePomodoroPhase,
   applyPomodoroConfigToState,
+  computeRemainingSecondsFromDeadline,
   createInitialPomodoroState,
   getModeDurationSeconds
 } from './pomodoro-logic'
@@ -22,6 +23,7 @@ type StateListener = (state: PomodoroState) => void
 
 let state: PomodoroState | null = null
 let timerId: NodeJS.Timeout | null = null
+let phaseDeadlineMs: number | null = null
 let onWindowFocusRequested: (() => void) | null = null
 const stateListeners = new Set<StateListener>()
 
@@ -63,6 +65,7 @@ function clearPomodoroInterval(): void {
     clearInterval(timerId)
     timerId = null
   }
+  phaseDeadlineMs = null
 }
 
 function emitState(): PomodoroState {
@@ -174,15 +177,23 @@ export function startPomodoro(): PomodoroState {
   }
 
   clearPomodoroInterval()
+  phaseDeadlineMs = Date.now() + state.remainingSeconds * 1000
   timerId = setInterval(() => {
     const active = ensureState()
     if (active.status !== 'running') {
       return
     }
 
-    const nextRemaining = Math.max(0, active.remainingSeconds - 1)
+    const nextRemaining =
+      phaseDeadlineMs !== null
+        ? computeRemainingSecondsFromDeadline(phaseDeadlineMs, Date.now())
+        : Math.max(0, active.remainingSeconds - 1)
     if (nextRemaining === 0) {
       handlePhaseComplete()
+      return
+    }
+
+    if (nextRemaining === active.remainingSeconds) {
       return
     }
 
@@ -191,20 +202,27 @@ export function startPomodoro(): PomodoroState {
       remainingSeconds: nextRemaining
     }
     emitState()
-  }, 1000)
+  }, 500)
 
   return emitState()
 }
 
 export function pausePomodoro(): PomodoroState {
+  const activeDeadline = phaseDeadlineMs
   clearPomodoroInterval()
   const current = ensureState()
   if (current.status !== 'running') {
     return getPomodoroState()
   }
 
+  const remainingSeconds =
+    activeDeadline !== null
+      ? computeRemainingSecondsFromDeadline(activeDeadline, Date.now())
+      : current.remainingSeconds
+
   state = {
     ...current,
+    remainingSeconds,
     status: 'paused'
   }
   return emitState()

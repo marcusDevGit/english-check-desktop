@@ -7,6 +7,7 @@ import { registerAiHandlers } from './ipc/ai-handlers'
 import { registerDbHandlers } from './ipc/db-handlers'
 import { registerPomodoroHandlers } from './ipc/pomodoro-handlers'
 import { registerValidatedHandler } from './ipc/safe-handle'
+import { isAllowedExternalUrl } from './ipc/security-guards'
 import { registerSettingsHandlers } from './ipc/settings-handlers'
 import { registerTtsHandlers } from './ipc/tts-handlers'
 import { registerUpdaterHandlers } from './ipc/updater-handlers'
@@ -96,7 +97,9 @@ function createMainWindow(): BrowserWindow {
   })
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url)
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url)
+    }
     return { action: 'deny' }
   })
 
