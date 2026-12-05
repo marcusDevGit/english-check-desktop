@@ -1,9 +1,13 @@
 import { ArrowLeftRight, Mic, Play, RotateCcw, Sparkles, Square } from 'lucide-react'
+import type { AppLanguage } from '../../../../shared/ipc-contracts'
 import type { Translations } from '../../i18n/translations'
+import type { AudioCaptureQuality } from '../../utils/audio-input-quality'
 import type { ComparePhase } from '../../utils/audio-playback-sequence'
+import { MicInputWarningBanner } from '../audio/MicInputWarningBanner'
 import { WaveformCanvas } from '../audio/WaveformCanvas'
 
 interface RecordingStageControlsProps {
+  language: AppLanguage
   activeVoiceLabel: string | null
   isRecording: boolean
   isPlayingRecording: boolean
@@ -14,6 +18,7 @@ interface RecordingStageControlsProps {
   durationMs: number
   hasAudioBytes: boolean
   mimeType: string | null
+  captureQuality: AudioCaptureQuality | null
   isAnalyzing: boolean
   onToggleRecording: () => void
   onTogglePlayRecording: () => void
@@ -31,6 +36,7 @@ function formatDuration(ms: number): string {
 }
 
 export function RecordingStageControls({
+  language,
   activeVoiceLabel,
   isRecording,
   isPlayingRecording,
@@ -41,6 +47,7 @@ export function RecordingStageControls({
   durationMs,
   hasAudioBytes,
   mimeType,
+  captureQuality,
   isAnalyzing,
   onToggleRecording,
   onTogglePlayRecording,
@@ -92,6 +99,10 @@ export function RecordingStageControls({
           standbyLabel={t.standbyHint}
         />
       </div>
+
+      {!isRecording && hasAudioBytes && (
+        <MicInputWarningBanner language={language} captureQuality={captureQuality} />
+      )}
 
       <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
         <div className="order-2 flex items-center gap-2 sm:order-1">

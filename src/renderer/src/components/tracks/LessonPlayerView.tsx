@@ -352,6 +352,7 @@ export function LessonPlayerView({
               isRecording={recorder.isRecording}
               isPlayingRecording={recorder.isPlayingRecording}
               hasRecording={Boolean(recorder.audioBytes)}
+              captureQuality={recorder.captureQuality}
               isSubmitting={isSubmitting}
               result={speechResult}
               hasNextStep={stepIndex < activities.length - 1}
@@ -388,6 +389,7 @@ export function LessonPlayerView({
               isRecording={recorder.isRecording}
               isPlayingRecording={recorder.isPlayingRecording}
               hasRecording={Boolean(recorder.audioBytes)}
+              captureQuality={recorder.captureQuality}
               isSubmitting={isSubmitting}
               result={openQaResult}
               hasNextStep={stepIndex < activities.length - 1}

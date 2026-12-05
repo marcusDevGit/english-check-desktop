@@ -1,5 +1,6 @@
 import type { Accent, AppLanguage, PracticeItem } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import type { AudioCaptureQuality } from '../../utils/audio-input-quality'
 import type { ComparePhase, SupportedPlaybackRate } from '../../utils/audio-playback-sequence'
 import { RecordingStageControls } from './RecordingStageControls'
 import { SentenceMetaHeader } from './SentenceMetaHeader'
@@ -31,6 +32,7 @@ interface SentenceFocusCardProps {
   durationMs: number
   hasAudioBytes: boolean
   mimeType: string | null
+  captureQuality: AudioCaptureQuality | null
   isAnalyzing: boolean
   onToggleRecording: () => void
   onTogglePlayRecording: () => void
@@ -64,6 +66,7 @@ export function SentenceFocusCard({
   durationMs,
   hasAudioBytes,
   mimeType,
+  captureQuality,
   isAnalyzing,
   onToggleRecording,
   onTogglePlayRecording,
@@ -107,6 +110,7 @@ export function SentenceFocusCard({
       />
 
       <RecordingStageControls
+        language={language}
         activeVoiceLabel={activeVoiceLabel}
         isRecording={isRecording}
         isPlayingRecording={isPlayingRecording}
@@ -117,6 +121,7 @@ export function SentenceFocusCard({
         durationMs={durationMs}
         hasAudioBytes={hasAudioBytes}
         mimeType={mimeType}
+        captureQuality={captureQuality}
         isAnalyzing={isAnalyzing}
         onToggleRecording={onToggleRecording}
         onTogglePlayRecording={onTogglePlayRecording}

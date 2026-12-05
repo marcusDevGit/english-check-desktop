@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Mic, RefreshCw, Shuffle } from 'lucide-react'
+import { Activity, MessageSquarePlus, Mic, RefreshCw, Shuffle } from 'lucide-react'
 import type {
   Accent,
   AppLanguage,
@@ -9,6 +9,8 @@ import { getTranslations } from '../../i18n/translations'
 
 export type LabMode = 'drill' | 'phrase'
 
+const VU_THRESHOLDS = [0.05, 0.16, 0.3, 0.5, 0.72] as const
+
 interface LabToolbarProps {
   language: AppLanguage
   labMode: LabMode
@@ -18,6 +20,8 @@ interface LabToolbarProps {
   onSelectDevice: (deviceId: string) => void
   onRefreshDevices: () => void
   isRecording: boolean
+  isMonitoringMic: boolean
+  onToggleMicMonitor: () => void
   inputLevel: number
   accent: Accent
   showUkToggle: boolean
@@ -41,6 +45,8 @@ export function LabToolbar({
   onSelectDevice,
   onRefreshDevices,
   isRecording,
+  isMonitoringMic,
+  onToggleMicMonitor,
   inputLevel,
   accent,
   showUkToggle,
@@ -56,7 +62,9 @@ export function LabToolbar({
 }: LabToolbarProps) {
   const translations = getTranslations(language)
   const t = translations.lab
+  const tHooks = translations.hooks
   const tTracks = translations.tracks
+  const isMicActive = isRecording || isMonitoringMic
   const accentOptions: readonly Accent[] =
     labMode === 'drill' && showUkToggle ? ['US', 'UK'] : ['US']
 
@@ -110,23 +118,45 @@ export function LabToolbar({
             )}
           </select>
 
-          <div className="ml-0.5 flex items-center gap-0.5">
-            <span
-              className={`h-1.5 w-1 rounded-full transition-colors ${
-                isRecording && inputLevel > 0.05 ? 'bg-secondary' : 'bg-secondary/50'
-              }`}
-            />
-            <span
-              className={`h-2 w-1 rounded-full transition-colors ${
-                isRecording && inputLevel > 0.25 ? 'bg-secondary' : 'bg-surface-variant'
-              }`}
-            />
-            <span
-              className={`h-1.5 w-1 rounded-full transition-colors ${
-                isRecording && inputLevel > 0.55 ? 'bg-tertiary' : 'bg-surface-variant'
-              }`}
-            />
+          <div className="ml-0.5 flex items-end gap-0.5" aria-label="Microphone VU meter">
+            {VU_THRESHOLDS.map((threshold, idx) => {
+              const lit = isMicActive && inputLevel >= threshold
+              const barColor =
+                idx >= 4
+                  ? 'bg-error'
+                  : idx === 3
+                    ? 'bg-tertiary'
+                    : 'bg-secondary'
+              return (
+                <span
+                  key={threshold}
+                  className={`w-1 rounded-full transition-colors ${
+                    idx === 0 || idx === 4
+                      ? 'h-2'
+                      : idx === 1 || idx === 3
+                        ? 'h-2.5'
+                        : 'h-3'
+                  } ${lit ? barColor : 'bg-surface-variant/70'}`}
+                />
+              )
+            })}
           </div>
+
+          <button
+            type="button"
+            disabled={isRecording}
+            onClick={onToggleMicMonitor}
+            title={isMonitoringMic ? tHooks.stopMicTest : tHooks.testMic}
+            aria-pressed={isMonitoringMic}
+            className={
+              isMonitoringMic
+                ? 'ml-0.5 flex items-center gap-1 rounded bg-secondary/20 px-1.5 py-0.5 text-[10px] font-semibold text-secondary transition-colors'
+                : 'ml-0.5 flex items-center gap-1 rounded bg-surface-container-high/80 px-1.5 py-0.5 text-[10px] font-medium text-outline transition-colors hover:text-on-surface disabled:opacity-40'
+            }
+          >
+            <Activity className="h-2.5 w-2.5" />
+            <span>{isMonitoringMic ? tHooks.stopMicTest : tHooks.testMic}</span>
+          </button>
 
           <button
             type="button"

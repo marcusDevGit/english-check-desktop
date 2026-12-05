@@ -343,6 +343,11 @@ export interface Translations {
     micAccessError: string
     recordError: string
     playbackError: string
+    testMic: string
+    stopMicTest: string
+    audioTooShortWarning: string
+    audioSilentWarning: string
+    audioTooQuietWarning: string
   }
   tracks: {
     title: string
@@ -750,7 +755,12 @@ const PT_BR: Translations = {
     micDenied: 'Permissão de microfone negada. Habilite o microfone nas configurações do Windows.',
     micAccessError: 'Não foi possível acessar o dispositivo de áudio selecionado.',
     recordError: 'Erro durante a gravação do microfone.',
-    playbackError: 'Falha ao reproduzir a gravação.'
+    playbackError: 'Falha ao reproduzir a gravação.',
+    testMic: 'Testar Mic',
+    stopMicTest: 'Parar Teste',
+    audioTooShortWarning: 'Gravação muito curta (< 0,5 s). Segure ou fale a frase inteira antes de avaliar.',
+    audioSilentWarning: 'Nenhum som detectado no microfone. Verifique se o mic não está no mudo ou se o dispositivo correto foi selecionado.',
+    audioTooQuietWarning: 'Volume de entrada muito baixo. Fale mais perto do microfone ou aumente o ganho do Windows antes de enviar à IA.'
   },
   tracks: {
     title: 'Trilhas de Aprendizado',
@@ -1163,7 +1173,12 @@ const EN: Translations = {
     micDenied: 'Microphone permission denied. Enable microphone access in Windows Settings.',
     micAccessError: 'Unable to access the selected audio device.',
     recordError: 'Error while recording from microphone.',
-    playbackError: 'Failed to play recorded audio.'
+    playbackError: 'Failed to play recorded audio.',
+    testMic: 'Test Mic',
+    stopMicTest: 'Stop Test',
+    audioTooShortWarning: 'Recording is too short (< 0.5s). Speak the full phrase before evaluating.',
+    audioSilentWarning: 'No audio signal detected from your microphone. Check mute state or selected input device.',
+    audioTooQuietWarning: 'Input volume is very low. Speak closer to your mic or raise Windows input gain before analyzing.'
   },
   tracks: {
     title: 'Learning Tracks',
