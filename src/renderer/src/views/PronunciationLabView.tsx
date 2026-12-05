@@ -392,6 +392,8 @@ export function PronunciationLabView({
         onSelectDevice={recorder.setSelectedDeviceId}
         onRefreshDevices={() => void recorder.refreshDevices()}
         isRecording={recorder.isRecording}
+        isMonitoringMic={recorder.isMonitoringMic}
+        onToggleMicMonitor={() => void recorder.toggleMicMonitor()}
         inputLevel={recorder.inputLevel}
         accent={accent}
         showUkToggle={hasUkSeed}
@@ -481,6 +483,7 @@ export function PronunciationLabView({
         durationMs={recorder.durationMs}
         hasAudioBytes={Boolean(recorder.audioBytes)}
         mimeType={recorder.mimeType}
+        captureQuality={recorder.captureQuality}
         isAnalyzing={isAnalyzing}
         onToggleRecording={() => void handleToggleRecording()}
         onTogglePlayRecording={() => {

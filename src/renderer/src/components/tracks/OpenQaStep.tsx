@@ -7,6 +7,8 @@ import type {
   EvaluateOpenQaResponse
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import type { AudioCaptureQuality } from '../../utils/audio-input-quality'
+import { MicInputWarningBanner } from '../audio/MicInputWarningBanner'
 import { AttemptHistoryPanel } from './AttemptHistoryPanel'
 import { PlaybackRecordingButton } from './PlaybackRecordingButton'
 
@@ -19,6 +21,7 @@ interface OpenQaStepProps {
   isRecording: boolean
   isPlayingRecording: boolean
   hasRecording: boolean
+  captureQuality?: AudioCaptureQuality | null
   isSubmitting: boolean
   result: EvaluateOpenQaResponse | null
   hasNextStep: boolean
@@ -36,6 +39,7 @@ export function OpenQaStep({
   isRecording,
   isPlayingRecording,
   hasRecording,
+  captureQuality = null,
   isSubmitting,
   result,
   hasNextStep,
@@ -175,6 +179,10 @@ export function OpenQaStep({
           </>
         )}
       </div>
+
+      {!isRecording && hasRecording && (
+        <MicInputWarningBanner language={language} captureQuality={captureQuality} />
+      )}
 
       {result && (
         <div className="flex flex-col gap-2 rounded-2xl border border-secondary/30 bg-surface-container-lowest p-4">

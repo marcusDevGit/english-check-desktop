@@ -22,6 +22,8 @@ import type {
   ComparePhase,
   SupportedPlaybackRate
 } from '../../utils/audio-playback-sequence'
+import type { AudioCaptureQuality } from '../../utils/audio-input-quality'
+import { MicInputWarningBanner } from '../audio/MicInputWarningBanner'
 import { PlaybackRateSwitch } from '../audio/PlaybackRateSwitch'
 import { AttemptHistoryPanel } from './AttemptHistoryPanel'
 import { PlaybackRecordingButton } from './PlaybackRecordingButton'
@@ -43,6 +45,7 @@ interface AudioRepetitionStepProps {
   isRecording: boolean
   isPlayingRecording: boolean
   hasRecording: boolean
+  captureQuality?: AudioCaptureQuality | null
   isSubmitting: boolean
   result: AnalyzePronunciationResponse | null
   hasNextStep: boolean
@@ -68,6 +71,7 @@ export function AudioRepetitionStep({
   isRecording,
   isPlayingRecording,
   hasRecording,
+  captureQuality = null,
   isSubmitting,
   result,
   hasNextStep,
@@ -259,6 +263,10 @@ export function AudioRepetitionStep({
           </>
         )}
       </div>
+
+      {!isRecording && hasRecording && (
+        <MicInputWarningBanner language={language} captureQuality={captureQuality} />
+      )}
 
       {result && (
         <div className="rounded-2xl border border-secondary/30 bg-surface-container-lowest p-4">

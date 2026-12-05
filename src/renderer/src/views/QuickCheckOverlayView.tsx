@@ -6,6 +6,7 @@ import type {
   AppLanguage,
   CheckGrammarResponse
 } from '../../../shared/ipc-contracts'
+import { MicInputWarningBanner } from '../components/audio/MicInputWarningBanner'
 import { PlaybackRateSwitch } from '../components/audio/PlaybackRateSwitch'
 import { QuickCheckActionBar } from '../components/quick-check/QuickCheckActionBar'
 import {
@@ -176,6 +177,14 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
           onCheckGrammar={() => void handleCheckGrammar()}
           t={t}
         />
+
+        {mode === 'pronunciation' && !recorder.isRecording && Boolean(recorder.audioBytes) && (
+          <MicInputWarningBanner
+            language={language}
+            captureQuality={recorder.captureQuality}
+            compact
+          />
+        )}
 
         <QuickCheckResultDrawer
           mode={mode}
