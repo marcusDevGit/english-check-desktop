@@ -11,7 +11,9 @@ import type {
   RoleplayChatItem
 } from '../../../../shared/ipc-contracts'
 import { useAudioRecorder } from '../../hooks/useAudioRecorder'
+import { useNativeCompare } from '../../hooks/useNativeCompare'
 import { useSpeechSynthesis } from '../../hooks/useSpeechSynthesis'
+import type { SupportedPlaybackRate } from '../../utils/audio-playback-sequence'
 import { AudioRepetitionStep } from './AudioRepetitionStep'
 import { CheatSheetStep } from './CheatSheetStep'
 import { LessonHeaderStepper } from './LessonHeaderStepper'
@@ -51,11 +53,19 @@ export function LessonPlayerView({
   const [roleplayHistory, setRoleplayHistory] = useState<RoleplayChatItem[]>([])
   const [achievedObjectives, setAchievedObjectives] = useState<string[]>([])
   const [latestRoleplayScore, setLatestRoleplayScore] = useState<number>(80)
+  const [playbackRate, setPlaybackRate] = useState<SupportedPlaybackRate>(1.0)
+  const [isLooping, setIsLooping] = useState(false)
 
   const recorder = useAudioRecorder(language)
-  const { clearRecording } = recorder
+  const { clearRecording, playRecording, stopPlayback, toggleRecording } = recorder
   const tts = useSpeechSynthesis('US', language)
-  const { stopSpeaking } = tts
+  const { speak, stopSpeaking } = tts
+  const { comparePhase, stopCompare, toggleCompare } = useNativeCompare({
+    speak,
+    stopSpeaking,
+    playRecording,
+    stopPlayback
+  })
 
   const activeActivity = activities[stepIndex] ?? null
   const activeActivityRef = useRef<LessonActivityRecord | null>(activeActivity)
@@ -72,8 +82,10 @@ export function LessonPlayerView({
   }, [lesson.id])
 
   useEffect(() => {
+    stopCompare()
     clearRecording()
     stopSpeaking()
+    setIsLooping(false)
     setErrorMsg(null)
     setSpeechResult(null)
     setOpenQaResult(null)
@@ -104,7 +116,7 @@ export function LessonPlayerView({
       setAchievedObjectives([])
       setLatestRoleplayScore(current.score ?? 80)
     }
-  }, [activeActivity?.id, clearRecording, stopSpeaking])
+  }, [activeActivity?.id, clearRecording, stopCompare, stopSpeaking])
 
   const markActivityCompleted = async (
     activityId: number,
@@ -257,19 +269,30 @@ export function LessonPlayerView({
   }
 
   const handleSpeakToggle = (text: string): void => {
+    stopCompare()
     if (tts.isSpeaking) {
       tts.stopSpeaking()
     } else {
-      tts.speak(text, 'US', 0.95)
+      tts.speak(text, 'US', playbackRate, { loop: isLooping })
     }
   }
 
   const handleTogglePlayback = (): void => {
+    stopCompare()
     if (recorder.isPlayingRecording) {
       recorder.stopPlayback()
     } else {
       recorder.playRecording()
     }
+  }
+
+  const handleToggleRecording = (): void => {
+    stopCompare()
+    if (!recorder.isRecording) {
+      tts.stopSpeaking()
+      setIsLooping(false)
+    }
+    void toggleRecording()
   }
 
   const visibleError = errorMsg ?? recorder.error
@@ -304,7 +327,7 @@ export function LessonPlayerView({
           <CheatSheetStep
             language={language}
             items={lesson.cheatSheet}
-            onSpeak={(text) => tts.speak(text, 'US', 0.95)}
+            onSpeak={(text) => tts.speak(text, 'US', playbackRate)}
             onStartLesson={() => {
               setViewPhase('activity')
               setStepIndex(0)
@@ -322,14 +345,33 @@ export function LessonPlayerView({
               payload={activeActivity.payload}
               attempts={activeActivity.attempts}
               isSpeaking={tts.isSpeaking}
+              isLoadingAudio={tts.isLoadingAudio}
+              isLooping={isLooping}
+              playbackRate={playbackRate}
+              comparePhase={comparePhase}
               isRecording={recorder.isRecording}
               isPlayingRecording={recorder.isPlayingRecording}
               hasRecording={Boolean(recorder.audioBytes)}
+              captureQuality={recorder.captureQuality}
               isSubmitting={isSubmitting}
               result={speechResult}
               hasNextStep={stepIndex < activities.length - 1}
               onSpeakToggle={handleSpeakToggle}
-              onToggleRecording={() => void recorder.toggleRecording()}
+              onToggleLoop={() => {
+                setIsLooping((prev) => {
+                  const next = !prev
+                  if (!next && tts.isSpeaking) {
+                    tts.stopSpeaking()
+                  }
+                  return next
+                })
+              }}
+              onChangePlaybackRate={setPlaybackRate}
+              onToggleCompare={(sentence) => {
+                setIsLooping(false)
+                toggleCompare(sentence, 'US', playbackRate)
+              }}
+              onToggleRecording={handleToggleRecording}
               onTogglePlayback={handleTogglePlayback}
               onAnalyze={handleAnalyzeAudioStep}
               onNextStep={() => setStepIndex((i) => i + 1)}
@@ -347,10 +389,11 @@ export function LessonPlayerView({
               isRecording={recorder.isRecording}
               isPlayingRecording={recorder.isPlayingRecording}
               hasRecording={Boolean(recorder.audioBytes)}
+              captureQuality={recorder.captureQuality}
               isSubmitting={isSubmitting}
               result={openQaResult}
               hasNextStep={stepIndex < activities.length - 1}
-              onSpeakChip={(chip) => tts.speak(chip, 'US', 0.95)}
+              onSpeakChip={(chip) => tts.speak(chip, 'US', playbackRate)}
               onToggleRecording={() => void recorder.toggleRecording()}
               onTogglePlayback={handleTogglePlayback}
               onAnalyze={handleAnalyzeOpenQa}

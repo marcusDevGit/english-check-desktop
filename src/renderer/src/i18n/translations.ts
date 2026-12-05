@@ -93,6 +93,12 @@ export interface Translations {
     updateErrorPrefix: string
     updateLastCheckedPrefix: string
     updatePreloadOutdated: string
+    ttsCacheTitle: string
+    ttsCacheHelp: string
+    ttsCacheClipsUnit: string
+    clearTtsCacheBtn: string
+    ttsCacheClearing: string
+    ttsCacheCleared: string
   }
   pomodoroModal: {
     title: string
@@ -133,6 +139,7 @@ export interface Translations {
     loadingDrills: string
     listenNative: string
     stopNative: string
+    loadingAudio: string
     recordingLive: string
     captured: string
     micReady: string
@@ -180,6 +187,24 @@ export interface Translations {
     recallBetterLabel: string
     recallAccurate: string
     recallNeedsWork: string
+    modeDrill: string
+    modePhrase: string
+    freePhraseBadge: string
+    phraseInputPlaceholder: string
+    contextInputPlaceholder: string
+    prepareWithAi: string
+    preparingPhrase: string
+    saveToDeck: string
+    savingToDeck: string
+    savedToDeckSuccess: string
+    alreadyInDeckNotice: string
+    phraseReadyHint: string
+    newPhraseBtn: string
+    loopShadowing: string
+    compareSequence: string
+    stopCompare: string
+    comparingNative: string
+    comparingUser: string
   }
   writing: {
     contextLabel: string
@@ -318,6 +343,11 @@ export interface Translations {
     micAccessError: string
     recordError: string
     playbackError: string
+    testMic: string
+    stopMicTest: string
+    audioTooShortWarning: string
+    audioSilentWarning: string
+    audioTooQuietWarning: string
   }
   tracks: {
     title: string
@@ -470,7 +500,13 @@ const PT_BR: Translations = {
     updateUnsupportedDev: 'Download automático indisponível em modo dev (requer instalador empacotado).',
     updateErrorPrefix: 'Falha ao verificar atualização:',
     updateLastCheckedPrefix: 'Última verificação:',
-    updatePreloadOutdated: 'Bridge de atualização indisponível na sessão atual. Reinicie o aplicativo.'
+    updatePreloadOutdated: 'Bridge de atualização indisponível na sessão atual. Reinicie o aplicativo.',
+    ttsCacheTitle: 'Cache de Áudio Neural Dinâmico',
+    ttsCacheHelp: 'Clipes sintetizados sob demanda para drills da IA e frases livres ficam salvos offline em userData/tts-cache.',
+    ttsCacheClipsUnit: 'clipes em cache',
+    clearTtsCacheBtn: 'Limpar cache TTS',
+    ttsCacheClearing: 'Limpando...',
+    ttsCacheCleared: 'Cache de áudio dinâmico limpo.'
   },
   pomodoroModal: {
     title: 'Estúdio Pomodoro',
@@ -511,6 +547,7 @@ const PT_BR: Translations = {
     loadingDrills: 'Carregando frases do banco local...',
     listenNative: 'Ouvir Nativo',
     stopNative: 'Parar Áudio',
+    loadingAudio: 'Gerando voz...',
     recordingLive: 'Gravando entrada ao vivo...',
     captured: 'Capturado',
     micReady: 'Microfone pronto',
@@ -557,7 +594,25 @@ const PT_BR: Translations = {
     evaluatingRecall: 'Avaliando...',
     recallBetterLabel: 'Forma mais natural:',
     recallAccurate: 'Sentido Correto',
-    recallNeedsWork: 'Precisa Ajuste'
+    recallNeedsWork: 'Precisa Ajuste',
+    modeDrill: 'Drills',
+    modePhrase: 'Modo Frase',
+    freePhraseBadge: 'Frase Livre',
+    phraseInputPlaceholder: 'Digite qualquer frase em inglês para praticar pronúncia (General US)...',
+    contextInputPlaceholder: 'Tradução ou contexto em PT-BR (opcional — a IA preenche se ficar vazio)',
+    prepareWithAi: 'Preparar com IA (IPA + Dica)',
+    preparingPhrase: 'Preparando IPA e dicas...',
+    saveToDeck: 'Enviar ao Deck FSRS',
+    savingToDeck: 'Salvando no Deck...',
+    savedToDeckSuccess: 'Frase salva no seu Deck FSRS para revisão espaçada!',
+    alreadyInDeckNotice: 'Esta frase já existe no seu Deck FSRS.',
+    phraseReadyHint: 'Escreva uma frase em inglês acima e clique em "Preparar com IA" para gerar IPA, áudio US e dicas fonéticas.',
+    newPhraseBtn: 'Limpar',
+    loopShadowing: 'Loop de Shadowing contínuo',
+    compareSequence: 'Comparar',
+    stopCompare: 'Parar Comparação',
+    comparingNative: '1/2 Nativo...',
+    comparingUser: '2/2 Sua Voz...'
   },
   writing: {
     contextLabel: 'Contexto:',
@@ -700,7 +755,12 @@ const PT_BR: Translations = {
     micDenied: 'Permissão de microfone negada. Habilite o microfone nas configurações do Windows.',
     micAccessError: 'Não foi possível acessar o dispositivo de áudio selecionado.',
     recordError: 'Erro durante a gravação do microfone.',
-    playbackError: 'Falha ao reproduzir a gravação.'
+    playbackError: 'Falha ao reproduzir a gravação.',
+    testMic: 'Testar Mic',
+    stopMicTest: 'Parar Teste',
+    audioTooShortWarning: 'Gravação muito curta (< 0,5 s). Segure ou fale a frase inteira antes de avaliar.',
+    audioSilentWarning: 'Nenhum som detectado no microfone. Verifique se o mic não está no mudo ou se o dispositivo correto foi selecionado.',
+    audioTooQuietWarning: 'Volume de entrada muito baixo. Fale mais perto do microfone ou aumente o ganho do Windows antes de enviar à IA.'
   },
   tracks: {
     title: 'Trilhas de Aprendizado',
@@ -858,7 +918,13 @@ const EN: Translations = {
     updateUnsupportedDev: 'Automatic downloads are disabled in dev mode (requires packaged installer).',
     updateErrorPrefix: 'Update check failed:',
     updateLastCheckedPrefix: 'Last checked:',
-    updatePreloadOutdated: 'Update bridge unavailable in the current session. Restart the app.'
+    updatePreloadOutdated: 'Update bridge unavailable in the current session. Restart the app.',
+    ttsCacheTitle: 'Dynamic Neural Audio Cache',
+    ttsCacheHelp: 'On-demand synthesized clips for AI drills and free phrases are stored offline in userData/tts-cache.',
+    ttsCacheClipsUnit: 'cached clips',
+    clearTtsCacheBtn: 'Clear TTS cache',
+    ttsCacheClearing: 'Clearing...',
+    ttsCacheCleared: 'Dynamic audio cache cleared.'
   },
   pomodoroModal: {
     title: 'Pomodoro Studio',
@@ -899,6 +965,7 @@ const EN: Translations = {
     loadingDrills: 'Loading drills from local database...',
     listenNative: 'Listen Native',
     stopNative: 'Stop Native',
+    loadingAudio: 'Synthesizing...',
     recordingLive: 'Recording Live Input...',
     captured: 'Captured',
     micReady: 'Microphone Ready',
@@ -945,7 +1012,25 @@ const EN: Translations = {
     evaluatingRecall: 'Checking...',
     recallBetterLabel: 'More natural phrasing:',
     recallAccurate: 'Meaning Accurate',
-    recallNeedsWork: 'Needs Adjustment'
+    recallNeedsWork: 'Needs Adjustment',
+    modeDrill: 'Drills',
+    modePhrase: 'Phrase Mode',
+    freePhraseBadge: 'Free Phrase',
+    phraseInputPlaceholder: 'Type any English phrase to practice pronunciation (General US)...',
+    contextInputPlaceholder: 'PT-BR meaning or context (optional — AI fills it in if empty)',
+    prepareWithAi: 'Prepare with AI (IPA + Tip)',
+    preparingPhrase: 'Preparing IPA & tips...',
+    saveToDeck: 'Add to FSRS Deck',
+    savingToDeck: 'Saving to Deck...',
+    savedToDeckSuccess: 'Phrase added to your FSRS Deck for spaced repetition!',
+    alreadyInDeckNotice: 'This phrase is already in your FSRS Deck.',
+    phraseReadyHint: 'Type any English phrase above and click "Prepare with AI" to generate US IPA, neural audio, and phonetics notes.',
+    newPhraseBtn: 'Clear',
+    loopShadowing: 'Continuous Shadowing Loop',
+    compareSequence: 'Compare',
+    stopCompare: 'Stop Compare',
+    comparingNative: '1/2 Native...',
+    comparingUser: '2/2 Your Voice...'
   },
   writing: {
     contextLabel: 'Context:',
@@ -1088,7 +1173,12 @@ const EN: Translations = {
     micDenied: 'Microphone permission denied. Enable microphone access in Windows Settings.',
     micAccessError: 'Unable to access the selected audio device.',
     recordError: 'Error while recording from microphone.',
-    playbackError: 'Failed to play recorded audio.'
+    playbackError: 'Failed to play recorded audio.',
+    testMic: 'Test Mic',
+    stopMicTest: 'Stop Test',
+    audioTooShortWarning: 'Recording is too short (< 0.5s). Speak the full phrase before evaluating.',
+    audioSilentWarning: 'No audio signal detected from your microphone. Check mute state or selected input device.',
+    audioTooQuietWarning: 'Input volume is very low. Speak closer to your mic or raise Windows input gain before analyzing.'
   },
   tracks: {
     title: 'Learning Tracks',

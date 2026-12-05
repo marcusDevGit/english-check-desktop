@@ -1,7 +1,10 @@
 import { app } from 'electron'
 import { join } from 'node:path'
 import type { Accent, OfflineAudioClip } from '../../shared/ipc-contracts'
-import { resolveOfflineSeedAudioClip } from './offline-audio-store'
+import {
+  hasOfflineSeedAudioClip,
+  resolveOfflineSeedAudioClip
+} from './offline-audio-store'
 
 export function getOfflineSeedAudioDirectory(): string {
   if (app.isPackaged) {
@@ -15,4 +18,8 @@ export function getOfflineSeedAudioClip(
   accent: Accent
 ): OfflineAudioClip | null {
   return resolveOfflineSeedAudioClip(getOfflineSeedAudioDirectory(), text, accent)
+}
+
+export function hasOfflineUkSeedAudio(text: string): boolean {
+  return hasOfflineSeedAudioClip(getOfflineSeedAudioDirectory(), text, 'UK')
 }

@@ -8,6 +8,12 @@
   - Inspect existing files and conventions before proposing changes.
   - Before implementing complex modules (IPC bridges, audio buffers, SQLite migrations, Main-process Pomodoro timer), briefly explain the architectural trade-offs and why the chosen pattern prevents bugs.
   - **Never** run terminal commands, install dependencies, execute migrations, or modify/create files outside approved scope without explicit user authorization.
+- **Versioning & Release Cadence:**
+  - Bump `package.json` and `package-lock.json` on `develop` for every completed bugfix, improvement (`PATCH`), or feature (`MINOR`).
+  - Merge `develop` -> `main` and push a GitHub Release tag (`vX.Y.Z`) only when closing an epic.
+- **Accent Scope (`US` Standard):**
+  - Keep existing pre-generated `UK` seed material intact and display the `UK` toggle only when the active item/material has `UK` support available.
+  - All new features, dynamic AI content, and future UI screens target **`US` (`General US`) exclusively** — do not add `UK` selector buttons to new features.
 
 ## Tech Stack (Strict)
 - **Runtime:** Electron + `electron-vite` + React 19 + TypeScript (`strict: true`).

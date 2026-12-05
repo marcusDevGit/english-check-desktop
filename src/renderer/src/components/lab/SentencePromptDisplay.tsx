@@ -1,12 +1,17 @@
-import { Eye, Play, Send, Square } from 'lucide-react'
+import { Eye, Loader2, Play, Repeat, Send, Square } from 'lucide-react'
 import type { PracticeItem } from '../../../../shared/ipc-contracts'
 import type { Translations } from '../../i18n/translations'
+import type { SupportedPlaybackRate } from '../../utils/audio-playback-sequence'
+import { PlaybackRateSwitch } from '../audio/PlaybackRateSwitch'
 
 interface SentencePromptDisplayProps {
   item: PracticeItem | null
-  playbackRate: 1.0 | 0.8
-  onChangePlaybackRate: (rate: 1.0 | 0.8) => void
+  playbackRate: SupportedPlaybackRate
+  onChangePlaybackRate: (rate: SupportedPlaybackRate) => void
   isSpeaking: boolean
+  isLoadingAudio?: boolean
+  isLooping?: boolean
+  onToggleLoop?: () => void
   onToggleSpeak: () => void
   isSentenceHidden: boolean
   onToggleHideSentence: () => void
@@ -23,6 +28,9 @@ export function SentencePromptDisplay({
   playbackRate,
   onChangePlaybackRate,
   isSpeaking,
+  isLoadingAudio = false,
+  isLooping = false,
+  onToggleLoop,
   onToggleSpeak,
   isSentenceHidden,
   onToggleHideSentence,
@@ -106,34 +114,45 @@ export function SentencePromptDisplay({
         <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
-            disabled={!item}
+            disabled={!item || isLoadingAudio}
             onClick={onToggleSpeak}
             className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 font-sans text-[11px] font-medium text-primary transition-colors hover:bg-surface-container-high disabled:opacity-40"
           >
-            {isSpeaking ? (
+            {isLoadingAudio ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : isSpeaking ? (
               <Square className="h-3 w-3 fill-current" />
             ) : (
               <Play className="h-3 w-3 fill-current" />
             )}
-            <span>{isSpeaking ? t.stopNative : t.listenNative}</span>
+            <span>
+              {isLoadingAudio
+                ? t.loadingAudio
+                : isSpeaking
+                  ? t.stopNative
+                  : t.listenNative}
+            </span>
           </button>
 
-          <div className="flex rounded bg-surface-container-high p-0.5 font-mono text-[10px]">
-            {([1.0, 0.8] as const).map((rate) => (
-              <button
-                key={rate}
-                type="button"
-                onClick={() => onChangePlaybackRate(rate)}
-                className={
-                  playbackRate === rate
-                    ? 'rounded bg-surface-container px-1.5 py-0.5 font-bold text-primary'
-                    : 'rounded px-1.5 py-0.5 text-outline hover:text-on-surface'
-                }
-              >
-                {rate.toFixed(1)}x
-              </button>
-            ))}
-          </div>
+          {onToggleLoop && (
+            <button
+              type="button"
+              disabled={!item}
+              onClick={onToggleLoop}
+              title={t.loopShadowing}
+              aria-pressed={isLooping}
+              className={
+                isLooping
+                  ? 'flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 font-sans text-[11px] font-semibold text-primary transition-colors disabled:opacity-40'
+                  : 'flex items-center gap-1 rounded-lg bg-surface-container px-2 py-1 font-sans text-[11px] font-medium text-outline transition-colors hover:bg-surface-container-high hover:text-on-surface disabled:opacity-40'
+              }
+            >
+              <Repeat className="h-3 w-3" />
+              <span>Loop</span>
+            </button>
+          )}
+
+          <PlaybackRateSwitch rate={playbackRate} onChange={onChangePlaybackRate} />
         </div>
       </div>
 

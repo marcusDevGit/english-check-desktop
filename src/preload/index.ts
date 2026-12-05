@@ -29,6 +29,9 @@ const englishChecksApi: EnglishChecksApi = {
   generateCustomDrills: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_DRILLS, payload ?? { count: 3 }),
 
+  preparePhrase: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AI_PREPARE_PHRASE, payload),
+
   getStats: () => ipcRenderer.invoke(IPC_CHANNELS.DB_GET_STATS),
 
   saveSession: (payload) =>
@@ -44,6 +47,9 @@ const englishChecksApi: EnglishChecksApi = {
 
   getPracticeItems: () =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_GET_PRACTICE_ITEMS),
+
+  saveCustomPhrase: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_SAVE_CUSTOM_PHRASE, payload),
 
   updatePracticeReview: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_UPDATE_PRACTICE_REVIEW, payload),
@@ -124,6 +130,15 @@ const englishChecksApi: EnglishChecksApi = {
 
   getOfflineAudio: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.TTS_GET_OFFLINE_AUDIO, payload),
+
+  hasUkSeedAudio: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_HAS_SEED_UK, payload),
+
+  getTtsCacheStats: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_GET_CACHE_STATS),
+
+  clearTtsCache: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.TTS_CLEAR_CACHE),
 
   getUpdateStatus: () =>
     ipcRenderer.invoke(IPC_CHANNELS.UPDATE_GET_STATUS),

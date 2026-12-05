@@ -6,6 +6,8 @@ import type {
   AppLanguage,
   CheckGrammarResponse
 } from '../../../shared/ipc-contracts'
+import { MicInputWarningBanner } from '../components/audio/MicInputWarningBanner'
+import { PlaybackRateSwitch } from '../components/audio/PlaybackRateSwitch'
 import { QuickCheckActionBar } from '../components/quick-check/QuickCheckActionBar'
 import {
   QuickCheckHeader,
@@ -15,6 +17,7 @@ import { QuickCheckResultDrawer } from '../components/quick-check/QuickCheckResu
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
+import type { SupportedPlaybackRate } from '../utils/audio-playback-sequence'
 
 interface QuickCheckOverlayViewProps {
   language: AppLanguage
@@ -25,6 +28,7 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
 
   const [mode, setMode] = useState<QuickMode>('pronunciation')
   const [accent, setAccent] = useState<Accent>('US')
+  const [playbackRate, setPlaybackRate] = useState<SupportedPlaybackRate>(1.0)
   const [phrase, setPhrase] = useState('Schedule the architecture review')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [pronunciationResult, setPronunciationResult] =
@@ -144,7 +148,7 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
               if (tts.isSpeaking) {
                 tts.stopSpeaking()
               } else {
-                tts.speak(phrase.trim(), accent, 1.0)
+                tts.speak(phrase.trim(), accent, playbackRate)
               }
             }}
             title={t.listenNative}
@@ -152,6 +156,13 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
           >
             <Volume2 className="h-3.5 w-3.5" />
           </button>
+          {mode === 'pronunciation' && (
+            <PlaybackRateSwitch
+              rate={playbackRate}
+              onChange={setPlaybackRate}
+              className="shrink-0"
+            />
+          )}
         </div>
 
         <QuickCheckActionBar
@@ -166,6 +177,14 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
           onCheckGrammar={() => void handleCheckGrammar()}
           t={t}
         />
+
+        {mode === 'pronunciation' && !recorder.isRecording && Boolean(recorder.audioBytes) && (
+          <MicInputWarningBanner
+            language={language}
+            captureQuality={recorder.captureQuality}
+            compact
+          />
+        )}
 
         <QuickCheckResultDrawer
           mode={mode}

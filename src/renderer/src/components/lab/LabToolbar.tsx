@@ -1,4 +1,4 @@
-import { Mic, RefreshCw, Shuffle } from 'lucide-react'
+import { Activity, MessageSquarePlus, Mic, RefreshCw, Shuffle } from 'lucide-react'
 import type {
   Accent,
   AppLanguage,
@@ -7,15 +7,24 @@ import type {
 import type { AudioInputDevice } from '../../hooks/useAudioRecorder'
 import { getTranslations } from '../../i18n/translations'
 
+export type LabMode = 'drill' | 'phrase'
+
+const VU_THRESHOLDS = [0.05, 0.16, 0.3, 0.5, 0.72] as const
+
 interface LabToolbarProps {
   language: AppLanguage
+  labMode: LabMode
+  onChangeLabMode: (mode: LabMode) => void
   devices: AudioInputDevice[]
   selectedDeviceId: string
   onSelectDevice: (deviceId: string) => void
   onRefreshDevices: () => void
   isRecording: boolean
+  isMonitoringMic: boolean
+  onToggleMicMonitor: () => void
   inputLevel: number
   accent: Accent
+  showUkToggle: boolean
   onSelectAccent: (accent: Accent) => void
   tracks: LearningTrackProgress[]
   selectedTrackId: number | null
@@ -29,13 +38,18 @@ interface LabToolbarProps {
 
 export function LabToolbar({
   language,
+  labMode,
+  onChangeLabMode,
   devices,
   selectedDeviceId,
   onSelectDevice,
   onRefreshDevices,
   isRecording,
+  isMonitoringMic,
+  onToggleMicMonitor,
   inputLevel,
   accent,
+  showUkToggle,
   onSelectAccent,
   tracks,
   selectedTrackId,
@@ -48,11 +62,37 @@ export function LabToolbar({
 }: LabToolbarProps) {
   const translations = getTranslations(language)
   const t = translations.lab
+  const tHooks = translations.hooks
   const tTracks = translations.tracks
+  const isMicActive = isRecording || isMonitoringMic
+  const accentOptions: readonly Accent[] =
+    labMode === 'drill' && showUkToggle ? ['US', 'UK'] : ['US']
 
   return (
     <section className="relative z-10 flex w-full items-center justify-between gap-2.5 rounded-xl border border-surface-container-high bg-surface-container-low/95 px-2.5 py-1.5 text-xs shadow-md backdrop-blur-md">
       <div className="flex shrink-0 items-center gap-2">
+        <div className="flex items-center rounded-lg bg-surface-container-lowest p-0.5">
+          {(['drill', 'phrase'] as const).map((mode) => {
+            const active = labMode === mode
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onChangeLabMode(mode)}
+                className={
+                  active
+                    ? 'flex items-center gap-1 rounded bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary shadow-sm transition-all'
+                    : 'flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium text-on-surface-variant transition-all hover:text-on-surface'
+                }
+              >
+                {mode === 'phrase' && <MessageSquarePlus className="h-3 w-3" />}
+                <span>{mode === 'drill' ? t.modeDrill : t.modePhrase}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="hidden h-4 w-px bg-surface-container-high sm:block" />
         <div className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 shadow-sm">
           <Mic className="h-3.5 w-3.5 shrink-0 text-primary" />
           <select
@@ -78,23 +118,45 @@ export function LabToolbar({
             )}
           </select>
 
-          <div className="ml-0.5 flex items-center gap-0.5">
-            <span
-              className={`h-1.5 w-1 rounded-full transition-colors ${
-                isRecording && inputLevel > 0.05 ? 'bg-secondary' : 'bg-secondary/50'
-              }`}
-            />
-            <span
-              className={`h-2 w-1 rounded-full transition-colors ${
-                isRecording && inputLevel > 0.25 ? 'bg-secondary' : 'bg-surface-variant'
-              }`}
-            />
-            <span
-              className={`h-1.5 w-1 rounded-full transition-colors ${
-                isRecording && inputLevel > 0.55 ? 'bg-tertiary' : 'bg-surface-variant'
-              }`}
-            />
+          <div className="ml-0.5 flex items-end gap-0.5" aria-label="Microphone VU meter">
+            {VU_THRESHOLDS.map((threshold, idx) => {
+              const lit = isMicActive && inputLevel >= threshold
+              const barColor =
+                idx >= 4
+                  ? 'bg-error'
+                  : idx === 3
+                    ? 'bg-tertiary'
+                    : 'bg-secondary'
+              return (
+                <span
+                  key={threshold}
+                  className={`w-1 rounded-full transition-colors ${
+                    idx === 0 || idx === 4
+                      ? 'h-2'
+                      : idx === 1 || idx === 3
+                        ? 'h-2.5'
+                        : 'h-3'
+                  } ${lit ? barColor : 'bg-surface-variant/70'}`}
+                />
+              )
+            })}
           </div>
+
+          <button
+            type="button"
+            disabled={isRecording}
+            onClick={onToggleMicMonitor}
+            title={isMonitoringMic ? tHooks.stopMicTest : tHooks.testMic}
+            aria-pressed={isMonitoringMic}
+            className={
+              isMonitoringMic
+                ? 'ml-0.5 flex items-center gap-1 rounded bg-secondary/20 px-1.5 py-0.5 text-[10px] font-semibold text-secondary transition-colors'
+                : 'ml-0.5 flex items-center gap-1 rounded bg-surface-container-high/80 px-1.5 py-0.5 text-[10px] font-medium text-outline transition-colors hover:text-on-surface disabled:opacity-40'
+            }
+          >
+            <Activity className="h-2.5 w-2.5" />
+            <span>{isMonitoringMic ? tHooks.stopMicTest : tHooks.testMic}</span>
+          </button>
 
           <button
             type="button"
@@ -109,8 +171,8 @@ export function LabToolbar({
         <div className="hidden h-4 w-px bg-surface-container-high sm:block" />
 
         <div className="flex items-center rounded-lg bg-surface-container-lowest p-0.5">
-          {(['US', 'UK'] as const).map((option) => {
-            const active = accent === option
+          {accentOptions.map((option) => {
+            const active = accent === option || accentOptions.length === 1
             return (
               <button
                 key={option}
@@ -133,73 +195,77 @@ export function LabToolbar({
         </div>
       </div>
 
-      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
-        {tracks.length > 0 && (
-          <select
-            aria-label={tTracks.allTracks}
-            value={selectedTrackId ?? ''}
-            onChange={(e) =>
-              onSelectTrack(e.target.value ? Number(e.target.value) : null)
-            }
-            className="max-w-[170px] shrink-0 cursor-pointer rounded-lg border border-surface-container-high bg-surface-container px-2 py-1 text-[11px] font-medium text-primary outline-none"
-          >
-            <option value="" className="bg-surface-container text-on-surface">
-              {tTracks.allTracks}
-            </option>
-            {tracks.map((track) => (
-              <option
-                key={track.id}
-                value={track.id}
-                className="bg-surface-container text-on-surface"
+      {labMode === 'drill' && (
+        <>
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+            {tracks.length > 0 && (
+              <select
+                aria-label={tTracks.allTracks}
+                value={selectedTrackId ?? ''}
+                onChange={(e) =>
+                  onSelectTrack(e.target.value ? Number(e.target.value) : null)
+                }
+                className="max-w-[170px] shrink-0 cursor-pointer rounded-lg border border-surface-container-high bg-surface-container px-2 py-1 text-[11px] font-medium text-primary outline-none"
               >
-                {language === 'pt-BR' ? track.titlePt : track.titleEn}
-              </option>
-            ))}
-          </select>
-        )}
-        {categories.map((category) => {
-          const active = selectedCategory === category
-          const label = category === 'All' ? t.allCategories : category
-          return (
-            <button
-              key={category}
-              type="button"
-              onClick={() => onSelectCategory(category)}
-              className={
-                active
-                  ? 'flex shrink-0 items-center gap-1 rounded-lg bg-surface-container-high px-2 py-1 text-[11px] font-semibold text-primary shadow-sm'
-                  : 'shrink-0 rounded-lg bg-surface-container px-2 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-on-surface'
-              }
-            >
-              {active && <span className="h-1 w-1 rounded-full bg-primary" />}
-              <span>{label}</span>
-            </button>
-          )
-        })}
-      </div>
+                <option value="" className="bg-surface-container text-on-surface">
+                  {tTracks.allTracks}
+                </option>
+                {tracks.map((track) => (
+                  <option
+                    key={track.id}
+                    value={track.id}
+                    className="bg-surface-container text-on-surface"
+                  >
+                    {language === 'pt-BR' ? track.titlePt : track.titleEn}
+                  </option>
+                ))}
+              </select>
+            )}
+            {categories.map((category) => {
+              const active = selectedCategory === category
+              const label = category === 'All' ? t.allCategories : category
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => onSelectCategory(category)}
+                  className={
+                    active
+                      ? 'flex shrink-0 items-center gap-1 rounded-lg bg-surface-container-high px-2 py-1 text-[11px] font-semibold text-primary shadow-sm'
+                      : 'shrink-0 rounded-lg bg-surface-container px-2 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:text-on-surface'
+                  }
+                >
+                  {active && <span className="h-1 w-1 rounded-full bg-primary" />}
+                  <span>{label}</span>
+                </button>
+              )
+            })}
+          </div>
 
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onShuffle}
-          title={t.shuffleTitle}
-          aria-label={t.shuffleTitle}
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant shadow-sm transition-colors hover:bg-surface-container-high hover:text-on-surface"
-        >
-          <Shuffle className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          aria-label={t.nextAria}
-          className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-110 active:scale-95"
-        >
-          <span>{t.next}</span>
-          <kbd aria-hidden="true" className="rounded bg-on-primary/20 px-1 py-0.5 font-mono text-[9px] text-on-primary">
-            Enter
-          </kbd>
-        </button>
-      </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onShuffle}
+              title={t.shuffleTitle}
+              aria-label={t.shuffleTitle}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant shadow-sm transition-colors hover:bg-surface-container-high hover:text-on-surface"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label={t.nextAria}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-110 active:scale-95"
+            >
+              <span>{t.next}</span>
+              <kbd aria-hidden="true" className="rounded bg-on-primary/20 px-1 py-0.5 font-mono text-[9px] text-on-primary">
+                Enter
+              </kbd>
+            </button>
+          </div>
+        </>
+      )}
     </section>
   )
 }

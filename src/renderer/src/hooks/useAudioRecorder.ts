@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AppLanguage } from '../../../shared/ipc-contracts'
 import { getTranslations } from '../i18n/translations'
+import {
+  assessCapturedAudio,
+  computeScaledTimeDomainPeak,
+  type AudioCaptureQuality
+} from '../utils/audio-input-quality'
 
 export interface AudioInputDevice {
   deviceId: string
   label: string
+}
+
+export interface PlayRecordingOptions {
+  onEnded?: () => void
+  onError?: () => void
 }
 
 interface UseAudioRecorderResult {
@@ -13,6 +23,7 @@ interface UseAudioRecorderResult {
   setSelectedDeviceId: (deviceId: string) => void
   refreshDevices: () => Promise<void>
   isRecording: boolean
+  isMonitoringMic: boolean
   isPlayingRecording: boolean
   inputLevel: number
   liveSamples: number[]
@@ -20,11 +31,15 @@ interface UseAudioRecorderResult {
   durationMs: number
   audioBytes: Uint8Array | null
   mimeType: string | null
+  captureQuality: AudioCaptureQuality | null
   error: string | null
+  startMicMonitor: () => Promise<void>
+  stopMicMonitor: () => void
+  toggleMicMonitor: () => Promise<void>
   startRecording: () => Promise<void>
   stopRecording: () => void
   toggleRecording: () => Promise<void>
-  playRecording: () => void
+  playRecording: (options?: PlayRecordingOptions) => void
   stopPlayback: () => void
   clearRecording: () => void
 }
@@ -50,6 +65,7 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   const [devices, setDevices] = useState<AudioInputDevice[]>([])
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('')
   const [isRecording, setIsRecording] = useState(false)
+  const [isMonitoringMic, setIsMonitoringMic] = useState(false)
   const [isPlayingRecording, setIsPlayingRecording] = useState(false)
   const [inputLevel, setInputLevel] = useState(0)
   const [liveSamples, setLiveSamples] = useState<number[]>([])
@@ -57,17 +73,21 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   const [durationMs, setDurationMs] = useState(0)
   const [audioBytes, setAudioBytes] = useState<Uint8Array | null>(null)
   const [mimeType, setMimeType] = useState<string | null>(null)
+  const [captureQuality, setCaptureQuality] = useState<AudioCaptureQuality | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const rafIdRef = useRef<number | null>(null)
+  const isMonitoringRef = useRef(false)
   const chunksRef = useRef<Blob[]>([])
   const peaksBufferRef = useRef<number[]>([])
   const startTimeRef = useRef<number>(0)
   const objectUrlRef = useRef<string | null>(null)
   const playbackAudioRef = useRef<HTMLAudioElement | null>(null)
+  const playbackOnEndedRef = useRef<(() => void) | undefined>(undefined)
+  const playbackOnErrorRef = useRef<(() => void) | undefined>(undefined)
 
   const refreshDevices = useCallback(async () => {
     if (!navigator.mediaDevices?.enumerateDevices) return
@@ -124,7 +144,11 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   }, [])
 
   const stopPlayback = useCallback(() => {
+    playbackOnEndedRef.current = undefined
+    playbackOnErrorRef.current = undefined
     if (playbackAudioRef.current) {
+      playbackAudioRef.current.onended = null
+      playbackAudioRef.current.onerror = null
       playbackAudioRef.current.pause()
       playbackAudioRef.current.currentTime = 0
       playbackAudioRef.current = null
@@ -143,8 +167,106 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     setRecordedPeaks([])
     setLiveSamples([])
     setDurationMs(0)
+    setCaptureQuality(null)
     setError(null)
   }, [stopPlayback])
+
+  const formatMicAccessError = useCallback(
+    (err: unknown): string => {
+      if (err instanceof Error && err.name === 'NotAllowedError') {
+        return t.micDenied
+      }
+      return t.micAccessError
+    },
+    [t.micAccessError, t.micDenied]
+  )
+
+  const openAnalyserSession = useCallback(async () => {
+    const audioConstraint: MediaTrackConstraints = selectedDeviceId
+      ? {
+          deviceId: { exact: selectedDeviceId },
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      : {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint })
+    streamRef.current = stream
+    void refreshDevices()
+
+    const audioContext = new AudioContext()
+    audioContextRef.current = audioContext
+    const source = audioContext.createMediaStreamSource(stream)
+    const analyser = audioContext.createAnalyser()
+    analyser.fftSize = 256
+    source.connect(analyser)
+
+    const timeData = new Uint8Array(analyser.fftSize)
+    return { stream, analyser, timeData }
+  }, [refreshDevices, selectedDeviceId])
+
+  const stopMicMonitor = useCallback(() => {
+    isMonitoringRef.current = false
+    setIsMonitoringMic(false)
+    if (!mediaRecorderRef.current || mediaRecorderRef.current.state === 'inactive') {
+      cleanupAudioGraph()
+    }
+  }, [cleanupAudioGraph])
+
+  const startMicMonitor = useCallback(async () => {
+    if (isRecording || isMonitoringRef.current) return
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError(t.micUnavailable)
+      return
+    }
+
+    setError(null)
+    try {
+      const { analyser, timeData } = await openAnalyserSession()
+      isMonitoringRef.current = true
+      setIsMonitoringMic(true)
+
+      let lastUiUpdate = 0
+      const sampleMonitor = (): void => {
+        if (!isMonitoringRef.current) return
+        analyser.getByteTimeDomainData(timeData)
+        const scaled = computeScaledTimeDomainPeak(timeData)
+
+        const now = performance.now()
+        if (now - lastUiUpdate >= 50) {
+          lastUiUpdate = now
+          setInputLevel(scaled)
+        }
+        rafIdRef.current = requestAnimationFrame(sampleMonitor)
+      }
+
+      rafIdRef.current = requestAnimationFrame(sampleMonitor)
+    } catch (err) {
+      cleanupAudioGraph()
+      isMonitoringRef.current = false
+      setIsMonitoringMic(false)
+      setError(formatMicAccessError(err))
+    }
+  }, [cleanupAudioGraph, formatMicAccessError, isRecording, openAnalyserSession, t.micUnavailable])
+
+  const toggleMicMonitor = useCallback(async () => {
+    if (isMonitoringRef.current) {
+      stopMicMonitor()
+      return
+    }
+    await startMicMonitor()
+  }, [startMicMonitor, stopMicMonitor])
+
+  useEffect(() => {
+    if (!isMonitoringRef.current || isRecording) return
+    stopMicMonitor()
+    void startMicMonitor()
+  }, [selectedDeviceId, isRecording, startMicMonitor, stopMicMonitor])
 
   const startRecording = useCallback(async () => {
     if (isRecording) return
@@ -153,34 +275,11 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
       return
     }
 
+    stopMicMonitor()
     clearRecording()
 
     try {
-      const audioConstraint: MediaTrackConstraints | boolean = selectedDeviceId
-        ? {
-            deviceId: { exact: selectedDeviceId },
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
-        : {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
-
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint })
-      streamRef.current = stream
-      void refreshDevices()
-
-      const audioContext = new AudioContext()
-      audioContextRef.current = audioContext
-      const source = audioContext.createMediaStreamSource(stream)
-      const analyser = audioContext.createAnalyser()
-      analyser.fftSize = 256
-      source.connect(analyser)
-
-      const timeData = new Uint8Array(analyser.fftSize)
+      const { stream, analyser, timeData } = await openAnalyserSession()
       peaksBufferRef.current = []
 
       const chosenMimeType = pickSupportedMimeType()
@@ -208,10 +307,12 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
         }
         objectUrlRef.current = URL.createObjectURL(blob)
 
+        const collectedPeaks = [...peaksBufferRef.current]
         setAudioBytes(new Uint8Array(buffer))
         setMimeType(resolvedMime)
         setDurationMs(finalDuration)
-        setRecordedPeaks([...peaksBufferRef.current])
+        setRecordedPeaks(collectedPeaks)
+        setCaptureQuality(assessCapturedAudio(collectedPeaks, finalDuration))
         cleanupAudioGraph()
         setIsRecording(false)
       }
@@ -229,12 +330,7 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
       let lastUiUpdate = 0
       const sampleFrame = (): void => {
         analyser.getByteTimeDomainData(timeData)
-        let peak = 0
-        for (let i = 0; i < timeData.length; i += 1) {
-          const normalized = Math.abs((timeData[i] - 128) / 128)
-          if (normalized > peak) peak = normalized
-        }
-        const scaled = Math.min(1, peak * 1.8)
+        const scaled = computeScaledTimeDomainPeak(timeData)
         peaksBufferRef.current.push(scaled)
 
         const now = performance.now()
@@ -255,20 +351,15 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     } catch (err) {
       cleanupAudioGraph()
       setIsRecording(false)
-      const message =
-        err instanceof Error && err.name === 'NotAllowedError'
-          ? t.micDenied
-          : t.micAccessError
-      setError(message)
+      setError(formatMicAccessError(err))
     }
   }, [
     clearRecording,
     cleanupAudioGraph,
+    formatMicAccessError,
     isRecording,
-    refreshDevices,
-    selectedDeviceId,
-    t.micAccessError,
-    t.micDenied,
+    openAnalyserSession,
+    stopMicMonitor,
     t.micUnavailable,
     t.recordError
   ])
@@ -288,32 +379,53 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     await startRecording()
   }, [isRecording, startRecording, stopRecording])
 
-  const playRecording = useCallback(() => {
-    if (!objectUrlRef.current) return
-    stopPlayback()
-    setError(null)
+  const playRecording = useCallback(
+    (options?: PlayRecordingOptions) => {
+      if (!objectUrlRef.current) {
+        options?.onError?.()
+        return
+      }
+      stopPlayback()
+      setError(null)
+      playbackOnEndedRef.current = options?.onEnded
+      playbackOnErrorRef.current = options?.onError
 
-    const audio = new Audio(objectUrlRef.current)
-    playbackAudioRef.current = audio
-    audio.onended = () => {
-      setIsPlayingRecording(false)
-      playbackAudioRef.current = null
-    }
-    audio.onerror = () => {
-      setIsPlayingRecording(false)
-      playbackAudioRef.current = null
-      setError(t.playbackError)
-    }
-    setIsPlayingRecording(true)
-    void audio.play().catch(() => {
-      setIsPlayingRecording(false)
-      playbackAudioRef.current = null
-      setError(t.playbackError)
-    })
-  }, [stopPlayback, t.playbackError])
+      const audio = new Audio(objectUrlRef.current)
+      playbackAudioRef.current = audio
+      audio.onended = () => {
+        const callback = playbackOnEndedRef.current
+        playbackOnEndedRef.current = undefined
+        playbackOnErrorRef.current = undefined
+        setIsPlayingRecording(false)
+        playbackAudioRef.current = null
+        callback?.()
+      }
+      audio.onerror = () => {
+        const onErr = playbackOnErrorRef.current
+        playbackOnEndedRef.current = undefined
+        playbackOnErrorRef.current = undefined
+        setIsPlayingRecording(false)
+        playbackAudioRef.current = null
+        setError(t.playbackError)
+        onErr?.()
+      }
+      setIsPlayingRecording(true)
+      void audio.play().catch(() => {
+        const onErr = playbackOnErrorRef.current
+        playbackOnEndedRef.current = undefined
+        playbackOnErrorRef.current = undefined
+        setIsPlayingRecording(false)
+        playbackAudioRef.current = null
+        setError(t.playbackError)
+        onErr?.()
+      })
+    },
+    [stopPlayback, t.playbackError]
+  )
 
   useEffect(() => {
     return () => {
+      isMonitoringRef.current = false
       const recorder = mediaRecorderRef.current
       if (recorder && recorder.state !== 'inactive') {
         recorder.stop()
@@ -332,6 +444,7 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     setSelectedDeviceId,
     refreshDevices,
     isRecording,
+    isMonitoringMic,
     isPlayingRecording,
     inputLevel,
     liveSamples,
@@ -339,7 +452,11 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     durationMs,
     audioBytes,
     mimeType,
+    captureQuality,
     error,
+    startMicMonitor,
+    stopMicMonitor,
+    toggleMicMonitor,
     startRecording,
     stopRecording,
     toggleRecording,

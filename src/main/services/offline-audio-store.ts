@@ -40,11 +40,11 @@ function loadManifest(dirPath: string): SeedAudioManifest | null {
   }
 }
 
-export function resolveOfflineSeedAudioClip(
+function resolveManifestEntry(
   dirPath: string,
   text: string,
   accent: 'US' | 'UK'
-): OfflineAudioClip | null {
+): { entry: SeedAudioManifest['entries'][string]; targetPath: string } | null {
   const normalizedDir = resolve(dirPath)
   const manifest = loadManifest(normalizedDir)
   if (!manifest) return null
@@ -62,6 +62,26 @@ export function resolveOfflineSeedAudioClip(
     return null
   }
 
+  return { entry, targetPath }
+}
+
+export function hasOfflineSeedAudioClip(
+  dirPath: string,
+  text: string,
+  accent: 'US' | 'UK'
+): boolean {
+  return resolveManifestEntry(dirPath, text, accent) !== null
+}
+
+export function resolveOfflineSeedAudioClip(
+  dirPath: string,
+  text: string,
+  accent: 'US' | 'UK'
+): OfflineAudioClip | null {
+  const resolved = resolveManifestEntry(dirPath, text, accent)
+  if (!resolved) return null
+
+  const { entry, targetPath } = resolved
   const fileBuffer = readFileSync(targetPath)
   if (fileBuffer.byteLength === 0) {
     return null

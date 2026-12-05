@@ -1,15 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Accent, AppLanguage } from '../../../shared/ipc-contracts'
 import { getTranslations } from '../i18n/translations'
+import { SHADOWING_LOOP_GAP_MS } from '../utils/audio-playback-sequence'
 
 export type SpeechPlaybackSource = 'offline-neural' | 'speech-synthesis'
 
+export interface SpeakOptions {
+  loop?: boolean
+  onEnded?: () => void
+  onError?: () => void
+}
+
 interface UseSpeechSynthesisResult {
   isSpeaking: boolean
+  isLoadingAudio: boolean
   voiceWarning: string | null
   activeVoiceLabel: string | null
   audioSource: SpeechPlaybackSource
-  speak: (text: string, accent: Accent, rate: number) => void
+  speak: (
+    text: string,
+    accent: Accent,
+    rate: number,
+    options?: SpeakOptions
+  ) => void
   stopSpeaking: () => void
 }
 
@@ -32,14 +45,24 @@ export function useSpeechSynthesis(
   const t = getTranslations(language).hooks
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false)
   const [offlineVoiceLabel, setOfflineVoiceLabel] = useState<string | null>(null)
   const [audioSource, setAudioSource] = useState<SpeechPlaybackSource>('speech-synthesis')
 
   const audioElementRef = useRef<HTMLAudioElement | null>(null)
   const objectUrlRef = useRef<string | null>(null)
+  const loopTimerRef = useRef<number | null>(null)
   const requestSeqRef = useRef(0)
 
+  const clearLoopTimer = useCallback(() => {
+    if (loopTimerRef.current !== null) {
+      window.clearTimeout(loopTimerRef.current)
+      loopTimerRef.current = null
+    }
+  }, [])
+
   const cleanupOfflineAudio = useCallback(() => {
+    clearLoopTimer()
     if (audioElementRef.current) {
       audioElementRef.current.onended = null
       audioElementRef.current.onerror = null
@@ -51,7 +74,11 @@ export function useSpeechSynthesis(
       URL.revokeObjectURL(objectUrlRef.current)
       objectUrlRef.current = null
     }
-  }, [])
+  }, [clearLoopTimer])
+
+  useEffect(() => {
+    setOfflineVoiceLabel(null)
+  }, [accent])
 
   useEffect(() => {
     const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -94,18 +121,28 @@ export function useSpeechSynthesis(
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel()
     }
+    setIsLoadingAudio(false)
     setIsSpeaking(false)
   }, [cleanupOfflineAudio])
 
   const speakWithSapiFallback = useCallback(
-    (text: string, targetAccent: Accent, rate: number) => {
+    (
+      text: string,
+      targetAccent: Accent,
+      rate: number,
+      seq: number,
+      options?: SpeakOptions
+    ) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        setIsLoadingAudio(false)
         setIsSpeaking(false)
+        options?.onError?.()
         return
       }
 
       setAudioSource('speech-synthesis')
       setOfflineVoiceLabel(null)
+      setIsLoadingAudio(false)
       window.speechSynthesis.cancel()
 
       const utterance = new SpeechSynthesisUtterance(text)
@@ -117,9 +154,31 @@ export function useSpeechSynthesis(
         utterance.voice = voice
       }
 
-      utterance.onstart = () => setIsSpeaking(true)
-      utterance.onend = () => setIsSpeaking(false)
-      utterance.onerror = () => setIsSpeaking(false)
+      utterance.onstart = () => {
+        if (requestSeqRef.current === seq) {
+          setIsSpeaking(true)
+        }
+      }
+      utterance.onend = () => {
+        if (requestSeqRef.current !== seq) return
+        if (options?.loop) {
+          loopTimerRef.current = window.setTimeout(() => {
+            loopTimerRef.current = null
+            if (requestSeqRef.current === seq) {
+              speakWithSapiFallback(text, targetAccent, rate, seq, options)
+            }
+          }, SHADOWING_LOOP_GAP_MS)
+          return
+        }
+        setIsSpeaking(false)
+        options?.onEnded?.()
+      }
+      utterance.onerror = () => {
+        if (requestSeqRef.current === seq) {
+          setIsSpeaking(false)
+          options?.onError?.()
+        }
+      }
 
       window.speechSynthesis.speak(utterance)
     },
@@ -127,7 +186,12 @@ export function useSpeechSynthesis(
   )
 
   const speak = useCallback(
-    (text: string, targetAccent: Accent, rate: number) => {
+    (
+      text: string,
+      targetAccent: Accent,
+      rate: number,
+      options?: SpeakOptions
+    ) => {
       const normalized = text.trim()
       if (!normalized) return
 
@@ -138,21 +202,25 @@ export function useSpeechSynthesis(
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel()
       }
+      setOfflineVoiceLabel(null)
       setIsSpeaking(false)
 
       const api = typeof window !== 'undefined' ? window.englishChecks : undefined
       if (!api?.getOfflineAudio) {
-        speakWithSapiFallback(normalized, targetAccent, rate)
+        speakWithSapiFallback(normalized, targetAccent, rate, seq, options)
         return
       }
+
+      setIsLoadingAudio(true)
 
       void api
         .getOfflineAudio({ text: normalized, accent: targetAccent })
         .then((res) => {
           if (requestSeqRef.current !== seq) return
+          setIsLoadingAudio(false)
 
           if (!res.ok || !res.data || res.data.bytes.byteLength === 0) {
-            speakWithSapiFallback(normalized, targetAccent, rate)
+            speakWithSapiFallback(normalized, targetAccent, rate, seq, options)
             return
           }
 
@@ -169,15 +237,32 @@ export function useSpeechSynthesis(
           audioElementRef.current = audio
 
           audio.onended = () => {
-            if (requestSeqRef.current === seq) {
-              setIsSpeaking(false)
+            if (requestSeqRef.current !== seq) {
+              cleanupOfflineAudio()
+              return
             }
+            if (options?.loop) {
+              loopTimerRef.current = window.setTimeout(() => {
+                loopTimerRef.current = null
+                if (requestSeqRef.current !== seq || !audioElementRef.current) return
+                audioElementRef.current.currentTime = 0
+                audioElementRef.current.play().catch(() => {
+                  cleanupOfflineAudio()
+                  if (requestSeqRef.current === seq) {
+                    speakWithSapiFallback(normalized, targetAccent, rate, seq, options)
+                  }
+                })
+              }, SHADOWING_LOOP_GAP_MS)
+              return
+            }
+            setIsSpeaking(false)
             cleanupOfflineAudio()
+            options?.onEnded?.()
           }
           audio.onerror = () => {
             cleanupOfflineAudio()
             if (requestSeqRef.current === seq) {
-              speakWithSapiFallback(normalized, targetAccent, rate)
+              speakWithSapiFallback(normalized, targetAccent, rate, seq, options)
             }
           }
 
@@ -188,13 +273,14 @@ export function useSpeechSynthesis(
           audio.play().catch(() => {
             cleanupOfflineAudio()
             if (requestSeqRef.current === seq) {
-              speakWithSapiFallback(normalized, targetAccent, rate)
+              speakWithSapiFallback(normalized, targetAccent, rate, seq, options)
             }
           })
         })
         .catch(() => {
           if (requestSeqRef.current === seq) {
-            speakWithSapiFallback(normalized, targetAccent, rate)
+            setIsLoadingAudio(false)
+            speakWithSapiFallback(normalized, targetAccent, rate, seq, options)
           }
         })
     },
@@ -203,6 +289,7 @@ export function useSpeechSynthesis(
 
   return {
     isSpeaking,
+    isLoadingAudio,
     voiceWarning,
     activeVoiceLabel: offlineVoiceLabel ?? sapiVoiceLabel,
     audioSource,
