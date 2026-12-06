@@ -6,7 +6,8 @@ import type {
   EvaluateRecallResponse,
   LearningTrackProgress,
   PracticeItem,
-  PreparePhraseResponse
+  PreparePhraseResponse,
+  PrepareWordResponse
 } from '../../../shared/ipc-contracts'
 import { FeedbackPanel } from '../components/lab/FeedbackPanel'
 import { LabAlertBanners } from '../components/lab/LabAlertBanners'
@@ -14,6 +15,10 @@ import { LabStatusFooter } from '../components/lab/LabStatusFooter'
 import { LabToolbar, type LabMode } from '../components/lab/LabToolbar'
 import { PhraseModeComposer } from '../components/lab/PhraseModeComposer'
 import { SentenceFocusCard } from '../components/lab/SentenceFocusCard'
+import {
+  WordModeComposer,
+  type WordPracticeTarget
+} from '../components/lab/WordModeComposer'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
 import { useLabKeyboardShortcuts } from '../hooks/useLabKeyboardShortcuts'
 import { useNativeCompare } from '../hooks/useNativeCompare'
@@ -66,6 +71,15 @@ export function PronunciationLabView({
   const [savePhraseNotice, setSavePhraseNotice] = useState<'saved' | 'exists' | null>(null)
   const [isPreparingPhrase, setIsPreparingPhrase] = useState(false)
   const [isSavingPhrase, setIsSavingPhrase] = useState(false)
+  const [wordInput, setWordInput] = useState('')
+  const [wordContextInput, setWordContextInput] = useState('')
+  const [preparedWord, setPreparedWord] = useState<PrepareWordResponse | null>(null)
+  const [wordPracticeTarget, setWordPracticeTarget] =
+    useState<WordPracticeTarget>('word')
+  const [savedWordItem, setSavedWordItem] = useState<PracticeItem | null>(null)
+  const [saveWordNotice, setSaveWordNotice] = useState<'saved' | 'exists' | null>(null)
+  const [isPreparingWord, setIsPreparingWord] = useState(false)
+  const [isSavingWord, setIsSavingWord] = useState(false)
 
   const recorder = useAudioRecorder(language)
   const { toggleRecording, clearRecording, playRecording, stopPlayback } = recorder
@@ -125,12 +139,28 @@ export function PronunciationLabView({
 
   useEffect(() => {
     if (!initialPhrase) return
-    setLabMode('phrase')
-    setPhraseInput(initialPhrase)
-    setPhraseContextInput('')
-    setPreparedPhrase(null)
-    setSavedCustomItem(null)
-    setSavePhraseNotice(null)
+    const trimmed = initialPhrase.trim()
+    const isSingleWord = trimmed.length > 0 && !/\s/.test(trimmed)
+
+    if (isSingleWord) {
+      setLabMode('word')
+      setWordInput(trimmed)
+      setWordContextInput('')
+      setPreparedWord(null)
+      setWordPracticeTarget('word')
+      setSavedWordItem(null)
+      setSaveWordNotice(null)
+    } else {
+      setLabMode('phrase')
+      setPhraseInput(trimmed)
+      setPhraseContextInput('')
+      setPreparedPhrase(null)
+      setSavedCustomItem(null)
+      setSavePhraseNotice(null)
+    }
+
+    setAccent('US')
+    setIsSentenceHidden(false)
     setAnalysisResult(null)
     setRecallResult(null)
     setAnalysisNotice(null)
@@ -176,7 +206,49 @@ export function PronunciationLabView({
     }
   }, [items, preparedPhrase, savedCustomItem])
 
-  const currentItem = labMode === 'phrase' ? customPhraseItem : activeDrillItem
+  const customWordItem = useMemo<PracticeItem | null>(() => {
+    if (!preparedWord) return null
+    const targetSentence =
+      wordPracticeTarget === 'example'
+        ? preparedWord.exampleSentence
+        : preparedWord.word
+
+    if (savedWordItem && savedWordItem.sentence === targetSentence) {
+      return items.find((item) => item.id === savedWordItem.id) ?? savedWordItem
+    }
+
+    return {
+      id: 0,
+      trackId: null,
+      activityType: 'pronunciation',
+      sentence: targetSentence,
+      ipa:
+        wordPracticeTarget === 'example' ? preparedWord.exampleIpa : preparedWord.ipa,
+      category: preparedWord.category,
+      promptPt:
+        wordPracticeTarget === 'example'
+          ? preparedWord.exampleTranslationPt
+          : `${preparedWord.meaningPt} (${preparedWord.syllables})`,
+      contrastHint: preparedWord.pronunciationTip,
+      orderIndex: 99,
+      attemptsCount: 0,
+      lastScore: null,
+      nextReviewAt: null,
+      fsrsState: 'new',
+      fsrsStability: 0,
+      fsrsDifficulty: 0,
+      fsrsReps: 0,
+      fsrsLapses: 0,
+      lastReviewedAt: null
+    }
+  }, [items, preparedWord, savedWordItem, wordPracticeTarget])
+
+  const currentItem =
+    labMode === 'phrase'
+      ? customPhraseItem
+      : labMode === 'word'
+        ? customWordItem
+        : activeDrillItem
 
   useEffect(() => {
     if (labMode !== 'drill' || !activeDrillItem) return
@@ -196,7 +268,7 @@ export function PronunciationLabView({
   useEffect(() => {
     let cancelled = false
 
-    if (labMode === 'phrase' || !activeDrillItem) {
+    if (labMode !== 'drill' || !activeDrillItem) {
       setHasUkSeed(false)
       setAccent('US')
       return
@@ -247,7 +319,7 @@ export function PronunciationLabView({
       setIsLooping(false)
       resetCurrentAttempt()
       setLabMode(nextMode)
-      if (nextMode === 'phrase') {
+      if (nextMode === 'phrase' || nextMode === 'word') {
         setAccent('US')
         setIsSentenceHidden(false)
       }
@@ -333,6 +405,96 @@ export function PronunciationLabView({
     setSavedCustomItem(null)
     setSavePhraseNotice(null)
   }, [resetCurrentAttempt, tts])
+
+  const handlePrepareWord = useCallback(async () => {
+    const trimmed = wordInput.trim()
+    if (!trimmed || isPreparingWord) return
+
+    tts.stopSpeaking()
+    resetCurrentAttempt()
+    setIsPreparingWord(true)
+
+    try {
+      const result = await window.englishChecks.prepareWord({
+        word: trimmed,
+        customContextPt: wordContextInput.trim() || undefined
+      })
+
+      if (result.ok) {
+        setPreparedWord(result.data)
+        setWordInput(result.data.word)
+        setWordPracticeTarget('word')
+        setSavedWordItem(null)
+        setSaveWordNotice(null)
+        setIsSentenceHidden(false)
+      } else {
+        setAnalysisNotice(result.error)
+      }
+    } finally {
+      setIsPreparingWord(false)
+    }
+  }, [isPreparingWord, resetCurrentAttempt, tts, wordContextInput, wordInput])
+
+  const handleSaveWordToDeck = useCallback(async () => {
+    if (!preparedWord || isSavingWord) return
+    setIsSavingWord(true)
+    setAnalysisNotice(null)
+
+    const isExample = wordPracticeTarget === 'example'
+    try {
+      const result = await window.englishChecks.saveCustomPhrase({
+        sentence: isExample ? preparedWord.exampleSentence : preparedWord.word,
+        ipa: isExample ? preparedWord.exampleIpa : preparedWord.ipa,
+        category: preparedWord.category,
+        promptPt: isExample
+          ? preparedWord.exampleTranslationPt
+          : `${preparedWord.meaningPt} (${preparedWord.syllables})`,
+        contrastHint: preparedWord.pronunciationTip,
+        activityType: 'pronunciation'
+      })
+
+      if (result.ok) {
+        setSavedWordItem(result.data.item)
+        setSaveWordNotice(result.data.alreadyExists ? 'exists' : 'saved')
+        void loadPracticeItems()
+        onSessionRecorded?.()
+      } else {
+        setAnalysisNotice(result.error)
+      }
+    } finally {
+      setIsSavingWord(false)
+    }
+  }, [
+    isSavingWord,
+    loadPracticeItems,
+    onSessionRecorded,
+    preparedWord,
+    wordPracticeTarget
+  ])
+
+  const handleClearWord = useCallback(() => {
+    tts.stopSpeaking()
+    resetCurrentAttempt()
+    setWordInput('')
+    setWordContextInput('')
+    setPreparedWord(null)
+    setWordPracticeTarget('word')
+    setSavedWordItem(null)
+    setSaveWordNotice(null)
+  }, [resetCurrentAttempt, tts])
+
+  const handleChangeWordPracticeTarget = useCallback(
+    (target: WordPracticeTarget) => {
+      if (target === wordPracticeTarget) return
+      tts.stopSpeaking()
+      setIsLooping(false)
+      resetCurrentAttempt()
+      setWordPracticeTarget(target)
+      setSavedWordItem(null)
+      setSaveWordNotice(null)
+    },
+    [resetCurrentAttempt, tts, wordPracticeTarget]
+  )
 
   const handleAnalyze = useCallback(async () => {
     if (!currentItem || !recorder.audioBytes || !recorder.mimeType) return
@@ -460,6 +622,28 @@ export function PronunciationLabView({
           isSavingToDeck={isSavingPhrase}
           onSaveToDeck={() => void handleSavePhraseToDeck()}
           onClear={handleClearPhrase}
+        />
+      )}
+
+      {labMode === 'word' && (
+        <WordModeComposer
+          language={language}
+          wordInput={wordInput}
+          contextInput={wordContextInput}
+          onChangeWordInput={setWordInput}
+          onChangeContextInput={setWordContextInput}
+          onPrepareWord={() => void handlePrepareWord()}
+          isPreparing={isPreparingWord}
+          preparedWord={preparedWord}
+          practiceTarget={wordPracticeTarget}
+          onChangePracticeTarget={handleChangeWordPracticeTarget}
+          onSpeakText={handleSpeakWord}
+          isSpeakingDisabled={recorder.isRecording}
+          savedItem={savedWordItem}
+          saveNotice={saveWordNotice}
+          isSavingToDeck={isSavingWord}
+          onSaveToDeck={() => void handleSaveWordToDeck()}
+          onClear={handleClearWord}
         />
       )}
 

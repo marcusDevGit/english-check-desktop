@@ -191,6 +191,18 @@ export interface Translations {
     recallNeedsWork: string
     modeDrill: string
     modePhrase: string
+    modeWord: string
+    wordInputPlaceholder: string
+    wordContextPlaceholder: string
+    wordReadyHint: string
+    prepareWord: string
+    preparingWord: string
+    listenWordOnly: string
+    wordExampleLabel: string
+    listenExample: string
+    practiceTargetLabel: string
+    practiceTargetWord: string
+    practiceTargetExample: string
     freePhraseBadge: string
     phraseInputPlaceholder: string
     contextInputPlaceholder: string
@@ -609,6 +621,18 @@ const PT_BR: Translations = {
     recallNeedsWork: 'Precisa Ajuste',
     modeDrill: 'Drills',
     modePhrase: 'Modo Frase',
+    modeWord: 'Modo Palavra',
+    wordInputPlaceholder: 'Digite uma palavra em inglês (ex.: schedule, throughout, subtle)...',
+    wordContextPlaceholder: 'Contexto/sentido em PT-BR (opcional, ex.: "como verbo")...',
+    wordReadyHint: 'Prepare a palavra para ver IPA (US), sílaba tônica, exemplo em frase e áudio sob demanda.',
+    prepareWord: 'Preparar Palavra',
+    preparingWord: 'Preparando...',
+    listenWordOnly: 'Ouvir Palavra',
+    wordExampleLabel: 'Exemplo em contexto (General US)',
+    listenExample: 'Ouvir Exemplo',
+    practiceTargetLabel: 'Alvo da gravação',
+    practiceTargetWord: 'Palavra',
+    practiceTargetExample: 'Frase de Exemplo',
     freePhraseBadge: 'Frase Livre',
     phraseInputPlaceholder: 'Digite qualquer frase em inglês para praticar pronúncia (General US)...',
     contextInputPlaceholder: 'Tradução ou contexto em PT-BR (opcional — a IA preenche se ficar vazio)',
@@ -1037,6 +1061,18 @@ const EN: Translations = {
     recallNeedsWork: 'Needs Adjustment',
     modeDrill: 'Drills',
     modePhrase: 'Phrase Mode',
+    modeWord: 'Word Mode',
+    wordInputPlaceholder: 'Type an English word (e.g., schedule, throughout, subtle)...',
+    wordContextPlaceholder: 'Meaning/context note in PT-BR (optional, e.g., "as a verb")...',
+    wordReadyHint: 'Prepare a word to get General US IPA, stressed syllable, example sentence, and audio.',
+    prepareWord: 'Prepare Word',
+    preparingWord: 'Preparing...',
+    listenWordOnly: 'Listen Word',
+    wordExampleLabel: 'Example in context (General US)',
+    listenExample: 'Listen Example',
+    practiceTargetLabel: 'Recording target',
+    practiceTargetWord: 'Word',
+    practiceTargetExample: 'Example Sentence',
     freePhraseBadge: 'Free Phrase',
     phraseInputPlaceholder: 'Type any English phrase to practice pronunciation (General US)...',
     contextInputPlaceholder: 'PT-BR meaning or context (optional — AI fills it in if empty)',

@@ -9,6 +9,7 @@ import {
   GeneratedLessonSchema,
   GeneratedTrackSchema,
   PreparePhraseResponseSchema,
+  PrepareWordResponseSchema,
   RoleplayTurnResponseSchema,
   type AnalyzePronunciationRequest,
   type AnalyzePronunciationResponse,
@@ -25,6 +26,8 @@ import {
   type PhonemeError,
   type PreparePhraseRequest,
   type PreparePhraseResponse,
+  type PrepareWordRequest,
+  type PrepareWordResponse,
   type RoleplayTurnRequest,
   type RoleplayTurnResponse
 } from '../../shared/ipc-contracts'
@@ -564,5 +567,44 @@ Requirements:
   return {
     ...parsed,
     sentence: parsed.sentence.trim() || normalizedSentence
+  }
+}
+
+export async function prepareWordForPractice(
+  input: PrepareWordRequest
+): Promise<PrepareWordResponse> {
+  const normalizedWord = input.word.trim().replace(/\s+/g, ' ')
+  const responseSchema = z.toJSONSchema(PrepareWordResponseSchema)
+  const customContextNote = input.customContextPt?.trim()
+    ? `User's Portuguese meaning/context note (use this exact sense for pronunciation and example): "${input.customContextPt.trim()}"`
+    : 'Choose the most common everyday/workplace General American English meaning.'
+
+  const prompt = `You are a General American (US) English phonetics coach for Brazilian Portuguese (PT-BR) speakers.
+Prepare this English vocabulary word (or short expression) for focused pronunciation practice:
+Word: "${normalizedWord}"
+${customContextNote}
+
+Requirements:
+1. "word": Clean standard English spelling of the target word/expression (preserve casing only if proper noun).
+2. "ipa": Accurate General American (General US) IPA transcription of the word wrapped in slashes (/.../).
+3. "syllables": Syllable breakdown with the primary stressed syllable in UPPERCASE separated by hyphens (e.g., "SCHED-ule", "through-OUT", "en-tre-pre-NEUR").
+4. "partOfSpeech": Concise English grammatical class (e.g., "noun", "verb", "adjective", "noun / verb").
+5. "meaningPt": Concise, natural Brazilian Portuguese translation/meaning (1-6 words).
+6. "pronunciationTip": 1-2 short sentences in Brazilian Portuguese (pt-BR) explaining the main pronunciation trap for Brazilians (silent letters, word stress, schwa /ə/, flap /ɾ/, /θ/-/ð/, dark /ɫ/, avoiding epenthetic vowels).
+7. "exampleSentence": One short, natural General American English sentence (6-14 words) clearly using the target word in context.
+8. "exampleIpa": Accurate General American (General US) IPA transcription of "exampleSentence" wrapped in slashes (/.../).
+9. "exampleTranslationPt": Natural Brazilian Portuguese translation of "exampleSentence".
+10. "category": Short 1-3 word English topic/phonetics category tag (e.g., "Vocabulary", "Word Stress", "TH & Consonants", "Work & Tech").`
+
+  const parsed = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.25,
+    responseJsonSchema: responseSchema,
+    schema: PrepareWordResponseSchema
+  })
+
+  return {
+    ...parsed,
+    word: parsed.word.trim() || normalizedWord
   }
 }

@@ -402,6 +402,26 @@ export const PreparePhraseResponseSchema = z.object({
 })
 export type PreparePhraseResponse = z.infer<typeof PreparePhraseResponseSchema>
 
+export const PrepareWordRequestSchema = z.object({
+  word: z.string().trim().min(1, 'Word is required').max(60, 'Word is too long'),
+  customContextPt: z.string().trim().max(180).optional()
+})
+export type PrepareWordRequest = z.infer<typeof PrepareWordRequestSchema>
+
+export const PrepareWordResponseSchema = z.object({
+  word: z.string().min(1),
+  ipa: z.string().min(1),
+  syllables: z.string().min(1),
+  partOfSpeech: z.string().min(1),
+  meaningPt: z.string().min(1),
+  pronunciationTip: z.string().min(1),
+  exampleSentence: z.string().min(1),
+  exampleIpa: z.string().min(1),
+  exampleTranslationPt: z.string().min(1),
+  category: z.string().min(1)
+})
+export type PrepareWordResponse = z.infer<typeof PrepareWordResponseSchema>
+
 export const SaveCustomPhraseRequestSchema = z.object({
   sentence: z.string().trim().min(2).max(280),
   ipa: z.string().trim().min(1).max(400),
@@ -483,6 +503,9 @@ export interface EnglishChecksApi {
   preparePhrase: (
     payload: PreparePhraseRequest
   ) => Promise<IpcResult<PreparePhraseResponse>>
+  prepareWord: (
+    payload: PrepareWordRequest
+  ) => Promise<IpcResult<PrepareWordResponse>>
   getStats: () => Promise<IpcResult<StudyStats>>
   saveSession: (
     payload: SaveSessionRequest

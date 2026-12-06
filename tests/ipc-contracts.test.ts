@@ -18,6 +18,8 @@ import {
   PomodoroConfigSchema,
   PreparePhraseRequestSchema,
   PreparePhraseResponseSchema,
+  PrepareWordRequestSchema,
+  PrepareWordResponseSchema,
   ResolvePhonemeErrorRequestSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
@@ -458,5 +460,36 @@ describe('IPC Zod Contracts', () => {
     assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 0 }).success, false)
     assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: -3 }).success, false)
     assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 1.5 }).success, false)
+  })
+
+  it('validates PrepareWordRequestSchema and PrepareWordResponseSchema', () => {
+    assert.equal(
+      PrepareWordRequestSchema.safeParse({
+        word: 'schedule',
+        customContextPt: 'como substantivo (cronograma)'
+      }).success,
+      true
+    )
+    assert.equal(PrepareWordRequestSchema.safeParse({ word: '   ' }).success, false)
+    assert.equal(
+      PrepareWordRequestSchema.safeParse({ word: 'a'.repeat(61) }).success,
+      false
+    )
+
+    assert.equal(
+      PrepareWordResponseSchema.safeParse({
+        word: 'schedule',
+        ipa: '/ˈskɛdʒuːl/',
+        syllables: 'SCHED-ule',
+        partOfSpeech: 'noun / verb',
+        meaningPt: 'cronograma, agendar',
+        pronunciationTip: 'Evite adicionar um "i" antes de sc- e pronuncie /sk/ no início.',
+        exampleSentence: "Let's review the project schedule before Friday.",
+        exampleIpa: '/lɛts rɪˈvjuː ðə ˈprɑːdʒɛkt ˈskɛdʒuːl bɪˈfɔːr ˈfraɪdeɪ/',
+        exampleTranslationPt: 'Vamos revisar o cronograma do projeto antes de sexta-feira.',
+        category: 'Work & Tech'
+      }).success,
+      true
+    )
   })
 })

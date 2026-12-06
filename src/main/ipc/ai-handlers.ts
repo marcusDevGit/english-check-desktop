@@ -7,6 +7,7 @@ import {
   GenerateDrillsRequestSchema,
   IPC_CHANNELS,
   PreparePhraseRequestSchema,
+  PrepareWordRequestSchema,
   RoleplayTurnRequestSchema
 } from '../../shared/ipc-contracts'
 import {
@@ -26,7 +27,8 @@ import {
   evaluateRoleplayTurn,
   generateCustomDrills,
   generateCustomTrackFromContent,
-  preparePhraseForPractice
+  preparePhraseForPractice,
+  prepareWordForPractice
 } from '../services/ai-evaluator'
 import { registerValidatedHandler } from './safe-handle'
 
@@ -147,5 +149,11 @@ export function registerAiHandlers(): void {
     IPC_CHANNELS.AI_PREPARE_PHRASE,
     PreparePhraseRequestSchema,
     (input) => preparePhraseForPractice(input)
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.AI_PREPARE_WORD,
+    PrepareWordRequestSchema,
+    (input) => prepareWordForPractice(input)
   )
 }
