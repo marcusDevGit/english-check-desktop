@@ -41,6 +41,7 @@ export default function App() {
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false)
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [selectedLabItemId, setSelectedLabItemId] = useState<number | null>(null)
+  const [initialLabPhrase, setInitialLabPhrase] = useState<string | null>(null)
   const [dataRevision, setDataRevision] = useState(0)
   const prevPomodoroRef = useRef<PomodoroState>(DEFAULT_POMODORO_STATE)
 
@@ -158,12 +159,21 @@ export default function App() {
 
   const handlePracticeFromDeck = (itemId: number): void => {
     setSelectedTrackId(null)
+    setInitialLabPhrase(null)
     setSelectedLabItemId(itemId)
+    setActiveView('pronunciation-lab')
+  }
+
+  const handlePracticeWordFromDeck = (word: string): void => {
+    setSelectedTrackId(null)
+    setSelectedLabItemId(null)
+    setInitialLabPhrase(word)
     setActiveView('pronunciation-lab')
   }
 
   const handleOpenTrackItem = (trackId: number, itemId: number | null): void => {
     setSelectedTrackId(trackId)
+    setInitialLabPhrase(null)
     setSelectedLabItemId(itemId)
     setActiveView('pronunciation-lab')
   }
@@ -171,6 +181,7 @@ export default function App() {
   const handleDatabaseRestored = useCallback(() => {
     setSelectedTrackId(null)
     setSelectedLabItemId(null)
+    setInitialLabPhrase(null)
     setDataRevision((prev) => prev + 1)
     refreshStreak()
   }, [refreshStreak])
@@ -202,6 +213,8 @@ export default function App() {
               selectedTrackId={selectedTrackId}
               onSelectTrackId={setSelectedTrackId}
               selectedPracticeItemId={selectedLabItemId}
+              initialPhrase={initialLabPhrase}
+              onConsumedInitialPhrase={() => setInitialLabPhrase(null)}
               onSessionRecorded={refreshStreak}
             />
           )}
@@ -225,6 +238,7 @@ export default function App() {
             <ReviewDeckView
               language={language}
               onPracticeItem={handlePracticeFromDeck}
+              onPracticeWord={handlePracticeWordFromDeck}
             />
           )}
 

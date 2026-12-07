@@ -77,6 +77,13 @@ export function advancePomodoroPhase(currentState: PomodoroState): {
   }
 }
 
+export function computeRemainingSecondsFromDeadline(
+  deadlineMs: number,
+  nowMs: number
+): number {
+  return Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000))
+}
+
 export function applyPomodoroConfigToState(
   currentState: PomodoroState,
   nextConfig: PomodoroConfig

@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight, Sparkles, Volume2 } from 'lucide-react'
 import type {
   Accent,
   AnalyzePronunciationResponse,
@@ -15,7 +15,13 @@ interface FeedbackPanelProps {
   isSentenceHidden: boolean
   analysisResult: AnalyzePronunciationResponse | null
   recallResult: EvaluateRecallResponse | null
+  onSpeakWord?: (word: string) => void
+  isSpeakingDisabled?: boolean
   onNextExercise?: () => void
+}
+
+function sanitizeSpeakWord(raw: string): string {
+  return raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim()
 }
 
 export function FeedbackPanel({
@@ -26,6 +32,8 @@ export function FeedbackPanel({
   isSentenceHidden,
   analysisResult,
   recallResult,
+  onSpeakWord,
+  isSpeakingDisabled = false,
   onNextExercise
 }: FeedbackPanelProps) {
   const t = getTranslations(language).lab
@@ -119,6 +127,28 @@ export function FeedbackPanel({
                       : item.status === 'stress_issue'
                         ? 'bg-tertiary-container/20 text-tertiary'
                         : 'bg-error-container/25 text-error'
+                  const cleanWord = sanitizeSpeakWord(item.word)
+                  const canSpeak = Boolean(onSpeakWord && cleanWord && !isSpeakingDisabled)
+                  if (canSpeak && onSpeakWord) {
+                    return (
+                      <button
+                        key={`${item.word}-${idx}`}
+                        type="button"
+                        onClick={() => onSpeakWord(cleanWord)}
+                        title={
+                          item.note ?? item.ipaExpected ?? `${t.speakWordHint}: ${cleanWord}`
+                        }
+                        aria-label={`${t.speakWordLabel} ${cleanWord}`}
+                        className={`group flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium shadow-sm transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary ${style}`}
+                      >
+                        <Volume2 className="h-2.5 w-2.5 shrink-0 opacity-60 transition-opacity group-hover:opacity-100" />
+                        <span className="text-on-surface">{item.word}</span>
+                        <span className="font-mono text-[10px] font-semibold">
+                          {item.score}%
+                        </span>
+                      </button>
+                    )
+                  }
                   return (
                     <div
                       key={`${item.word}-${idx}`}
@@ -141,14 +171,32 @@ export function FeedbackPanel({
                       •••
                     </span>
                   ))
-                : sentenceWords.map((word, idx) => (
-                    <span
-                      key={`${word}-${idx}`}
-                      className="rounded-md bg-surface-container px-2 py-1 text-[11px] font-medium text-on-surface-variant"
-                    >
-                      {word}
-                    </span>
-                  ))}
+                : sentenceWords.map((word, idx) => {
+                    const cleanWord = sanitizeSpeakWord(word)
+                    if (onSpeakWord && cleanWord && !isSpeakingDisabled) {
+                      return (
+                        <button
+                          key={`${word}-${idx}`}
+                          type="button"
+                          onClick={() => onSpeakWord(cleanWord)}
+                          title={`${t.speakWordHint}: ${cleanWord}`}
+                          aria-label={`${t.speakWordLabel} ${cleanWord}`}
+                          className="group flex items-center gap-1 rounded-md bg-surface-container px-2 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                        >
+                          <Volume2 className="h-2.5 w-2.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100" />
+                          <span>{word}</span>
+                        </button>
+                      )
+                    }
+                    return (
+                      <span
+                        key={`${word}-${idx}`}
+                        className="rounded-md bg-surface-container px-2 py-1 text-[11px] font-medium text-on-surface-variant"
+                      >
+                        {word}
+                      </span>
+                    )
+                  })}
           </div>
         )}
 

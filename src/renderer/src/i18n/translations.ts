@@ -163,6 +163,8 @@ export interface Translations {
     ready: string
     target: string
     wordBreakdown: string
+    speakWordHint: string
+    speakWordLabel: string
     geminiEval: string
     previewTokens: string
     accurate: string
@@ -189,6 +191,34 @@ export interface Translations {
     recallNeedsWork: string
     modeDrill: string
     modePhrase: string
+    modeWord: string
+    modeDictation: string
+    dictationBadge: string
+    dictationPlaySingular: string
+    dictationPlayPlural: string
+    dictationListenUs: string
+    dictationBlindHint: string
+    dictationInputLabel: string
+    dictationPlaceholder: string
+    dictationCheckBtn: string
+    dictationWordsMatched: string
+    dictationExactMatch: string
+    dictationExplainAi: string
+    dictationExplainingAi: string
+    dictationAiTitle: string
+    dictationLegendMissing: string
+    dictationLegendExtra: string
+    wordInputPlaceholder: string
+    wordContextPlaceholder: string
+    wordReadyHint: string
+    prepareWord: string
+    preparingWord: string
+    listenWordOnly: string
+    wordExampleLabel: string
+    listenExample: string
+    practiceTargetLabel: string
+    practiceTargetWord: string
+    practiceTargetExample: string
     freePhraseBadge: string
     phraseInputPlaceholder: string
     contextInputPlaceholder: string
@@ -236,6 +266,12 @@ export interface Translations {
     sqliteTracked: string
     noErrorsTitle: string
     noErrorsHint: string
+    issueSingular: string
+    issuesPlural: string
+    listenWordUs: string
+    practiceWord: string
+    resolveHotspot: string
+    resolveHotspotHint: string
     practiceQueue: string
     orderedByDue: string
     newReady: string
@@ -342,6 +378,8 @@ export interface Translations {
     micDenied: string
     micAccessError: string
     recordError: string
+    audioTooLargeError: string
+    maxDurationReached: string
     playbackError: string
     testMic: string
     stopMicTest: string
@@ -571,6 +609,8 @@ const PT_BR: Translations = {
     ready: 'Pronto',
     target: 'Sotaque',
     wordBreakdown: 'Análise Palavra por Palavra',
+    speakWordHint: 'Ouvir pronúncia (US)',
+    speakWordLabel: 'Ouvir palavra',
     geminiEval: 'Avaliação Gemini',
     previewTokens: 'Prévia das palavras',
     accurate: 'Correto',
@@ -597,6 +637,34 @@ const PT_BR: Translations = {
     recallNeedsWork: 'Precisa Ajuste',
     modeDrill: 'Drills',
     modePhrase: 'Modo Frase',
+    modeWord: 'Modo Palavra',
+    modeDictation: 'Ditado',
+    dictationBadge: 'Listening Blind Drill (US)',
+    dictationPlaySingular: 'reprodução',
+    dictationPlayPlural: 'reproduções',
+    dictationListenUs: 'Ouvir Áudio (US)',
+    dictationBlindHint: 'Ouça sem ler o texto e transcreva exatamente o que escutar.',
+    dictationInputLabel: 'Sua transcrição em inglês',
+    dictationPlaceholder: 'Digite exatamente o que você ouviu e pressione Enter...',
+    dictationCheckBtn: 'Verificar Ditado',
+    dictationWordsMatched: 'palavras corretas',
+    dictationExactMatch: 'Transcrição perfeita!',
+    dictationExplainAi: 'Explicar erros com IA',
+    dictationExplainingAi: 'Explicando...',
+    dictationAiTitle: 'Análise de Connected Speech (IA)',
+    dictationLegendMissing: 'Faltou / Esperada',
+    dictationLegendExtra: 'Extra / Troca',
+    wordInputPlaceholder: 'Digite uma palavra em inglês (ex.: schedule, throughout, subtle)...',
+    wordContextPlaceholder: 'Contexto/sentido em PT-BR (opcional, ex.: "como verbo")...',
+    wordReadyHint: 'Prepare a palavra para ver IPA (US), sílaba tônica, exemplo em frase e áudio sob demanda.',
+    prepareWord: 'Preparar Palavra',
+    preparingWord: 'Preparando...',
+    listenWordOnly: 'Ouvir Palavra',
+    wordExampleLabel: 'Exemplo em contexto (General US)',
+    listenExample: 'Ouvir Exemplo',
+    practiceTargetLabel: 'Alvo da gravação',
+    practiceTargetWord: 'Palavra',
+    practiceTargetExample: 'Frase de Exemplo',
     freePhraseBadge: 'Frase Livre',
     phraseInputPlaceholder: 'Digite qualquer frase em inglês para praticar pronúncia (General US)...',
     contextInputPlaceholder: 'Tradução ou contexto em PT-BR (opcional — a IA preenche se ficar vazio)',
@@ -649,6 +717,12 @@ const PT_BR: Translations = {
     sqliteTracked: 'Salvos no SQLite',
     noErrorsTitle: 'Nenhum erro de fonema registrado ainda',
     noErrorsHint: 'Analise uma gravação na aba Pronúncia e os fonemas com erro aparecerão aqui automaticamente.',
+    issueSingular: 'desvio',
+    issuesPlural: 'desvios',
+    listenWordUs: 'Ouvir US',
+    practiceWord: 'Praticar',
+    resolveHotspot: 'Resolver',
+    resolveHotspotHint: 'Marcar erro como dominado e remover do painel',
     practiceQueue: 'Fila de Prática',
     orderedByDue: 'Ordenada pela próxima revisão',
     newReady: 'Nova • Pronta',
@@ -755,6 +829,8 @@ const PT_BR: Translations = {
     micDenied: 'Permissão de microfone negada. Habilite o microfone nas configurações do Windows.',
     micAccessError: 'Não foi possível acessar o dispositivo de áudio selecionado.',
     recordError: 'Erro durante a gravação do microfone.',
+    audioTooLargeError: 'O áudio gravado excedeu o limite máximo de 10 MB. Grave um trecho mais curto.',
+    maxDurationReached: 'Limite máximo de 60 segundos atingido. A gravação foi encerrada automaticamente.',
     playbackError: 'Falha ao reproduzir a gravação.',
     testMic: 'Testar Mic',
     stopMicTest: 'Parar Teste',
@@ -989,6 +1065,8 @@ const EN: Translations = {
     ready: 'Ready',
     target: 'Target',
     wordBreakdown: 'Word-by-Word Breakdown',
+    speakWordHint: 'Listen pronunciation (US)',
+    speakWordLabel: 'Listen word',
     geminiEval: 'Gemini Evaluation',
     previewTokens: 'Preview tokens',
     accurate: 'Accurate',
@@ -1015,6 +1093,34 @@ const EN: Translations = {
     recallNeedsWork: 'Needs Adjustment',
     modeDrill: 'Drills',
     modePhrase: 'Phrase Mode',
+    modeWord: 'Word Mode',
+    modeDictation: 'Dictation',
+    dictationBadge: 'Listening Blind Drill (US)',
+    dictationPlaySingular: 'play',
+    dictationPlayPlural: 'plays',
+    dictationListenUs: 'Listen Audio (US)',
+    dictationBlindHint: 'Listen without reading and transcribe exactly what you hear.',
+    dictationInputLabel: 'Your English transcript',
+    dictationPlaceholder: 'Type exactly what you heard and press Enter...',
+    dictationCheckBtn: 'Check Dictation',
+    dictationWordsMatched: 'words matched',
+    dictationExactMatch: 'Exact match!',
+    dictationExplainAi: 'Explain mistakes with AI',
+    dictationExplainingAi: 'Explaining...',
+    dictationAiTitle: 'Connected Speech Analysis (AI)',
+    dictationLegendMissing: 'Missing / Expected',
+    dictationLegendExtra: 'Extra / Substituted',
+    wordInputPlaceholder: 'Type an English word (e.g., schedule, throughout, subtle)...',
+    wordContextPlaceholder: 'Meaning/context note in PT-BR (optional, e.g., "as a verb")...',
+    wordReadyHint: 'Prepare a word to get General US IPA, stressed syllable, example sentence, and audio.',
+    prepareWord: 'Prepare Word',
+    preparingWord: 'Preparing...',
+    listenWordOnly: 'Listen Word',
+    wordExampleLabel: 'Example in context (General US)',
+    listenExample: 'Listen Example',
+    practiceTargetLabel: 'Recording target',
+    practiceTargetWord: 'Word',
+    practiceTargetExample: 'Example Sentence',
     freePhraseBadge: 'Free Phrase',
     phraseInputPlaceholder: 'Type any English phrase to practice pronunciation (General US)...',
     contextInputPlaceholder: 'PT-BR meaning or context (optional — AI fills it in if empty)',
@@ -1067,6 +1173,12 @@ const EN: Translations = {
     sqliteTracked: 'SQLite Tracked',
     noErrorsTitle: 'No phoneme errors recorded yet',
     noErrorsHint: 'Analyze a recording in Pronunciation Lab and flagged phonemes will appear here automatically.',
+    issueSingular: 'issue',
+    issuesPlural: 'issues',
+    listenWordUs: 'Listen US',
+    practiceWord: 'Practice',
+    resolveHotspot: 'Resolve',
+    resolveHotspotHint: 'Mark phoneme issue as mastered and clear from panel',
     practiceQueue: 'Practice Queue',
     orderedByDue: 'Ordered by next due review',
     newReady: 'New • Ready',
@@ -1173,6 +1285,8 @@ const EN: Translations = {
     micDenied: 'Microphone permission denied. Enable microphone access in Windows Settings.',
     micAccessError: 'Unable to access the selected audio device.',
     recordError: 'Error while recording from microphone.',
+    audioTooLargeError: 'Recorded audio exceeded the 10 MB safety limit. Please record a shorter clip.',
+    maxDurationReached: 'Maximum 60-second recording limit reached. Recording stopped automatically.',
     playbackError: 'Failed to play recorded audio.',
     testMic: 'Test Mic',
     stopMicTest: 'Stop Test',

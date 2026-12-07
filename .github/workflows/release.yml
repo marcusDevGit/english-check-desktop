@@ -16,6 +16,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify Git tag matches package.json version
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $expectedTag = "v$($pkg.version)"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $expectedTag) {
+            throw "Git tag '$($env:GITHUB_REF_NAME)' does not match package.json version '$expectedTag'."
+          }
+
       - name: Setup Node.js 24 LTS (latest patched)
         uses: actions/setup-node@v4
         with:

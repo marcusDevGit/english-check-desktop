@@ -8,21 +8,30 @@ import type {
 import { PhonemeHotspotsPanel } from '../components/review/PhonemeHotspotsPanel'
 import { PracticeQueuePanel } from '../components/review/PracticeQueuePanel'
 import { sortPracticeQueue } from '../components/review/review-utils'
+import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
 
 interface ReviewDeckViewProps {
   language: AppLanguage
   onPracticeItem: (itemId: number) => void
+  onPracticeWord: (word: string) => void
 }
 
-export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps) {
+export function ReviewDeckView({
+  language,
+  onPracticeItem,
+  onPracticeWord
+}: ReviewDeckViewProps) {
   const t = getTranslations(language).review
+  const tts = useSpeechSynthesis('US', language)
   const [errors, setErrors] = useState<PhonemeError[]>([])
   const [items, setItems] = useState<PracticeItem[]>([])
   const [recentGeneratedIds, setRecentGeneratedIds] = useState<number[]>([])
   const [onlyAiFilter, setOnlyAiFilter] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [speakingWord, setSpeakingWord] = useState<string | null>(null)
+  const [resolvingErrorId, setResolvingErrorId] = useState<number | null>(null)
   const [statusNotice, setStatusNotice] = useState<{
     type: 'success' | 'error'
     text: string
@@ -43,6 +52,46 @@ export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps
   useEffect(() => {
     void loadDeck()
   }, [loadDeck])
+
+  useEffect(() => {
+    if (!tts.isSpeaking) {
+      setSpeakingWord(null)
+    }
+  }, [tts.isSpeaking])
+
+  const handleSpeakHotspotWord = (word: string): void => {
+    if (tts.isSpeaking && speakingWord === word) {
+      tts.stopSpeaking()
+      setSpeakingWord(null)
+      return
+    }
+    setSpeakingWord(word)
+    tts.speak(word, 'US', 1.0)
+  }
+
+  const handlePracticeHotspotWord = (word: string): void => {
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const wordRegex = new RegExp(`\\b${escaped}\\b`, 'i')
+    const matched = items.find((item) => wordRegex.test(item.sentence))
+    if (matched) {
+      onPracticeItem(matched.id)
+      return
+    }
+    onPracticeWord(word)
+  }
+
+  const handleResolveError = async (id: number): Promise<void> => {
+    if (resolvingErrorId !== null) return
+    setResolvingErrorId(id)
+    const res = await window.englishChecks.resolvePhonemeError({ id })
+    setResolvingErrorId(null)
+
+    if (res.ok) {
+      setErrors((prev) => prev.filter((err) => err.id !== id))
+    } else {
+      setStatusNotice({ type: 'error', text: res.error })
+    }
+  }
 
   const handleGenerateDrills = async (): Promise<void> => {
     if (isGenerating) return
@@ -122,7 +171,16 @@ export function ReviewDeckView({ language, onPracticeItem }: ReviewDeckViewProps
       )}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
-        <PhonemeHotspotsPanel errors={errors} t={t} />
+        <PhonemeHotspotsPanel
+          language={language}
+          errors={errors}
+          speakingWord={speakingWord}
+          resolvingErrorId={resolvingErrorId}
+          onSpeakWord={handleSpeakHotspotWord}
+          onPracticeWord={handlePracticeHotspotWord}
+          onResolveError={(id) => void handleResolveError(id)}
+          t={t}
+        />
         <PracticeQueuePanel
           queueSectionRef={queueSectionRef}
           displayedItems={displayedItems}

@@ -7,16 +7,22 @@ import {
   CheckGrammarRequestSchema,
   CompleteLessonActivityRequestSchema,
   DatabaseBackupPayloadSchema,
+  ExplainDictationRequestSchema,
+  ExplainDictationResponseSchema,
   ExportBackupRequestSchema,
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
   GetOfflineAudioRequestSchema,
   HasSeedAudioRequestSchema,
   LessonActivityRecordSchema,
+  MAX_AUDIO_PAYLOAD_BYTES,
   OfflineAudioClipSchema,
   PomodoroConfigSchema,
   PreparePhraseRequestSchema,
   PreparePhraseResponseSchema,
+  PrepareWordRequestSchema,
+  PrepareWordResponseSchema,
+  ResolvePhonemeErrorRequestSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
@@ -28,12 +34,17 @@ import {
 } from '../src/shared/ipc-contracts.ts'
 
 describe('IPC Zod Contracts', () => {
-  it('validates non-empty Uint8Array payloads and rejects empty or plain ArrayBuffer', () => {
+  it('validates non-empty Uint8Array payloads within max byte limit and rejects empty, oversized, or plain ArrayBuffer', () => {
     const valid = Uint8ArraySchema.safeParse(new Uint8Array([1, 2, 3]))
     assert.equal(valid.success, true)
 
     const empty = Uint8ArraySchema.safeParse(new Uint8Array([]))
     assert.equal(empty.success, false)
+
+    const oversized = Uint8ArraySchema.safeParse(
+      new Uint8Array(MAX_AUDIO_PAYLOAD_BYTES + 1)
+    )
+    assert.equal(oversized.success, false)
 
     const rawBuffer = Uint8ArraySchema.safeParse(new ArrayBuffer(8))
     assert.equal(rawBuffer.success, false)
@@ -444,5 +455,69 @@ describe('IPC Zod Contracts', () => {
 
     assert.equal(HasSeedAudioRequestSchema.safeParse({ text: '   ' }).success, false)
     assert.equal(HasSeedAudioRequestSchema.safeParse({ text: 'Hello world' }).success, true)
+  })
+
+  it('validates ResolvePhonemeErrorRequestSchema positive integer IDs', () => {
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 1 }).success, true)
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 0 }).success, false)
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: -3 }).success, false)
+    assert.equal(ResolvePhonemeErrorRequestSchema.safeParse({ id: 1.5 }).success, false)
+  })
+
+  it('validates PrepareWordRequestSchema and PrepareWordResponseSchema', () => {
+    assert.equal(
+      PrepareWordRequestSchema.safeParse({
+        word: 'schedule',
+        customContextPt: 'como substantivo (cronograma)'
+      }).success,
+      true
+    )
+    assert.equal(PrepareWordRequestSchema.safeParse({ word: '   ' }).success, false)
+    assert.equal(
+      PrepareWordRequestSchema.safeParse({ word: 'a'.repeat(61) }).success,
+      false
+    )
+
+    assert.equal(
+      PrepareWordResponseSchema.safeParse({
+        word: 'schedule',
+        ipa: '/ˈskɛdʒuːl/',
+        syllables: 'SCHED-ule',
+        partOfSpeech: 'noun / verb',
+        meaningPt: 'cronograma, agendar',
+        pronunciationTip: 'Evite adicionar um "i" antes de sc- e pronuncie /sk/ no início.',
+        exampleSentence: "Let's review the project schedule before Friday.",
+        exampleIpa: '/lɛts rɪˈvjuː ðə ˈprɑːdʒɛkt ˈskɛdʒuːl bɪˈfɔːr ˈfraɪdeɪ/',
+        exampleTranslationPt: 'Vamos revisar o cronograma do projeto antes de sexta-feira.',
+        category: 'Work & Tech'
+      }).success,
+      true
+    )
+  })
+
+  it('validates ExplainDictationRequestSchema and ExplainDictationResponseSchema', () => {
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: "I've thought through the schedule.",
+        userTranscript: 'I thought the schedule',
+        missingWords: ["I've", 'through'],
+        wrongWords: ['I']
+      }).success,
+      true
+    )
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: 'x',
+        userTranscript: ''
+      }).success,
+      false
+    )
+    assert.equal(
+      ExplainDictationResponseSchema.safeParse({
+        explanationPt: 'Em inglês falado, "I\'ve" costuma reduzir para um /v/ muito curto.',
+        listeningTipPt: 'Preste atenção à vibração rápida de /v/ antes de "thought".'
+      }).success,
+      true
+    )
   })
 })

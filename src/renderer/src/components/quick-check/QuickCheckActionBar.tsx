@@ -71,7 +71,8 @@ export function QuickCheckActionBar({
 
           <button
             type="button"
-            disabled={!hasAudioBytes || isRecording || isAnalyzing}
+            disabled={!phrase.trim() || !hasAudioBytes || isRecording || isAnalyzing}
+            title={hasAudioBytes && !phrase.trim() ? t.placeholderPron : undefined}
             onClick={onAnalyzePronunciation}
             className="flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-[11px] font-semibold text-on-primary-container transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >

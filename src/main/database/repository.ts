@@ -15,6 +15,7 @@ import {
   type PhonemeCategoryStats,
   type PhonemeError,
   type PracticeItem,
+  type ResolvePhonemeErrorRequest,
   type SaveCustomPhraseRequest,
   type SaveCustomPhraseResponse,
   type SaveSessionRequest,
@@ -708,13 +709,68 @@ export function updatePracticeReview(input: UpdatePracticeReviewRequest): Practi
   })
 }
 
+function normalizePhonemeWord(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
+    .toLowerCase()
+}
+
 export function getPhonemeErrors(): PhonemeError[] {
   const db = getDb()
-  return db
+  const rows = db
     .select()
     .from(phonemeErrors)
-    .orderBy(desc(phonemeErrors.occurrences), desc(phonemeErrors.updatedAt))
+    .orderBy(desc(phonemeErrors.updatedAt), desc(phonemeErrors.id))
     .all()
+
+  const grouped = new Map<string, PhonemeError>()
+  for (const row of rows) {
+    const key = normalizePhonemeWord(row.word) || row.word.toLowerCase()
+    const existing = grouped.get(key)
+    if (!existing) {
+      grouped.set(key, { ...row, word: key })
+    } else {
+      existing.occurrences += row.occurrences
+    }
+  }
+
+  return Array.from(grouped.values()).sort(
+    (a, b) =>
+      b.occurrences - a.occurrences || b.updatedAt.localeCompare(a.updatedAt)
+  )
+}
+
+export function resolvePhonemeError(
+  input: ResolvePhonemeErrorRequest
+): { deleted: boolean } {
+  const db = getDb()
+  const target = db
+    .select()
+    .from(phonemeErrors)
+    .where(eq(phonemeErrors.id, input.id))
+    .get()
+
+  if (!target) {
+    return { deleted: false }
+  }
+
+  const targetKey = normalizePhonemeWord(target.word)
+  const matchingIds = db
+    .select({ id: phonemeErrors.id, word: phonemeErrors.word })
+    .from(phonemeErrors)
+    .all()
+    .filter((row) =>
+      targetKey ? normalizePhonemeWord(row.word) === targetKey : row.id === input.id
+    )
+    .map((row) => row.id)
+
+  if (matchingIds.length === 0) {
+    return { deleted: false }
+  }
+
+  db.delete(phonemeErrors).where(inArray(phonemeErrors.id, matchingIds)).run()
+  return { deleted: true }
 }
 
 export function insertCustomPracticeItems(
@@ -813,23 +869,55 @@ export function upsertPhonemeErrors(
   const db = getDb()
   const now = new Date().toISOString()
 
-  for (const item of errors) {
-    db.insert(phonemeErrors)
-      .values({
-        word: item.word.toLowerCase(),
-        expectedSound: item.expectedSound,
-        userIssue: item.userIssue,
-        occurrences: 1,
-        updatedAt: now
-      })
-      .onConflictDoUpdate({
-        target: [phonemeErrors.word, phonemeErrors.expectedSound],
-        set: {
+  db.transaction((tx) => {
+    for (const item of errors) {
+      const normalizedWord = normalizePhonemeWord(item.word)
+      if (!normalizedWord) continue
+
+      const existingRows = tx
+        .select()
+        .from(phonemeErrors)
+        .where(eq(phonemeErrors.word, normalizedWord))
+        .orderBy(desc(phonemeErrors.updatedAt), desc(phonemeErrors.id))
+        .all()
+
+      if (existingRows.length === 0) {
+        tx.insert(phonemeErrors)
+          .values({
+            word: normalizedWord,
+            expectedSound: item.expectedSound,
+            userIssue: item.userIssue,
+            occurrences: 1,
+            updatedAt: now
+          })
+          .run()
+        continue
+      }
+
+      const [primary, ...duplicates] = existingRows
+      const totalOccurrences =
+        existingRows.reduce((sum, row) => sum + row.occurrences, 0) + 1
+
+      if (duplicates.length > 0) {
+        tx.delete(phonemeErrors)
+          .where(
+            inArray(
+              phonemeErrors.id,
+              duplicates.map((row) => row.id)
+            )
+          )
+          .run()
+      }
+
+      tx.update(phonemeErrors)
+        .set({
+          expectedSound: item.expectedSound,
           userIssue: item.userIssue,
-          occurrences: sql`${phonemeErrors.occurrences} + 1`,
+          occurrences: totalOccurrences,
           updatedAt: now
-        }
-      })
-      .run()
-  }
+        })
+        .where(eq(phonemeErrors.id, primary.id))
+        .run()
+    }
+  })
 }

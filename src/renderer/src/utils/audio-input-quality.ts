@@ -9,6 +9,8 @@ export interface AudioCaptureQuality {
 }
 
 export const MIN_CAPTURE_DURATION_MS = 450
+export const MAX_CAPTURE_DURATION_MS = 60_000
+export const MAX_RECORDED_PEAKS = 1_200
 export const SILENT_MAX_PEAK_THRESHOLD = 0.035
 export const QUIET_MAX_PEAK_THRESHOLD = 0.14
 export const ACTIVE_SAMPLE_THRESHOLD = 0.06

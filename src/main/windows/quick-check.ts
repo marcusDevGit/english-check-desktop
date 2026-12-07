@@ -1,5 +1,6 @@
-import { app, BrowserWindow, globalShortcut, screen } from 'electron'
+import { app, BrowserWindow, globalShortcut, screen, shell } from 'electron'
 import { join } from 'node:path'
+import { isAllowedExternalUrl } from '../ipc/security-guards'
 
 const OVERLAY_WIDTH = 560
 const OVERLAY_HEIGHT = 340
@@ -55,6 +56,13 @@ function getOrCreateQuickCheckWindow(): BrowserWindow {
     if (quickCheckWindow === win) {
       quickCheckWindow = null
     }
+  })
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url)
+    }
+    return { action: 'deny' }
   })
 
   const devUrl = process.env['ELECTRON_RENDERER_URL']

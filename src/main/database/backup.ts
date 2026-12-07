@@ -1,4 +1,3 @@
-import Database from 'better-sqlite3'
 import { sql } from 'drizzle-orm'
 import { BrowserWindow, dialog } from 'electron'
 import { copyFileSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -10,6 +9,10 @@ import {
   type DatabaseBackupPayload
 } from '../../shared/ipc-contracts'
 import { getAppLanguage } from '../services/settings-store'
+import {
+  stageSqliteBackupSnapshot,
+  validateSqliteBackupFile
+} from './backup-validation'
 import {
   closeDatabase,
   getDatabaseFilePath,
@@ -29,14 +32,6 @@ import {
 import { seedPracticeItems } from './seed'
 
 const MAX_JSON_BACKUP_BYTES = 50 * 1024 * 1024
-const REQUIRED_SQLITE_TABLES = [
-  'study_sessions',
-  'learning_tracks',
-  'lessons',
-  'lesson_activities',
-  'practice_items',
-  'phoneme_errors'
-] as const
 
 function getFocusedOrFirstWindow(): BrowserWindow | undefined {
   return BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
@@ -79,36 +74,6 @@ function buildJsonBackupPayload(): DatabaseBackupPayload {
 function removeWalSidecarFiles(dbPath: string): void {
   rmSync(`${dbPath}-wal`, { force: true })
   rmSync(`${dbPath}-shm`, { force: true })
-}
-
-function validateSqliteBackupFile(candidatePath: string, isPt: boolean): void {
-  const candidate = new Database(candidatePath, { readonly: true, fileMustExist: true })
-  try {
-    const integrity = candidate.pragma('quick_check', { simple: true })
-    if (integrity !== 'ok') {
-      throw new Error(
-        isPt
-          ? 'O arquivo SQLite selecionado falhou na verificação de integridade.'
-          : 'Selected SQLite file failed the integrity check.'
-      )
-    }
-
-    const tableRows = candidate
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
-      .all() as Array<{ name: string }>
-    const existingTables = new Set(tableRows.map((row) => row.name))
-
-    const missing = REQUIRED_SQLITE_TABLES.filter((table) => !existingTables.has(table))
-    if (missing.length > 0) {
-      throw new Error(
-        isPt
-          ? `Arquivo SQLite incompatível (tabelas ausentes: ${missing.join(', ')}).`
-          : `Incompatible SQLite backup (missing tables: ${missing.join(', ')}).`
-      )
-    }
-  } finally {
-    candidate.close()
-  }
 }
 
 function resetSqliteSequencesIfPresent(
@@ -168,23 +133,33 @@ async function restoreFromSqliteFile(
   validateSqliteBackupFile(candidatePath, isPt)
 
   const dbPath = getDatabaseFilePath()
+  const stagedPath = `${dbPath}.staged-restore.db`
   const rollbackPath = `${dbPath}.pre-restore.bak`
-  await getSqliteInstance().backup(rollbackPath)
+  let dbClosed = false
 
-  closeDatabase()
   try {
+    await stageSqliteBackupSnapshot(candidatePath, stagedPath)
+    validateSqliteBackupFile(stagedPath, isPt)
+    await getSqliteInstance().backup(rollbackPath)
+
+    closeDatabase()
+    dbClosed = true
     removeWalSidecarFiles(dbPath)
-    copyFileSync(candidatePath, dbPath)
+    copyFileSync(stagedPath, dbPath)
     initDatabase()
+    dbClosed = false
     seedPracticeItems()
     return countBackupRows(buildJsonBackupPayload())
   } catch (error) {
-    closeDatabase()
-    removeWalSidecarFiles(dbPath)
-    copyFileSync(rollbackPath, dbPath)
-    initDatabase()
+    if (dbClosed) {
+      closeDatabase()
+      removeWalSidecarFiles(dbPath)
+      copyFileSync(rollbackPath, dbPath)
+      initDatabase()
+    }
     throw error
   } finally {
+    rmSync(stagedPath, { force: true })
     rmSync(rollbackPath, { force: true })
   }
 }

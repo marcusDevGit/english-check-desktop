@@ -30,13 +30,20 @@ export type IpcResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string }
 
+export const MAX_AUDIO_PAYLOAD_BYTES = 10 * 1024 * 1024
+
 /**
  * Validates raw Uint8Array payloads across Chromium/Electron contextBridge realms.
  * Avoids `instanceof ArrayBuffer`, which can fail across isolated execution contexts.
  */
 export const Uint8ArraySchema = z.custom<Uint8Array>(
-  (value) => value instanceof Uint8Array && value.byteLength > 0,
-  { message: 'Audio payload must be a non-empty Uint8Array.' }
+  (value) =>
+    value instanceof Uint8Array &&
+    value.byteLength > 0 &&
+    value.byteLength <= MAX_AUDIO_PAYLOAD_BYTES,
+  {
+    message: `Audio payload must be a non-empty Uint8Array up to ${MAX_AUDIO_PAYLOAD_BYTES} bytes.`
+  }
 )
 
 export const AccentSchema = z.enum(['US', 'UK'])
@@ -282,6 +289,13 @@ export const PhonemeErrorSchema = z.object({
 })
 export type PhonemeError = z.infer<typeof PhonemeErrorSchema>
 
+export const ResolvePhonemeErrorRequestSchema = z.object({
+  id: z.number().int().positive()
+})
+export type ResolvePhonemeErrorRequest = z.infer<
+  typeof ResolvePhonemeErrorRequestSchema
+>
+
 export const PomodoroModeSchema = z.enum(['focus', 'short_break', 'long_break'])
 export type PomodoroMode = z.infer<typeof PomodoroModeSchema>
 
@@ -388,6 +402,40 @@ export const PreparePhraseResponseSchema = z.object({
 })
 export type PreparePhraseResponse = z.infer<typeof PreparePhraseResponseSchema>
 
+export const PrepareWordRequestSchema = z.object({
+  word: z.string().trim().min(1, 'Word is required').max(60, 'Word is too long'),
+  customContextPt: z.string().trim().max(180).optional()
+})
+export type PrepareWordRequest = z.infer<typeof PrepareWordRequestSchema>
+
+export const PrepareWordResponseSchema = z.object({
+  word: z.string().min(1),
+  ipa: z.string().min(1),
+  syllables: z.string().min(1),
+  partOfSpeech: z.string().min(1),
+  meaningPt: z.string().min(1),
+  pronunciationTip: z.string().min(1),
+  exampleSentence: z.string().min(1),
+  exampleIpa: z.string().min(1),
+  exampleTranslationPt: z.string().min(1),
+  category: z.string().min(1)
+})
+export type PrepareWordResponse = z.infer<typeof PrepareWordResponseSchema>
+
+export const ExplainDictationRequestSchema = z.object({
+  expectedSentence: z.string().trim().min(2).max(400),
+  userTranscript: z.string().trim().min(1).max(500),
+  missingWords: z.array(z.string().trim().min(1)).max(30).default([]),
+  wrongWords: z.array(z.string().trim().min(1)).max(30).default([])
+})
+export type ExplainDictationRequest = z.infer<typeof ExplainDictationRequestSchema>
+
+export const ExplainDictationResponseSchema = z.object({
+  explanationPt: z.string().min(1),
+  listeningTipPt: z.string().min(1)
+})
+export type ExplainDictationResponse = z.infer<typeof ExplainDictationResponseSchema>
+
 export const SaveCustomPhraseRequestSchema = z.object({
   sentence: z.string().trim().min(2).max(280),
   ipa: z.string().trim().min(1).max(400),
@@ -469,6 +517,12 @@ export interface EnglishChecksApi {
   preparePhrase: (
     payload: PreparePhraseRequest
   ) => Promise<IpcResult<PreparePhraseResponse>>
+  prepareWord: (
+    payload: PrepareWordRequest
+  ) => Promise<IpcResult<PrepareWordResponse>>
+  explainDictation: (
+    payload: ExplainDictationRequest
+  ) => Promise<IpcResult<ExplainDictationResponse>>
   getStats: () => Promise<IpcResult<StudyStats>>
   saveSession: (
     payload: SaveSessionRequest
@@ -488,6 +542,9 @@ export interface EnglishChecksApi {
     payload: UpdatePracticeReviewRequest
   ) => Promise<IpcResult<PracticeItem>>
   getPhonemeErrors: () => Promise<IpcResult<PhonemeError[]>>
+  resolvePhonemeError: (
+    payload: ResolvePhonemeErrorRequest
+  ) => Promise<IpcResult<{ deleted: boolean }>>
   exportDatabaseBackup: (
     payload: ExportBackupRequest
   ) => Promise<IpcResult<BackupActionResult>>

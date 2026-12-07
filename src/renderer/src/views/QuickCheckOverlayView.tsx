@@ -49,40 +49,61 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
     }
   }, [])
 
+  const handleCloseOverlay = useCallback(() => {
+    tts.stopSpeaking()
+    if (recorder.isRecording) {
+      recorder.stopRecording()
+    }
+    recorder.clearRecording()
+    setErrorMessage(null)
+    void window.englishChecks.hideQuickCheck()
+  }, [recorder, tts])
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        tts.stopSpeaking()
-        if (recorder.isRecording) {
-          recorder.stopRecording()
-        }
-        void window.englishChecks.hideQuickCheck()
+        handleCloseOverlay()
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [recorder, tts])
+  }, [handleCloseOverlay])
 
   const handleAnalyzePronunciation = useCallback(async () => {
-    if (!phrase.trim() || !recorder.audioBytes || !recorder.mimeType || isAnalyzing) return
+    if (
+      !phrase.trim() ||
+      !recorder.audioBytes ||
+      recorder.audioBytes.byteLength === 0 ||
+      !recorder.mimeType ||
+      isAnalyzing
+    ) {
+      return
+    }
 
     setIsAnalyzing(true)
     setErrorMessage(null)
-    const res = await window.englishChecks.analyzePronunciation({
-      audio: recorder.audioBytes,
-      mimeType: recorder.mimeType,
-      targetText: phrase.trim(),
-      accent,
-      durationSeconds: Math.max(1, Math.round(recorder.durationMs / 1000))
-    })
-    setIsAnalyzing(false)
+    try {
+      const res = await window.englishChecks.analyzePronunciation({
+        audio: recorder.audioBytes,
+        mimeType: recorder.mimeType,
+        targetText: phrase.trim(),
+        accent,
+        durationSeconds: Math.max(1, Math.round(recorder.durationMs / 1000))
+      })
 
-    if (res.ok) {
-      setPronunciationResult(res.data)
-    } else {
-      setErrorMessage(res.error)
+      if (res.ok) {
+        setPronunciationResult(res.data)
+      } else {
+        setErrorMessage(res.error)
+      }
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Unexpected pronunciation analysis error.'
+      )
+    } finally {
+      setIsAnalyzing(false)
     }
   }, [accent, isAnalyzing, phrase, recorder.audioBytes, recorder.durationMs, recorder.mimeType])
 
@@ -91,16 +112,23 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
 
     setIsAnalyzing(true)
     setErrorMessage(null)
-    const res = await window.englishChecks.checkGrammar({
-      text: phrase.trim(),
-      context: 'work_tech'
-    })
-    setIsAnalyzing(false)
+    try {
+      const res = await window.englishChecks.checkGrammar({
+        text: phrase.trim(),
+        context: 'work_tech'
+      })
 
-    if (res.ok) {
-      setGrammarResult(res.data)
-    } else {
-      setErrorMessage(res.error)
+      if (res.ok) {
+        setGrammarResult(res.data)
+      } else {
+        setErrorMessage(res.error)
+      }
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Unexpected grammar check error.'
+      )
+    } finally {
+      setIsAnalyzing(false)
     }
   }, [isAnalyzing, phrase])
 
@@ -109,6 +137,8 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
     setCopied(true)
     setTimeout(() => setCopied(false), 1400)
   }
+
+  const hasValidAudio = Boolean(recorder.audioBytes && recorder.audioBytes.byteLength > 0)
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-transparent p-1.5 select-none">
@@ -121,7 +151,7 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
             setErrorMessage(null)
           }}
           onToggleAccent={() => setAccent((prev) => (prev === 'US' ? 'UK' : 'US'))}
-          onClose={() => void window.englishChecks.hideQuickCheck()}
+          onClose={handleCloseOverlay}
           t={t}
         />
 
@@ -169,7 +199,7 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
           mode={mode}
           phrase={phrase}
           isRecording={recorder.isRecording}
-          hasAudioBytes={Boolean(recorder.audioBytes)}
+          hasAudioBytes={hasValidAudio}
           liveSamples={recorder.liveSamples}
           isAnalyzing={isAnalyzing}
           onToggleRecording={() => void recorder.toggleRecording()}
@@ -178,7 +208,7 @@ export function QuickCheckOverlayView({ language }: QuickCheckOverlayViewProps) 
           t={t}
         />
 
-        {mode === 'pronunciation' && !recorder.isRecording && Boolean(recorder.audioBytes) && (
+        {mode === 'pronunciation' && !recorder.isRecording && hasValidAudio && (
           <MicInputWarningBanner
             language={language}
             captureQuality={recorder.captureQuality}

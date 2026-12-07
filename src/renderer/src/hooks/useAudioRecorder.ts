@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AppLanguage } from '../../../shared/ipc-contracts'
+import {
+  MAX_AUDIO_PAYLOAD_BYTES,
+  type AppLanguage
+} from '../../../shared/ipc-contracts'
 import { getTranslations } from '../i18n/translations'
 import {
+  MAX_CAPTURE_DURATION_MS,
+  MAX_RECORDED_PEAKS,
   assessCapturedAudio,
   computeScaledTimeDomainPeak,
   type AudioCaptureQuality
@@ -80,6 +85,7 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   const streamRef = useRef<MediaStream | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const rafIdRef = useRef<number | null>(null)
+  const maxDurationTimerRef = useRef<number | null>(null)
   const isMonitoringRef = useRef(false)
   const chunksRef = useRef<Blob[]>([])
   const peaksBufferRef = useRef<number[]>([])
@@ -126,6 +132,10 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
   }, [refreshDevices])
 
   const cleanupAudioGraph = useCallback(() => {
+    if (maxDurationTimerRef.current !== null) {
+      window.clearTimeout(maxDurationTimerRef.current)
+      maxDurationTimerRef.current = null
+    }
     if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current)
       rafIdRef.current = null
@@ -300,7 +310,20 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
         const finalDuration = Math.max(0, Math.round(performance.now() - startTimeRef.current))
         const resolvedMime = recorder.mimeType || chosenMimeType || 'audio/webm'
         const blob = new Blob(chunksRef.current, { type: resolvedMime })
+        chunksRef.current = []
         const buffer = await blob.arrayBuffer()
+
+        if (buffer.byteLength > MAX_AUDIO_PAYLOAD_BYTES) {
+          setAudioBytes(null)
+          setMimeType(null)
+          setRecordedPeaks([])
+          setDurationMs(0)
+          setCaptureQuality(null)
+          setError(t.audioTooLargeError)
+          cleanupAudioGraph()
+          setIsRecording(false)
+          return
+        }
 
         if (objectUrlRef.current) {
           URL.revokeObjectURL(objectUrlRef.current)
@@ -318,6 +341,7 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
       }
 
       recorder.onerror = () => {
+        chunksRef.current = []
         setError(t.recordError)
         cleanupAudioGraph()
         setIsRecording(false)
@@ -327,15 +351,24 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
       recorder.start(100)
       setIsRecording(true)
 
+      maxDurationTimerRef.current = window.setTimeout(() => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          setError(t.maxDurationReached)
+          mediaRecorderRef.current.stop()
+        }
+      }, MAX_CAPTURE_DURATION_MS)
+
       let lastUiUpdate = 0
       const sampleFrame = (): void => {
         analyser.getByteTimeDomainData(timeData)
         const scaled = computeScaledTimeDomainPeak(timeData)
-        peaksBufferRef.current.push(scaled)
 
         const now = performance.now()
         if (now - lastUiUpdate >= 50) {
           lastUiUpdate = now
+          if (peaksBufferRef.current.length < MAX_RECORDED_PEAKS) {
+            peaksBufferRef.current.push(scaled)
+          }
           setInputLevel(scaled)
           setDurationMs(Math.round(now - startTimeRef.current))
           setLiveSamples((prev) => {
@@ -360,6 +393,8 @@ export function useAudioRecorder(language: AppLanguage = 'pt-BR'): UseAudioRecor
     isRecording,
     openAnalyserSession,
     stopMicMonitor,
+    t.audioTooLargeError,
+    t.maxDurationReached,
     t.micUnavailable,
     t.recordError
   ])
