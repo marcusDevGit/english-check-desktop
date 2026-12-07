@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Copy, Eraser, Sparkles } from 'lucide-react'
+import { AlertTriangle, BookmarkPlus, Check, Copy, Eraser, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import type {
   AppLanguage,
@@ -25,6 +25,8 @@ export function WritingCheckView({ language, onSessionRecorded }: WritingCheckVi
   const [result, setResult] = useState<CheckGrammarResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [savedPhraseIds, setSavedPhraseIds] = useState<Record<string, boolean>>({})
+  const tPhrasebook = getTranslations(language).phrasebook
 
   const handleCheck = useCallback(async () => {
     const trimmed = draft.trim()
@@ -61,6 +63,22 @@ export function WritingCheckView({ language, onSessionRecorded }: WritingCheckVi
     void navigator.clipboard.writeText(text)
     setCopiedId(id)
     setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500)
+  }
+
+  const saveToPhrasebook = async (
+    id: string,
+    phrase: string,
+    meaningPt?: string
+  ): Promise<void> => {
+    const res = await window.englishChecks.savePhrasebookItem({
+      phrase,
+      meaningPt: meaningPt ?? null,
+      tag: context,
+      source: 'writing_check'
+    })
+    if (res.ok) {
+      setSavedPhraseIds((prev) => ({ ...prev, [id]: true }))
+    }
   }
 
   const wordCount = draft.trim() ? draft.trim().split(/\s+/).length : 0
@@ -214,6 +232,29 @@ export function WritingCheckView({ language, onSessionRecorded }: WritingCheckVi
                       )}
                       <span>{copiedId === 'corrected' ? t.copied : t.copy}</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void saveToPhrasebook('corrected', result.correctedText)
+                      }
+                      title={tPhrasebook.saveShortcut}
+                      className={`flex items-center gap-1 rounded px-2 py-0.5 text-[10px] transition-colors ${
+                        savedPhraseIds['corrected']
+                          ? 'bg-secondary-container/25 text-secondary'
+                          : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-primary'
+                      }`}
+                    >
+                      {savedPhraseIds['corrected'] ? (
+                        <Check className="h-3 w-3" />
+                      ) : (
+                        <BookmarkPlus className="h-3 w-3" />
+                      )}
+                      <span>
+                        {savedPhraseIds['corrected']
+                          ? tPhrasebook.savedShort
+                          : tPhrasebook.saveShort}
+                      </span>
+                    </button>
                   </div>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-on-surface">
@@ -239,18 +280,38 @@ export function WritingCheckView({ language, onSessionRecorded }: WritingCheckVi
                           {alt.text}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => copyText(`alt-${idx}`, alt.text)}
-                        className="shrink-0 rounded p-1 text-outline hover:bg-surface-container hover:text-on-surface"
-                        title={t.copy}
-                      >
-                        {copiedId === `alt-${idx}` ? (
-                          <Check className="h-3.5 w-3.5 text-secondary" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void saveToPhrasebook(`alt-${idx}`, alt.text, alt.label)
+                          }
+                          className={`rounded p-1 transition-colors ${
+                            savedPhraseIds[`alt-${idx}`]
+                              ? 'text-secondary'
+                              : 'text-outline hover:bg-surface-container hover:text-primary'
+                          }`}
+                          title={tPhrasebook.saveShortcut}
+                        >
+                          {savedPhraseIds[`alt-${idx}`] ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <BookmarkPlus className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyText(`alt-${idx}`, alt.text)}
+                          className="rounded p-1 text-outline hover:bg-surface-container hover:text-on-surface"
+                          title={t.copy}
+                        >
+                          {copiedId === `alt-${idx}` ? (
+                            <Check className="h-3.5 w-3.5 text-secondary" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

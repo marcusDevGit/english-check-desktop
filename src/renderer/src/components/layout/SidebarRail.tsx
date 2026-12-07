@@ -1,4 +1,4 @@
-import { BarChart3, Compass, FileEdit, Layers, Mic, User } from 'lucide-react'
+import { BarChart3, Bookmark, Compass, FileEdit, Layers, Mic, User } from 'lucide-react'
 import type { AppLanguage } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
 
@@ -7,6 +7,7 @@ export type StudioView =
   | 'tracks'
   | 'writing-check'
   | 'review-deck'
+  | 'phrasebook'
   | 'progress-stats'
 
 interface SidebarRailProps {
@@ -27,6 +28,7 @@ export function SidebarRail({ activeView, language, onSelectView }: SidebarRailP
     { id: 'tracks', label: t.tracks, icon: Compass },
     { id: 'writing-check', label: t.writingCheck, icon: FileEdit },
     { id: 'review-deck', label: t.reviewDeck, icon: Layers },
+    { id: 'phrasebook', label: t.phrasebook, icon: Bookmark },
     { id: 'progress-stats', label: t.progressStats, icon: BarChart3 }
   ]
 

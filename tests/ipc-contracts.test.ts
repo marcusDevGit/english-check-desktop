@@ -7,6 +7,7 @@ import {
   CheckGrammarRequestSchema,
   CompleteLessonActivityRequestSchema,
   DatabaseBackupPayloadSchema,
+  DeleteSavedPhraseRequestSchema,
   ExplainDictationRequestSchema,
   ExplainDictationResponseSchema,
   ExportBackupRequestSchema,
@@ -27,6 +28,7 @@ import {
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
   SaveCustomPhraseRequestSchema,
+  SavePhrasebookItemRequestSchema,
   SettingsStatusSchema,
   TtsCacheStatsSchema,
   Uint8ArraySchema,
@@ -519,5 +521,18 @@ describe('IPC Zod Contracts', () => {
       }).success,
       true
     )
+  })
+
+  it('validates Phrasebook schemas with default tag and source', () => {
+    const parsed = SavePhrasebookItemRequestSchema.parse({
+      phrase: '  touch base  '
+    })
+    assert.equal(parsed.phrase, 'touch base')
+    assert.equal(parsed.tag, 'general')
+    assert.equal(parsed.source, 'manual')
+
+    assert.equal(SavePhrasebookItemRequestSchema.safeParse({ phrase: '   ' }).success, false)
+    assert.equal(DeleteSavedPhraseRequestSchema.safeParse({ id: 5 }).success, true)
+    assert.equal(DeleteSavedPhraseRequestSchema.safeParse({ id: 0 }).success, false)
   })
 })

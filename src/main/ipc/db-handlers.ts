@@ -1,10 +1,15 @@
+import { BrowserWindow, dialog } from 'electron'
+import { writeFileSync } from 'node:fs'
 import {
   CompleteLessonActivityRequestSchema,
+  DeleteSavedPhraseRequestSchema,
   ExportBackupRequestSchema,
+  ExportPhrasebookAnkiRequestSchema,
   GetTrackLessonsRequestSchema,
   IPC_CHANNELS,
   ResolvePhonemeErrorRequestSchema,
   SaveCustomPhraseRequestSchema,
+  SavePhrasebookItemRequestSchema,
   SaveSessionRequestSchema,
   UpdatePracticeReviewRequestSchema
 } from '../../shared/ipc-contracts'
@@ -14,16 +19,21 @@ import {
 } from '../database/backup'
 import {
   completeLessonActivity,
+  deleteSavedPhrase,
   getLearningTracksProgress,
   getPhonemeErrors,
   getPracticeItems,
+  getSavedPhrases,
   getStudyStats,
   getTrackLessons,
   resolvePhonemeError,
   saveCustomPracticePhrase,
+  savePhrasebookItem,
   saveStudySession,
   updatePracticeReview
 } from '../database/repository'
+import { formatAnkiCsv } from '../services/anki-csv'
+import { getAppLanguage } from '../services/settings-store'
 import { registerValidatedHandler } from './safe-handle'
 
 export function registerDbHandlers(): void {
@@ -75,6 +85,69 @@ export function registerDbHandlers(): void {
     IPC_CHANNELS.DB_RESOLVE_PHONEME_ERROR,
     ResolvePhonemeErrorRequestSchema,
     (input) => resolvePhonemeError(input)
+  )
+
+  registerValidatedHandler(IPC_CHANNELS.DB_GET_SAVED_PHRASES, null, () =>
+    getSavedPhrases()
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_SAVE_PHRASEBOOK_ITEM,
+    SavePhrasebookItemRequestSchema,
+    (input) => savePhrasebookItem(input)
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_DELETE_SAVED_PHRASE,
+    DeleteSavedPhraseRequestSchema,
+    (input) => deleteSavedPhrase(input)
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_EXPORT_PHRASEBOOK_ANKI,
+    ExportPhrasebookAnkiRequestSchema,
+    async (input) => {
+      const all = getSavedPhrases()
+      const filtered =
+        input.tag && input.tag !== 'all'
+          ? all.filter((item) => item.tag === input.tag)
+          : all
+
+      const isPt = getAppLanguage() === 'pt-BR'
+      if (filtered.length === 0) {
+        throw new Error(
+          isPt
+            ? 'Nenhuma expressão disponível para exportar.'
+            : 'No saved expressions available to export.'
+        )
+      }
+
+      const parentWindow =
+        BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
+      const dateTag = new Date().toISOString().slice(0, 10)
+      const saveOptions: Electron.SaveDialogOptions = {
+        title: isPt
+          ? 'Exportar Phrasebook para Anki (.csv)'
+          : 'Export Phrasebook for Anki (.csv)',
+        defaultPath: `english-checks-anki-${dateTag}.csv`,
+        filters: [{ name: 'Anki CSV', extensions: ['csv'] }]
+      }
+
+      const { canceled, filePath } = parentWindow
+        ? await dialog.showSaveDialog(parentWindow, saveOptions)
+        : await dialog.showSaveDialog(saveOptions)
+
+      if (canceled || !filePath) {
+        return { cancelled: true, filePath: null, exportedCount: 0 }
+      }
+
+      writeFileSync(filePath, formatAnkiCsv(filtered), 'utf-8')
+      return {
+        cancelled: false,
+        filePath,
+        exportedCount: filtered.length
+      }
+    }
   )
 
   registerValidatedHandler(

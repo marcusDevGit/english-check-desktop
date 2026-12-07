@@ -296,6 +296,68 @@ export type ResolvePhonemeErrorRequest = z.infer<
   typeof ResolvePhonemeErrorRequestSchema
 >
 
+export const PhrasebookSourceSchema = z.enum([
+  'manual',
+  'writing_check',
+  'cheat_sheet',
+  'phrase_mode',
+  'word_mode'
+])
+export type PhrasebookSource = z.infer<typeof PhrasebookSourceSchema>
+
+export const SavedPhraseSchema = z.object({
+  id: z.number().int(),
+  phrase: z.string(),
+  ipa: z.string().nullable(),
+  meaningPt: z.string().nullable(),
+  tag: z.string(),
+  source: PhrasebookSourceSchema,
+  createdAt: z.string()
+})
+export type SavedPhrase = z.infer<typeof SavedPhraseSchema>
+
+export const SavePhrasebookItemRequestSchema = z.object({
+  phrase: z.string().trim().min(1, 'Phrase is required').max(300),
+  ipa: z.string().trim().max(400).nullable().optional(),
+  meaningPt: z.string().trim().max(300).nullable().optional(),
+  tag: z.string().trim().min(1).max(40).default('general'),
+  source: PhrasebookSourceSchema.default('manual')
+})
+export type SavePhrasebookItemRequest = z.infer<
+  typeof SavePhrasebookItemRequestSchema
+>
+
+export const SavePhrasebookItemResponseSchema = z.object({
+  item: SavedPhraseSchema,
+  alreadyExists: z.boolean()
+})
+export type SavePhrasebookItemResponse = z.infer<
+  typeof SavePhrasebookItemResponseSchema
+>
+
+export const DeleteSavedPhraseRequestSchema = z.object({
+  id: z.number().int().positive()
+})
+export type DeleteSavedPhraseRequest = z.infer<
+  typeof DeleteSavedPhraseRequestSchema
+>
+
+export const ExportPhrasebookAnkiRequestSchema = z.object({
+  tag: z.string().trim().max(40).optional()
+})
+export type ExportPhrasebookAnkiRequest = z.infer<
+  typeof ExportPhrasebookAnkiRequestSchema
+>
+
+export const ExportPhrasebookAnkiResultSchema = z.object({
+  cancelled: z.boolean(),
+  filePath: z.string().nullable(),
+  exportedCount: z.number().int().nonnegative()
+})
+export type ExportPhrasebookAnkiResult = z.infer<
+  typeof ExportPhrasebookAnkiResultSchema
+>
+
 export const PomodoroModeSchema = z.enum(['focus', 'short_break', 'long_break'])
 export type PomodoroMode = z.infer<typeof PomodoroModeSchema>
 
@@ -545,6 +607,16 @@ export interface EnglishChecksApi {
   resolvePhonemeError: (
     payload: ResolvePhonemeErrorRequest
   ) => Promise<IpcResult<{ deleted: boolean }>>
+  getSavedPhrases: () => Promise<IpcResult<SavedPhrase[]>>
+  savePhrasebookItem: (
+    payload: SavePhrasebookItemRequest
+  ) => Promise<IpcResult<SavePhrasebookItemResponse>>
+  deleteSavedPhrase: (
+    payload: DeleteSavedPhraseRequest
+  ) => Promise<IpcResult<{ deleted: boolean }>>
+  exportPhrasebookAnki: (
+    payload?: ExportPhrasebookAnkiRequest
+  ) => Promise<IpcResult<ExportPhrasebookAnkiResult>>
   exportDatabaseBackup: (
     payload: ExportBackupRequest
   ) => Promise<IpcResult<BackupActionResult>>

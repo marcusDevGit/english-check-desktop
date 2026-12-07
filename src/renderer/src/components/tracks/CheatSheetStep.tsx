@@ -1,4 +1,5 @@
-import { ArrowRight, Volume2 } from 'lucide-react'
+import { ArrowRight, BookmarkPlus, Check, Volume2 } from 'lucide-react'
+import { useState } from 'react'
 import type { AppLanguage, CheatSheetItem } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
 
@@ -15,7 +16,23 @@ export function CheatSheetStep({
   onSpeak,
   onStartLesson
 }: CheatSheetStepProps) {
-  const t = getTranslations(language).tracks
+  const translations = getTranslations(language)
+  const t = translations.tracks
+  const tPhrasebook = translations.phrasebook
+  const [savedTerms, setSavedTerms] = useState<Record<string, boolean>>({})
+
+  const handleSaveCard = async (card: CheatSheetItem): Promise<void> => {
+    const res = await window.englishChecks.savePhrasebookItem({
+      phrase: card.term,
+      ipa: card.ipa,
+      meaningPt: card.meaningPt,
+      tag: 'vocabulary',
+      source: 'cheat_sheet'
+    })
+    if (res.ok) {
+      setSavedTerms((prev) => ({ ...prev, [card.term]: true }))
+    }
+  }
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
@@ -35,34 +52,56 @@ export function CheatSheetStep({
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {items.map((card) => (
-          <div
-            key={card.term}
-            className="flex flex-col justify-between gap-2 rounded-xl border border-surface-container-high bg-surface-container-lowest p-3.5"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-primary">{card.term}</span>
-                <button
-                  type="button"
-                  aria-label={`${t.listenNative}: ${card.term}`}
-                  onClick={() => onSpeak(`${card.term}. ${card.example}`)}
-                  className="flex items-center gap-1 rounded-md bg-surface-container px-2 py-1 text-[10px] font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
-                >
-                  <Volume2 className="h-3 w-3" />
-                  <span>{t.listenNative}</span>
-                </button>
+        {items.map((card) => {
+          const isSaved = Boolean(savedTerms[card.term])
+          return (
+            <div
+              key={card.term}
+              className="flex flex-col justify-between gap-2 rounded-xl border border-surface-container-high bg-surface-container-lowest p-3.5"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-primary">{card.term}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveCard(card)}
+                      title={tPhrasebook.saveShortcut}
+                      className={`flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium transition-colors ${
+                        isSaved
+                          ? 'bg-secondary-container/25 text-secondary'
+                          : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-primary'
+                      }`}
+                    >
+                      {isSaved ? (
+                        <Check className="h-3 w-3" />
+                      ) : (
+                        <BookmarkPlus className="h-3 w-3" />
+                      )}
+                      <span>{isSaved ? tPhrasebook.savedShort : tPhrasebook.saveShort}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`${t.listenNative}: ${card.term}`}
+                      onClick={() => onSpeak(`${card.term}. ${card.example}`)}
+                      className="flex items-center gap-1 rounded-md bg-surface-container px-2 py-1 text-[10px] font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
+                    >
+                      <Volume2 className="h-3 w-3" />
+                      <span>{t.listenNative}</span>
+                    </button>
+                  </div>
+                </div>
+                <p className="mt-0.5 font-mono text-[11px] text-outline">{card.ipa}</p>
+                <p className="mt-1.5 text-xs font-medium text-on-surface">
+                  {card.meaningPt}
+                </p>
               </div>
-              <p className="mt-0.5 font-mono text-[11px] text-outline">{card.ipa}</p>
-              <p className="mt-1.5 text-xs font-medium text-on-surface">
-                {card.meaningPt}
+              <p className="rounded-lg bg-surface-container/60 px-2.5 py-2 text-[11px] italic text-on-surface-variant">
+                “{card.example}”
               </p>
             </div>
-            <p className="rounded-lg bg-surface-container/60 px-2.5 py-2 text-[11px] italic text-on-surface-variant">
-              “{card.example}”
-            </p>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

@@ -15,13 +15,16 @@ import {
 } from '../../src/main/database/connection'
 import {
   completeLessonActivity,
+  deleteSavedPhrase,
   getLearningTracksProgress,
   getPhonemeErrors,
   getPracticeItems,
+  getSavedPhrases,
   getStudyStats,
   getTrackLessons,
   resolvePhonemeError,
   saveCustomPracticePhrase,
+  savePhrasebookItem,
   saveStudySession,
   updatePracticeReview,
   upsertPhonemeErrors
@@ -326,5 +329,34 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true })
     }
+  })
+
+  it('persists, deduplicates, lists, and deletes Phrasebook entries', () => {
+    const first = savePhrasebookItem({
+      phrase: '  Touch   base  ',
+      ipa: '/tʌtʃ beɪs/',
+      meaningPt: 'Fazer um alinhamento rápido',
+      tag: 'Work Tech',
+      source: 'writing_check'
+    })
+    assert.equal(first.alreadyExists, false)
+    assert.equal(first.item.phrase, 'Touch base')
+    assert.equal(first.item.tag, 'work_tech')
+
+    const duplicate = savePhrasebookItem({
+      phrase: 'touch base',
+      tag: 'meetings',
+      source: 'manual'
+    })
+    assert.equal(duplicate.alreadyExists, true)
+    assert.equal(duplicate.item.id, first.item.id)
+
+    const all = getSavedPhrases()
+    assert.equal(all.length, 1)
+    assert.equal(all[0]?.phrase, 'Touch base')
+
+    assert.deepEqual(deleteSavedPhrase({ id: first.item.id }), { deleted: true })
+    assert.equal(getSavedPhrases().length, 0)
+    assert.deepEqual(deleteSavedPhrase({ id: first.item.id }), { deleted: false })
   })
 })
