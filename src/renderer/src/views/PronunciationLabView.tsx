@@ -4,11 +4,13 @@ import type {
   AnalyzePronunciationResponse,
   AppLanguage,
   EvaluateRecallResponse,
+  ExplainDictationResponse,
   LearningTrackProgress,
   PracticeItem,
   PreparePhraseResponse,
   PrepareWordResponse
 } from '../../../shared/ipc-contracts'
+import { DictationStageCard } from '../components/lab/DictationStageCard'
 import { FeedbackPanel } from '../components/lab/FeedbackPanel'
 import { LabAlertBanners } from '../components/lab/LabAlertBanners'
 import { LabStatusFooter } from '../components/lab/LabStatusFooter'
@@ -25,6 +27,10 @@ import { useNativeCompare } from '../hooks/useNativeCompare'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
 import type { SupportedPlaybackRate } from '../utils/audio-playback-sequence'
+import {
+  evaluateDictation,
+  type DictationEvaluationResult
+} from '../utils/dictation-diff'
 
 interface PronunciationLabViewProps {
   language: AppLanguage
@@ -80,6 +86,14 @@ export function PronunciationLabView({
   const [saveWordNotice, setSaveWordNotice] = useState<'saved' | 'exists' | null>(null)
   const [isPreparingWord, setIsPreparingWord] = useState(false)
   const [isSavingWord, setIsSavingWord] = useState(false)
+  const [dictationInput, setDictationInput] = useState('')
+  const [dictationPlayCount, setDictationPlayCount] = useState(0)
+  const [dictationRevealed, setDictationRevealed] = useState(false)
+  const [dictationResult, setDictationResult] =
+    useState<DictationEvaluationResult | null>(null)
+  const [dictationAiExplanation, setDictationAiExplanation] =
+    useState<ExplainDictationResponse | null>(null)
+  const [isExplainingDictation, setIsExplainingDictation] = useState(false)
 
   const recorder = useAudioRecorder(language)
   const { toggleRecording, clearRecording, playRecording, stopPlayback } = recorder
@@ -250,8 +264,17 @@ export function PronunciationLabView({
         ? customWordItem
         : activeDrillItem
 
+  const resetDictationAttempt = useCallback(() => {
+    setDictationInput('')
+    setDictationPlayCount(0)
+    setDictationRevealed(false)
+    setDictationResult(null)
+    setDictationAiExplanation(null)
+    setAnalysisNotice(null)
+  }, [])
+
   useEffect(() => {
-    if (labMode !== 'drill' || !activeDrillItem) return
+    if ((labMode !== 'drill' && labMode !== 'dictation') || !activeDrillItem) return
     stopSpeaking()
     stopCompare()
     setIsLooping(false)
@@ -263,7 +286,8 @@ export function PronunciationLabView({
     setRecallResult(null)
     setAnalysisResult(null)
     setAnalysisNotice(null)
-  }, [activeDrillItem?.id, labMode, stopCompare, stopSpeaking])
+    resetDictationAttempt()
+  }, [activeDrillItem?.id, labMode, resetDictationAttempt, stopCompare, stopSpeaking])
 
   useEffect(() => {
     let cancelled = false
@@ -319,26 +343,31 @@ export function PronunciationLabView({
       setIsLooping(false)
       resetCurrentAttempt()
       setLabMode(nextMode)
-      if (nextMode === 'phrase' || nextMode === 'word') {
+      if (nextMode === 'phrase' || nextMode === 'word' || nextMode === 'dictation') {
         setAccent('US')
         setIsSentenceHidden(false)
       }
+      if (nextMode === 'dictation') {
+        resetDictationAttempt()
+      }
     },
-    [labMode, resetCurrentAttempt, tts]
+    [labMode, resetCurrentAttempt, resetDictationAttempt, tts]
   )
 
   const goToNextExercise = useCallback(() => {
-    if (labMode !== 'drill' || filteredItems.length <= 1) return
+    if ((labMode !== 'drill' && labMode !== 'dictation') || filteredItems.length <= 1) return
     resetCurrentAttempt()
+    resetDictationAttempt()
     setCurrentIndex((prev) => (prev + 1) % filteredItems.length)
-  }, [filteredItems.length, labMode, resetCurrentAttempt])
+  }, [filteredItems.length, labMode, resetCurrentAttempt, resetDictationAttempt])
 
   const shuffleExercise = useCallback(() => {
-    if (labMode !== 'drill' || filteredItems.length <= 1) return
+    if ((labMode !== 'drill' && labMode !== 'dictation') || filteredItems.length <= 1) return
     resetCurrentAttempt()
+    resetDictationAttempt()
     const nextIdx = Math.floor(Math.random() * filteredItems.length)
     setCurrentIndex(nextIdx === currentIndex ? (nextIdx + 1) % filteredItems.length : nextIdx)
-  }, [currentIndex, filteredItems.length, labMode, resetCurrentAttempt])
+  }, [currentIndex, filteredItems.length, labMode, resetCurrentAttempt, resetDictationAttempt])
 
   const handlePreparePhrase = useCallback(async () => {
     const trimmed = phraseInput.trim()
@@ -495,6 +524,64 @@ export function PronunciationLabView({
     },
     [resetCurrentAttempt, tts, wordPracticeTarget]
   )
+
+  const handleToggleDictationSpeak = useCallback(() => {
+    if (!activeDrillItem) return
+    stopCompare()
+    if (tts.isSpeaking) {
+      tts.stopSpeaking()
+      return
+    }
+    setDictationPlayCount((prev) => prev + 1)
+    tts.speak(activeDrillItem.sentence, 'US', playbackRate)
+  }, [activeDrillItem, playbackRate, stopCompare, tts])
+
+  const handleCheckDictation = useCallback(() => {
+    if (!activeDrillItem || !dictationInput.trim()) return
+    const evaluation = evaluateDictation(activeDrillItem.sentence, dictationInput)
+    setDictationResult(evaluation)
+    setDictationAiExplanation(null)
+    setAnalysisNotice(null)
+
+    if (activeDrillItem.id > 0) {
+      void window.englishChecks
+        .updatePracticeReview({
+          itemId: activeDrillItem.id,
+          score: evaluation.score
+        })
+        .then((res) => {
+          if (res.ok) {
+            void loadPracticeItems()
+            onSessionRecorded?.()
+          }
+        })
+        .catch(() => {
+          // Keep local evaluation visible even if persistence fails
+        })
+    }
+  }, [activeDrillItem, dictationInput, loadPracticeItems, onSessionRecorded])
+
+  const handleExplainDictationWithAi = useCallback(async () => {
+    if (!activeDrillItem || !dictationResult || isExplainingDictation) return
+    setIsExplainingDictation(true)
+    setAnalysisNotice(null)
+
+    try {
+      const res = await window.englishChecks.explainDictation({
+        expectedSentence: activeDrillItem.sentence,
+        userTranscript: dictationInput.trim(),
+        missingWords: dictationResult.missingWords,
+        wrongWords: dictationResult.wrongWords
+      })
+      if (res.ok) {
+        setDictationAiExplanation(res.data)
+      } else {
+        setAnalysisNotice(res.error)
+      }
+    } finally {
+      setIsExplainingDictation(false)
+    }
+  }, [activeDrillItem, dictationInput, dictationResult, isExplainingDictation])
 
   const handleAnalyze = useCallback(async () => {
     if (!currentItem || !recorder.audioBytes || !recorder.mimeType) return
@@ -653,80 +740,108 @@ export function PronunciationLabView({
         analysisNotice={analysisNotice}
       />
 
-      <SentenceFocusCard
-        language={language}
-        item={currentItem}
-        accent={accent}
-        playbackRate={playbackRate}
-        onChangePlaybackRate={setPlaybackRate}
-        isSpeaking={tts.isSpeaking}
-        isLoadingAudio={tts.isLoadingAudio}
-        isLooping={isLooping}
-        onToggleLoop={() => {
-          setIsLooping((prev) => {
-            const next = !prev
-            if (!next && tts.isSpeaking) {
-              tts.stopSpeaking()
-            }
-            return next
-          })
-        }}
-        onToggleSpeak={() => {
-          if (!currentItem) return
-          stopCompare()
-          if (tts.isSpeaking) {
-            tts.stopSpeaking()
-          } else {
-            tts.speak(currentItem.sentence, accent, playbackRate, { loop: isLooping })
-          }
-        }}
-        activeVoiceLabel={tts.activeVoiceLabel}
-        isSentenceHidden={isSentenceHidden}
-        onToggleHideSentence={() => setIsSentenceHidden((prev) => !prev)}
-        recallAnswer={recallAnswer}
-        onChangeRecallAnswer={setRecallAnswer}
-        isEvaluatingRecall={isEvaluatingRecall}
-        onEvaluateRecall={() => void handleEvaluateRecall()}
-        isRecording={recorder.isRecording}
-        isPlayingRecording={recorder.isPlayingRecording}
-        comparePhase={comparePhase}
-        liveSamples={recorder.liveSamples}
-        recordedPeaks={recorder.recordedPeaks}
-        durationMs={recorder.durationMs}
-        hasAudioBytes={Boolean(recorder.audioBytes)}
-        mimeType={recorder.mimeType}
-        captureQuality={recorder.captureQuality}
-        isAnalyzing={isAnalyzing}
-        onToggleRecording={() => void handleToggleRecording()}
-        onTogglePlayRecording={() => {
-          stopCompare()
-          if (recorder.isPlayingRecording) {
-            recorder.stopPlayback()
-          } else {
-            recorder.playRecording()
-          }
-        }}
-        onToggleCompare={() => {
-          if (!currentItem) return
-          setIsLooping(false)
-          toggleCompare(currentItem.sentence, accent, playbackRate)
-        }}
-        onRetry={resetCurrentAttempt}
-        onAnalyze={() => void handleAnalyze()}
-      />
+      {labMode === 'dictation' ? (
+        <DictationStageCard
+          language={language}
+          item={activeDrillItem}
+          playbackRate={playbackRate}
+          onChangePlaybackRate={setPlaybackRate}
+          isSpeaking={tts.isSpeaking}
+          isLoadingAudio={tts.isLoadingAudio}
+          playCount={dictationPlayCount}
+          activeVoiceLabel={tts.activeVoiceLabel}
+          transcriptInput={dictationInput}
+          onChangeTranscriptInput={setDictationInput}
+          isRevealed={dictationRevealed}
+          result={dictationResult}
+          aiExplanation={dictationAiExplanation}
+          isExplainingAi={isExplainingDictation}
+          onToggleSpeak={handleToggleDictationSpeak}
+          onSpeakWord={handleSpeakWord}
+          onCheckDictation={handleCheckDictation}
+          onRevealAnswer={() => setDictationRevealed(true)}
+          onRetry={resetDictationAttempt}
+          onExplainWithAi={() => void handleExplainDictationWithAi()}
+          onNextExercise={goToNextExercise}
+        />
+      ) : (
+        <>
+          <SentenceFocusCard
+            language={language}
+            item={currentItem}
+            accent={accent}
+            playbackRate={playbackRate}
+            onChangePlaybackRate={setPlaybackRate}
+            isSpeaking={tts.isSpeaking}
+            isLoadingAudio={tts.isLoadingAudio}
+            isLooping={isLooping}
+            onToggleLoop={() => {
+              setIsLooping((prev) => {
+                const next = !prev
+                if (!next && tts.isSpeaking) {
+                  tts.stopSpeaking()
+                }
+                return next
+              })
+            }}
+            onToggleSpeak={() => {
+              if (!currentItem) return
+              stopCompare()
+              if (tts.isSpeaking) {
+                tts.stopSpeaking()
+              } else {
+                tts.speak(currentItem.sentence, accent, playbackRate, { loop: isLooping })
+              }
+            }}
+            activeVoiceLabel={tts.activeVoiceLabel}
+            isSentenceHidden={isSentenceHidden}
+            onToggleHideSentence={() => setIsSentenceHidden((prev) => !prev)}
+            recallAnswer={recallAnswer}
+            onChangeRecallAnswer={setRecallAnswer}
+            isEvaluatingRecall={isEvaluatingRecall}
+            onEvaluateRecall={() => void handleEvaluateRecall()}
+            isRecording={recorder.isRecording}
+            isPlayingRecording={recorder.isPlayingRecording}
+            comparePhase={comparePhase}
+            liveSamples={recorder.liveSamples}
+            recordedPeaks={recorder.recordedPeaks}
+            durationMs={recorder.durationMs}
+            hasAudioBytes={Boolean(recorder.audioBytes)}
+            mimeType={recorder.mimeType}
+            captureQuality={recorder.captureQuality}
+            isAnalyzing={isAnalyzing}
+            onToggleRecording={() => void handleToggleRecording()}
+            onTogglePlayRecording={() => {
+              stopCompare()
+              if (recorder.isPlayingRecording) {
+                recorder.stopPlayback()
+              } else {
+                recorder.playRecording()
+              }
+            }}
+            onToggleCompare={() => {
+              if (!currentItem) return
+              setIsLooping(false)
+              toggleCompare(currentItem.sentence, accent, playbackRate)
+            }}
+            onRetry={resetCurrentAttempt}
+            onAnalyze={() => void handleAnalyze()}
+          />
 
-      <FeedbackPanel
-        language={language}
-        accent={accent}
-        category={currentItem?.category}
-        sentenceWords={sentenceWords}
-        isSentenceHidden={isSentenceHidden}
-        analysisResult={analysisResult}
-        recallResult={recallResult}
-        onSpeakWord={handleSpeakWord}
-        isSpeakingDisabled={recorder.isRecording}
-        onNextExercise={labMode === 'drill' ? goToNextExercise : undefined}
-      />
+          <FeedbackPanel
+            language={language}
+            accent={accent}
+            category={currentItem?.category}
+            sentenceWords={sentenceWords}
+            isSentenceHidden={isSentenceHidden}
+            analysisResult={analysisResult}
+            recallResult={recallResult}
+            onSpeakWord={handleSpeakWord}
+            isSpeakingDisabled={recorder.isRecording}
+            onNextExercise={labMode === 'drill' ? goToNextExercise : undefined}
+          />
+        </>
+      )}
 
       <LabStatusFooter drillsCount={items.length} t={t} />
     </div>

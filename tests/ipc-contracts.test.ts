@@ -7,6 +7,8 @@ import {
   CheckGrammarRequestSchema,
   CompleteLessonActivityRequestSchema,
   DatabaseBackupPayloadSchema,
+  ExplainDictationRequestSchema,
+  ExplainDictationResponseSchema,
   ExportBackupRequestSchema,
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
@@ -488,6 +490,32 @@ describe('IPC Zod Contracts', () => {
         exampleIpa: '/lɛts rɪˈvjuː ðə ˈprɑːdʒɛkt ˈskɛdʒuːl bɪˈfɔːr ˈfraɪdeɪ/',
         exampleTranslationPt: 'Vamos revisar o cronograma do projeto antes de sexta-feira.',
         category: 'Work & Tech'
+      }).success,
+      true
+    )
+  })
+
+  it('validates ExplainDictationRequestSchema and ExplainDictationResponseSchema', () => {
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: "I've thought through the schedule.",
+        userTranscript: 'I thought the schedule',
+        missingWords: ["I've", 'through'],
+        wrongWords: ['I']
+      }).success,
+      true
+    )
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: 'x',
+        userTranscript: ''
+      }).success,
+      false
+    )
+    assert.equal(
+      ExplainDictationResponseSchema.safeParse({
+        explanationPt: 'Em inglês falado, "I\'ve" costuma reduzir para um /v/ muito curto.',
+        listeningTipPt: 'Preste atenção à vibração rápida de /v/ antes de "thought".'
       }).success,
       true
     )

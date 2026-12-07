@@ -5,6 +5,7 @@ import {
   CheckGrammarResponseSchema,
   EvaluateOpenQaResponseSchema,
   EvaluateRecallResponseSchema,
+  ExplainDictationResponseSchema,
   GeneratedDrillsPayloadSchema,
   GeneratedLessonSchema,
   GeneratedTrackSchema,
@@ -20,6 +21,8 @@ import {
   type EvaluateOpenQaResponse,
   type EvaluateRecallRequest,
   type EvaluateRecallResponse,
+  type ExplainDictationRequest,
+  type ExplainDictationResponse,
   type GeminiModelInfo,
   type GenerateCustomTrackRequest,
   type GeneratedTrack,
@@ -607,4 +610,33 @@ Requirements:
     ...parsed,
     word: parsed.word.trim() || normalizedWord
   }
+}
+
+export async function explainDictationMistakes(
+  input: ExplainDictationRequest
+): Promise<ExplainDictationResponse> {
+  const responseSchema = z.toJSONSchema(ExplainDictationResponseSchema)
+  const missingList =
+    input.missingWords.length > 0 ? input.missingWords.join(', ') : 'none'
+  const wrongList =
+    input.wrongWords.length > 0 ? input.wrongWords.join(', ') : 'none'
+
+  const prompt = `You are a General American (US) English listening & connected-speech coach for Brazilian Portuguese (PT-BR) speakers.
+The user did a blind listening dictation drill (General US audio).
+
+Expected sentence: "${input.expectedSentence}"
+User transcript: "${input.userTranscript}"
+Missed/substituted expected words: ${missingList}
+Extra/wrong words typed: ${wrongList}
+
+Requirements (respond in Brazilian Portuguese, pt-BR):
+1. "explanationPt": 2-3 concise sentences explaining WHY the user likely misheard or missed those words in spoken General US English (focus on connected speech, contractions like 'd/'ve/'ll, weak forms like to/for/of/the, flap /ɾ/, elision of final -ed/-t/-d, or linking between words).
+2. "listeningTipPt": 1 short actionable listening cue in pt-BR for the next time they replay this sentence.`
+
+  return generateStructuredJson({
+    contents: prompt,
+    temperature: 0.25,
+    responseJsonSchema: responseSchema,
+    schema: ExplainDictationResponseSchema
+  })
 }

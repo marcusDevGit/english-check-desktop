@@ -3,6 +3,7 @@ import {
   CheckGrammarRequestSchema,
   EvaluateOpenQaRequestSchema,
   EvaluateRecallRequestSchema,
+  ExplainDictationRequestSchema,
   GenerateCustomTrackRequestSchema,
   GenerateDrillsRequestSchema,
   IPC_CHANNELS,
@@ -25,6 +26,7 @@ import {
   evaluateActiveRecall,
   evaluateOpenQa,
   evaluateRoleplayTurn,
+  explainDictationMistakes,
   generateCustomDrills,
   generateCustomTrackFromContent,
   preparePhraseForPractice,
@@ -155,5 +157,11 @@ export function registerAiHandlers(): void {
     IPC_CHANNELS.AI_PREPARE_WORD,
     PrepareWordRequestSchema,
     (input) => prepareWordForPractice(input)
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.AI_EXPLAIN_DICTATION,
+    ExplainDictationRequestSchema,
+    (input) => explainDictationMistakes(input)
   )
 }

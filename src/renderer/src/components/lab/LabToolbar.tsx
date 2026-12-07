@@ -1,6 +1,7 @@
 import {
   Activity,
   BookOpen,
+  Headphones,
   MessageSquarePlus,
   Mic,
   RefreshCw,
@@ -14,7 +15,7 @@ import type {
 import type { AudioInputDevice } from '../../hooks/useAudioRecorder'
 import { getTranslations } from '../../i18n/translations'
 
-export type LabMode = 'drill' | 'phrase' | 'word'
+export type LabMode = 'drill' | 'phrase' | 'word' | 'dictation'
 
 const VU_THRESHOLDS = [0.05, 0.16, 0.3, 0.5, 0.72] as const
 
@@ -79,7 +80,7 @@ export function LabToolbar({
     <section className="relative z-10 flex w-full items-center justify-between gap-2.5 rounded-xl border border-surface-container-high bg-surface-container-low/95 px-2.5 py-1.5 text-xs shadow-md backdrop-blur-md">
       <div className="flex shrink-0 items-center gap-2">
         <div className="flex items-center rounded-lg bg-surface-container-lowest p-0.5">
-          {(['drill', 'phrase', 'word'] as const).map((mode) => {
+          {(['drill', 'phrase', 'word', 'dictation'] as const).map((mode) => {
             const active = labMode === mode
             return (
               <button
@@ -94,12 +95,15 @@ export function LabToolbar({
               >
                 {mode === 'phrase' && <MessageSquarePlus className="h-3 w-3" />}
                 {mode === 'word' && <BookOpen className="h-3 w-3" />}
+                {mode === 'dictation' && <Headphones className="h-3 w-3" />}
                 <span>
                   {mode === 'drill'
                     ? t.modeDrill
                     : mode === 'phrase'
                       ? t.modePhrase
-                      : t.modeWord}
+                      : mode === 'word'
+                        ? t.modeWord
+                        : t.modeDictation}
                 </span>
               </button>
             )
@@ -209,7 +213,7 @@ export function LabToolbar({
         </div>
       </div>
 
-      {labMode === 'drill' && (
+      {(labMode === 'drill' || labMode === 'dictation') && (
         <>
           <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
             {tracks.length > 0 && (

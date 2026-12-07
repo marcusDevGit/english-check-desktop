@@ -422,6 +422,20 @@ export const PrepareWordResponseSchema = z.object({
 })
 export type PrepareWordResponse = z.infer<typeof PrepareWordResponseSchema>
 
+export const ExplainDictationRequestSchema = z.object({
+  expectedSentence: z.string().trim().min(2).max(400),
+  userTranscript: z.string().trim().min(1).max(500),
+  missingWords: z.array(z.string().trim().min(1)).max(30).default([]),
+  wrongWords: z.array(z.string().trim().min(1)).max(30).default([])
+})
+export type ExplainDictationRequest = z.infer<typeof ExplainDictationRequestSchema>
+
+export const ExplainDictationResponseSchema = z.object({
+  explanationPt: z.string().min(1),
+  listeningTipPt: z.string().min(1)
+})
+export type ExplainDictationResponse = z.infer<typeof ExplainDictationResponseSchema>
+
 export const SaveCustomPhraseRequestSchema = z.object({
   sentence: z.string().trim().min(2).max(280),
   ipa: z.string().trim().min(1).max(400),
@@ -506,6 +520,9 @@ export interface EnglishChecksApi {
   prepareWord: (
     payload: PrepareWordRequest
   ) => Promise<IpcResult<PrepareWordResponse>>
+  explainDictation: (
+    payload: ExplainDictationRequest
+  ) => Promise<IpcResult<ExplainDictationResponse>>
   getStats: () => Promise<IpcResult<StudyStats>>
   saveSession: (
     payload: SaveSessionRequest

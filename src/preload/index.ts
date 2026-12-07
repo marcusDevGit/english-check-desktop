@@ -35,6 +35,9 @@ const englishChecksApi: EnglishChecksApi = {
   prepareWord: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_PREPARE_WORD, payload),
 
+  explainDictation: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AI_EXPLAIN_DICTATION, payload),
+
   getStats: () => ipcRenderer.invoke(IPC_CHANNELS.DB_GET_STATS),
 
   saveSession: (payload) =>

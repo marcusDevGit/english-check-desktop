@@ -192,6 +192,22 @@ export interface Translations {
     modeDrill: string
     modePhrase: string
     modeWord: string
+    modeDictation: string
+    dictationBadge: string
+    dictationPlaySingular: string
+    dictationPlayPlural: string
+    dictationListenUs: string
+    dictationBlindHint: string
+    dictationInputLabel: string
+    dictationPlaceholder: string
+    dictationCheckBtn: string
+    dictationWordsMatched: string
+    dictationExactMatch: string
+    dictationExplainAi: string
+    dictationExplainingAi: string
+    dictationAiTitle: string
+    dictationLegendMissing: string
+    dictationLegendExtra: string
     wordInputPlaceholder: string
     wordContextPlaceholder: string
     wordReadyHint: string
@@ -622,6 +638,22 @@ const PT_BR: Translations = {
     modeDrill: 'Drills',
     modePhrase: 'Modo Frase',
     modeWord: 'Modo Palavra',
+    modeDictation: 'Ditado',
+    dictationBadge: 'Listening Blind Drill (US)',
+    dictationPlaySingular: 'reprodução',
+    dictationPlayPlural: 'reproduções',
+    dictationListenUs: 'Ouvir Áudio (US)',
+    dictationBlindHint: 'Ouça sem ler o texto e transcreva exatamente o que escutar.',
+    dictationInputLabel: 'Sua transcrição em inglês',
+    dictationPlaceholder: 'Digite exatamente o que você ouviu e pressione Enter...',
+    dictationCheckBtn: 'Verificar Ditado',
+    dictationWordsMatched: 'palavras corretas',
+    dictationExactMatch: 'Transcrição perfeita!',
+    dictationExplainAi: 'Explicar erros com IA',
+    dictationExplainingAi: 'Explicando...',
+    dictationAiTitle: 'Análise de Connected Speech (IA)',
+    dictationLegendMissing: 'Faltou / Esperada',
+    dictationLegendExtra: 'Extra / Troca',
     wordInputPlaceholder: 'Digite uma palavra em inglês (ex.: schedule, throughout, subtle)...',
     wordContextPlaceholder: 'Contexto/sentido em PT-BR (opcional, ex.: "como verbo")...',
     wordReadyHint: 'Prepare a palavra para ver IPA (US), sílaba tônica, exemplo em frase e áudio sob demanda.',
@@ -1062,6 +1094,22 @@ const EN: Translations = {
     modeDrill: 'Drills',
     modePhrase: 'Phrase Mode',
     modeWord: 'Word Mode',
+    modeDictation: 'Dictation',
+    dictationBadge: 'Listening Blind Drill (US)',
+    dictationPlaySingular: 'play',
+    dictationPlayPlural: 'plays',
+    dictationListenUs: 'Listen Audio (US)',
+    dictationBlindHint: 'Listen without reading and transcribe exactly what you hear.',
+    dictationInputLabel: 'Your English transcript',
+    dictationPlaceholder: 'Type exactly what you heard and press Enter...',
+    dictationCheckBtn: 'Check Dictation',
+    dictationWordsMatched: 'words matched',
+    dictationExactMatch: 'Exact match!',
+    dictationExplainAi: 'Explain mistakes with AI',
+    dictationExplainingAi: 'Explaining...',
+    dictationAiTitle: 'Connected Speech Analysis (AI)',
+    dictationLegendMissing: 'Missing / Expected',
+    dictationLegendExtra: 'Extra / Substituted',
     wordInputPlaceholder: 'Type an English word (e.g., schedule, throughout, subtle)...',
     wordContextPlaceholder: 'Meaning/context note in PT-BR (optional, e.g., "as a verb")...',
     wordReadyHint: 'Prepare a word to get General US IPA, stressed syllable, example sentence, and audio.',
