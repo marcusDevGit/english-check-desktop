@@ -9,7 +9,8 @@ import {
   IPC_CHANNELS,
   PreparePhraseRequestSchema,
   PrepareWordRequestSchema,
-  RoleplayTurnRequestSchema
+  RoleplayTurnRequestSchema,
+  SummarizeRoleplayRequestSchema
 } from '../../shared/ipc-contracts'
 import {
   getLearningTracksProgress,
@@ -30,7 +31,8 @@ import {
   generateCustomDrills,
   generateCustomTrackFromContent,
   preparePhraseForPractice,
-  prepareWordForPractice
+  prepareWordForPractice,
+  summarizeRoleplaySession
 } from '../services/ai-evaluator'
 import { registerValidatedHandler } from './safe-handle'
 
@@ -163,5 +165,22 @@ export function registerAiHandlers(): void {
     IPC_CHANNELS.AI_EXPLAIN_DICTATION,
     ExplainDictationRequestSchema,
     (input) => explainDictationMistakes(input)
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.AI_SUMMARIZE_ROLEPLAY,
+    SummarizeRoleplayRequestSchema,
+    async (input) => {
+      const report = await summarizeRoleplaySession(input)
+      saveStudySession({
+        type: 'pronunciation',
+        durationSeconds: Math.max(15, input.durationSeconds),
+        score: Math.round(report.overallScore)
+      })
+      if (report.flaggedPhonemes.length > 0) {
+        upsertPhonemeErrors(report.flaggedPhonemes)
+      }
+      return report
+    }
   )
 }

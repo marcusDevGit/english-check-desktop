@@ -7,6 +7,7 @@ import {
   type CompleteLessonActivityRequest,
   type CompleteLessonActivityResponse,
   type DailyStudyPoint,
+  type DeleteSavedPhraseRequest,
   type GeneratedTrack,
   type GetTrackLessonsRequest,
   type LearningTrackProgress,
@@ -18,7 +19,10 @@ import {
   type ResolvePhonemeErrorRequest,
   type SaveCustomPhraseRequest,
   type SaveCustomPhraseResponse,
+  type SavePhrasebookItemRequest,
+  type SavePhrasebookItemResponse,
   type SaveSessionRequest,
+  type SavedPhrase,
   type StudySession,
   type StudyStats,
   type TrackSourceType,
@@ -33,6 +37,7 @@ import {
   lessons,
   phonemeErrors,
   practiceItems,
+  savedPhrases,
   studySessions
 } from './schema'
 
@@ -920,4 +925,97 @@ export function upsertPhonemeErrors(
         .run()
     }
   })
+}
+
+function normalizePhrasebookKey(raw: string): string {
+  return raw.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+function normalizePhrasebookTag(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9_-]/g, '')
+  return cleaned || 'general'
+}
+
+export function getSavedPhrases(): SavedPhrase[] {
+  const db = getDb()
+  return db
+    .select({
+      id: savedPhrases.id,
+      phrase: savedPhrases.phrase,
+      ipa: savedPhrases.ipa,
+      meaningPt: savedPhrases.meaningPt,
+      tag: savedPhrases.tag,
+      source: savedPhrases.source,
+      createdAt: savedPhrases.createdAt
+    })
+    .from(savedPhrases)
+    .orderBy(desc(savedPhrases.createdAt), desc(savedPhrases.id))
+    .all()
+}
+
+export function savePhrasebookItem(
+  input: SavePhrasebookItemRequest
+): SavePhrasebookItemResponse {
+  const db = getDb()
+  const cleanedPhrase = input.phrase.trim().replace(/\s+/g, ' ')
+  const normalizedKey = normalizePhrasebookKey(cleanedPhrase)
+  const normalizedTag = normalizePhrasebookTag(input.tag)
+
+  const existing = db
+    .select({
+      id: savedPhrases.id,
+      phrase: savedPhrases.phrase,
+      ipa: savedPhrases.ipa,
+      meaningPt: savedPhrases.meaningPt,
+      tag: savedPhrases.tag,
+      source: savedPhrases.source,
+      createdAt: savedPhrases.createdAt
+    })
+    .from(savedPhrases)
+    .where(eq(savedPhrases.normalizedPhrase, normalizedKey))
+    .get()
+
+  if (existing) {
+    return { item: existing, alreadyExists: true }
+  }
+
+  const inserted = db
+    .insert(savedPhrases)
+    .values({
+      phrase: cleanedPhrase,
+      normalizedPhrase: normalizedKey,
+      ipa: input.ipa?.trim() || null,
+      meaningPt: input.meaningPt?.trim() || null,
+      tag: normalizedTag,
+      source: input.source,
+      createdAt: new Date().toISOString()
+    })
+    .returning({
+      id: savedPhrases.id,
+      phrase: savedPhrases.phrase,
+      ipa: savedPhrases.ipa,
+      meaningPt: savedPhrases.meaningPt,
+      tag: savedPhrases.tag,
+      source: savedPhrases.source,
+      createdAt: savedPhrases.createdAt
+    })
+    .get()
+
+  return { item: inserted, alreadyExists: false }
+}
+
+export function deleteSavedPhrase(
+  input: DeleteSavedPhraseRequest
+): { deleted: boolean } {
+  const db = getDb()
+  const deleted = db
+    .delete(savedPhrases)
+    .where(eq(savedPhrases.id, input.id))
+    .returning({ id: savedPhrases.id })
+    .get()
+  return { deleted: Boolean(deleted) }
 }

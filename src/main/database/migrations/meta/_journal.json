@@ -36,6 +36,13 @@
       "when": 1796167200000,
       "tag": "0004_fsrs_practice_items",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796678400000,
+      "tag": "0005_saved_phrases",
+      "breakpoints": true
     }
   ]
 }

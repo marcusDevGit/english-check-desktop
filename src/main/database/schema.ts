@@ -133,3 +133,27 @@ export const phonemeErrors = sqliteTable(
     uniqueIndex('phoneme_errors_word_sound_idx').on(table.word, table.expectedSound)
   ]
 )
+
+export const savedPhrases = sqliteTable(
+  'saved_phrases',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    phrase: text('phrase').notNull(),
+    normalizedPhrase: text('normalized_phrase').notNull(),
+    ipa: text('ipa'),
+    meaningPt: text('meaning_pt'),
+    tag: text('tag').notNull().default('general'),
+    source: text('source', {
+      enum: ['manual', 'writing_check', 'cheat_sheet', 'phrase_mode', 'word_mode']
+    })
+      .notNull()
+      .default('manual'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString())
+  },
+  (table) => [
+    uniqueIndex('saved_phrases_normalized_idx').on(table.normalizedPhrase),
+    index('saved_phrases_tag_idx').on(table.tag)
+  ]
+)

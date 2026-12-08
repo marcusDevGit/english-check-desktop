@@ -8,10 +8,12 @@ import { SidebarRail, type StudioView } from './components/layout/SidebarRail'
 import { TitleBar } from './components/layout/TitleBar'
 import { PomodoroModal } from './components/pomodoro/PomodoroModal'
 import { SettingsModal } from './components/settings/SettingsModal'
+import { PhrasebookView } from './views/PhrasebookView'
 import { ProgressStatsView } from './views/ProgressStatsView'
 import { PronunciationLabView } from './views/PronunciationLabView'
 import { QuickCheckOverlayView } from './views/QuickCheckOverlayView'
 import { ReviewDeckView } from './views/ReviewDeckView'
+import { RoleplaySimulatorView } from './views/RoleplaySimulatorView'
 import { TracksView } from './views/TracksView'
 import { WritingCheckView } from './views/WritingCheckView'
 
@@ -227,6 +229,13 @@ export default function App() {
             />
           )}
 
+          {activeView === 'roleplay-simulator' && (
+            <RoleplaySimulatorView
+              language={language}
+              onSessionRecorded={refreshStreak}
+            />
+          )}
+
           {activeView === 'writing-check' && (
             <WritingCheckView
               language={language}
@@ -239,6 +248,13 @@ export default function App() {
               language={language}
               onPracticeItem={handlePracticeFromDeck}
               onPracticeWord={handlePracticeWordFromDeck}
+            />
+          )}
+
+          {activeView === 'phrasebook' && (
+            <PhrasebookView
+              language={language}
+              onPracticePhrase={handlePracticeWordFromDeck}
             />
           )}
 

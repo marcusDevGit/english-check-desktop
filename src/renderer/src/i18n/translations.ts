@@ -8,8 +8,10 @@ export interface Translations {
   nav: {
     pronunciationLab: string
     tracks: string
+    roleplay: string
     writingCheck: string
     reviewDeck: string
+    phrasebook: string
     progressStats: string
     quickCheck: string
     studioTag: string
@@ -296,6 +298,65 @@ export interface Translations {
       relearning: string
     }
   }
+  phrasebook: {
+    title: string
+    countSuffix: string
+    addPhraseBtn: string
+    cancelAdd: string
+    exportAnki: string
+    exportingAnki: string
+    exportedAnkiMsg: string
+    refresh: string
+    newPhrasePlaceholder: string
+    newMeaningPlaceholder: string
+    tagLabel: string
+    saveBtn: string
+    savedMsg: string
+    alreadySavedMsg: string
+    searchPlaceholder: string
+    allTags: string
+    emptyTitle: string
+    emptyHint: string
+    noMatchesTitle: string
+    noMatchesHint: string
+    listenUs: string
+    practiceInLab: string
+    deleteTitle: string
+    saveShortcut: string
+    saveShort: string
+    savedShort: string
+    sources: {
+      manual: string
+      writing_check: string
+      cheat_sheet: string
+      phrase_mode: string
+      word_mode: string
+    }
+  }
+  roleplay: {
+    title: string
+    autoSpeakUs: string
+    backToScenarios: string
+    startScenario: string
+    customTitle: string
+    customPersonaPlaceholder: string
+    customScenarioPlaceholder: string
+    customObjectivesPlaceholder: string
+    startCustom: string
+    generatingReport: string
+    needOneTurn: string
+    turnError: string
+    summaryError: string
+    reportTitle: string
+    repeatScenario: string
+    newScenario: string
+    naturalExpressionsTitle: string
+    grammarHighlightsTitle: string
+    noGrammarIssues: string
+    flaggedPhonemesTitle: string
+    flaggedPhonemesHint: string
+    listenUs: string
+  }
   stats: {
     title: string
     subtitle: string
@@ -454,8 +515,10 @@ const PT_BR: Translations = {
   nav: {
     pronunciationLab: 'Pronúncia',
     tracks: 'Trilhas',
+    roleplay: 'Roleplay',
     writingCheck: 'Escrita',
     reviewDeck: 'Revisão',
+    phrasebook: 'Phrasebook',
     progressStats: 'Progresso',
     quickCheck: 'Quick Check',
     studioTag: 'Estúdio PT-BR → EN'
@@ -747,6 +810,66 @@ const PT_BR: Translations = {
       relearning: 'Reaprendendo'
     }
   },
+  phrasebook: {
+    title: 'Phrasebook Pessoal',
+    countSuffix: 'expressões',
+    addPhraseBtn: 'Nova Expressão',
+    cancelAdd: 'Cancelar',
+    exportAnki: 'Exportar Anki (.csv)',
+    exportingAnki: 'Exportando...',
+    exportedAnkiMsg: 'expressões exportadas para CSV compatível com Anki!',
+    refresh: 'Atualizar',
+    newPhrasePlaceholder: 'Expressão ou frase em inglês (ex.: touch base, wrap up)...',
+    newMeaningPlaceholder: 'Significado ou contexto em PT-BR (opcional)...',
+    tagLabel: 'Tag da expressão',
+    saveBtn: 'Salvar',
+    savedMsg: 'Expressão salva no Phrasebook!',
+    alreadySavedMsg: 'Esta expressão já está salva no seu Phrasebook.',
+    searchPlaceholder: 'Buscar por expressão, tradução, IPA ou tag...',
+    allTags: 'Todas',
+    emptyTitle: 'Seu Phrasebook ainda está vazio',
+    emptyHint:
+      'Adicione expressões manualmente acima ou clique em "Salvar" no Writing Check e nos Cheat Sheets das trilhas.',
+    noMatchesTitle: 'Nenhuma expressão encontrada',
+    noMatchesHint: 'Tente limpar a busca ou selecionar outra tag.',
+    listenUs: 'Ouvir US',
+    practiceInLab: 'Praticar',
+    deleteTitle: 'Remover do Phrasebook',
+    saveShortcut: 'Salvar no Phrasebook',
+    saveShort: 'Salvar',
+    savedShort: 'Salvo',
+    sources: {
+      manual: 'Manual',
+      writing_check: 'Escrita',
+      cheat_sheet: 'Trilha',
+      phrase_mode: 'Modo Frase',
+      word_mode: 'Modo Palavra'
+    }
+  },
+  roleplay: {
+    title: 'Simulador de Conversação (General US)',
+    autoSpeakUs: 'Auto-falar US',
+    backToScenarios: 'Cenários',
+    startScenario: 'Iniciar Simulação',
+    customTitle: 'Criar Cenário Personalizado',
+    customPersonaPlaceholder: 'Interlocutor (ex.: Tech Recruiter nos EUA)...',
+    customScenarioPlaceholder: 'Situação (ex.: Explicar arquitetura do meu projeto)...',
+    customObjectivesPlaceholder: 'Objetivos separados por ; (opcional)...',
+    startCustom: 'Iniciar',
+    generatingReport: 'Gerando relatório final da conversa...',
+    needOneTurn: 'Envie pelo menos uma resposta antes de encerrar e gerar o relatório.',
+    turnError: 'Erro ao processar turno da conversa.',
+    summaryError: 'Erro ao gerar relatório final.',
+    reportTitle: 'Relatório Final da Simulação',
+    repeatScenario: 'Repetir Cenário',
+    newScenario: 'Outros Cenários',
+    naturalExpressionsTitle: 'Expressões Naturais Recomendadas',
+    grammarHighlightsTitle: 'Destaques de Gramática & Fluência',
+    noGrammarIssues: 'Excelente! Nenhum erro gramatical relevante encontrado.',
+    flaggedPhonemesTitle: 'Pontos Fonéticos Registrados',
+    flaggedPhonemesHint: 'Adicionados automaticamente ao painel Erros Recorrentes de Pronúncia.',
+    listenUs: 'Ouvir US'
+  },
   stats: {
     title: 'Progresso e Estatísticas de Estudo',
     subtitle: 'Métricas locais persistidas no SQLite (study_sessions e FSRS)',
@@ -910,8 +1033,10 @@ const EN: Translations = {
   nav: {
     pronunciationLab: 'Pronunciation Lab',
     tracks: 'Tracks',
+    roleplay: 'Roleplay',
     writingCheck: 'Writing Check',
     reviewDeck: 'Review Deck',
+    phrasebook: 'Phrasebook',
     progressStats: 'Progress & Stats',
     quickCheck: 'Quick Check',
     studioTag: 'PT-BR → EN Studio'
@@ -1202,6 +1327,66 @@ const EN: Translations = {
       review: 'Review',
       relearning: 'Relearning'
     }
+  },
+  phrasebook: {
+    title: 'Personal Phrasebook',
+    countSuffix: 'expressions',
+    addPhraseBtn: 'Add Expression',
+    cancelAdd: 'Cancel',
+    exportAnki: 'Export Anki (.csv)',
+    exportingAnki: 'Exporting...',
+    exportedAnkiMsg: 'expressions exported to Anki-compatible CSV!',
+    refresh: 'Refresh',
+    newPhrasePlaceholder: 'English expression or phrase (e.g., touch base, wrap up)...',
+    newMeaningPlaceholder: 'Portuguese meaning or context note (optional)...',
+    tagLabel: 'Expression tag',
+    saveBtn: 'Save',
+    savedMsg: 'Expression saved to your Phrasebook!',
+    alreadySavedMsg: 'This expression is already in your Phrasebook.',
+    searchPlaceholder: 'Search by phrase, meaning, IPA, or tag...',
+    allTags: 'All',
+    emptyTitle: 'Your Phrasebook is empty',
+    emptyHint:
+      'Add expressions manually above or click "Save" in Writing Check and lesson Cheat Sheets.',
+    noMatchesTitle: 'No matching expressions',
+    noMatchesHint: 'Try clearing the search query or selecting another tag.',
+    listenUs: 'Listen US',
+    practiceInLab: 'Practice',
+    deleteTitle: 'Remove from Phrasebook',
+    saveShortcut: 'Save to Phrasebook',
+    saveShort: 'Save',
+    savedShort: 'Saved',
+    sources: {
+      manual: 'Manual',
+      writing_check: 'Writing',
+      cheat_sheet: 'Track',
+      phrase_mode: 'Phrase Mode',
+      word_mode: 'Word Mode'
+    }
+  },
+  roleplay: {
+    title: 'Conversation & Interview Simulator (General US)',
+    autoSpeakUs: 'Auto-speak US',
+    backToScenarios: 'Scenarios',
+    startScenario: 'Start Simulation',
+    customTitle: 'Build Custom Scenario',
+    customPersonaPlaceholder: 'Interlocutor (e.g., US Tech Recruiter)...',
+    customScenarioPlaceholder: 'Situation (e.g., Walk through my system architecture)...',
+    customObjectivesPlaceholder: 'Objectives separated by ; (optional)...',
+    startCustom: 'Start',
+    generatingReport: 'Generating final coaching report...',
+    needOneTurn: 'Send at least one response before finishing and generating the report.',
+    turnError: 'Failed to process conversation turn.',
+    summaryError: 'Failed to generate final report.',
+    reportTitle: 'Final Simulation Report',
+    repeatScenario: 'Repeat Scenario',
+    newScenario: 'Other Scenarios',
+    naturalExpressionsTitle: 'Recommended Natural Expressions',
+    grammarHighlightsTitle: 'Grammar & Fluency Highlights',
+    noGrammarIssues: 'Great job! No significant grammar issues detected.',
+    flaggedPhonemesTitle: 'Flagged Phoneme Hotspots',
+    flaggedPhonemesHint: 'Automatically added to your Recurring Phoneme Hotspots panel.',
+    listenUs: 'Listen US'
   },
   stats: {
     title: 'Progress & Study Statistics',

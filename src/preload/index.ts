@@ -23,6 +23,9 @@ const englishChecksApi: EnglishChecksApi = {
   evaluateRoleplayTurn: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_ROLEPLAY_TURN, payload),
 
+  summarizeRoleplay: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AI_SUMMARIZE_ROLEPLAY, payload),
+
   generateCustomTrack: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_CUSTOM_TRACK, payload),
 
@@ -65,6 +68,18 @@ const englishChecksApi: EnglishChecksApi = {
 
   resolvePhonemeError: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_RESOLVE_PHONEME_ERROR, payload),
+
+  getSavedPhrases: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_GET_SAVED_PHRASES),
+
+  savePhrasebookItem: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_SAVE_PHRASEBOOK_ITEM, payload),
+
+  deleteSavedPhrase: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_DELETE_SAVED_PHRASE, payload),
+
+  exportPhrasebookAnki: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_EXPORT_PHRASEBOOK_ANKI, payload ?? {}),
 
   exportDatabaseBackup: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_EXPORT_BACKUP, payload),

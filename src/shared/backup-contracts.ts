@@ -118,7 +118,27 @@ export const DatabaseBackupPayloadSchema = z.object({
         occurrences: z.number().int(),
         updatedAt: z.string()
       })
-    )
+    ),
+    savedPhrases: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          phrase: z.string(),
+          normalizedPhrase: z.string(),
+          ipa: z.string().nullable(),
+          meaningPt: z.string().nullable(),
+          tag: z.string(),
+          source: z.enum([
+            'manual',
+            'writing_check',
+            'cheat_sheet',
+            'phrase_mode',
+            'word_mode'
+          ]),
+          createdAt: z.string()
+        })
+      )
+      .default([])
   })
 })
 export type DatabaseBackupPayload = z.infer<typeof DatabaseBackupPayloadSchema>

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  FlaggedPhonemeSchema,
   RoleplayMessageSchema,
   type AnalyzePronunciationResponse,
   type CheckGrammarResponse,
@@ -130,6 +131,44 @@ export const RoleplayTurnResponseSchema = z.object({
   suggestedScore: z.number().min(0).max(100)
 })
 export type RoleplayTurnResponse = z.infer<typeof RoleplayTurnResponseSchema>
+
+export const SummarizeRoleplayRequestSchema = z.object({
+  persona: z.string().trim().min(1).max(300),
+  scenario: z.string().trim().min(1).max(800),
+  objectives: z.array(z.string().trim().min(1)).min(1).max(5),
+  achievedObjectives: z.array(z.string()).max(5).default([]),
+  history: z.array(RoleplayMessageSchema).min(2).max(30),
+  durationSeconds: z.number().int().nonnegative().default(60)
+})
+export type SummarizeRoleplayRequest = z.infer<
+  typeof SummarizeRoleplayRequestSchema
+>
+
+export const SummarizeRoleplayResponseSchema = z.object({
+  overallScore: z.number().min(0).max(100),
+  summaryPt: z.string().min(1),
+  naturalExpressions: z
+    .array(
+      z.object({
+        phrase: z.string().min(1),
+        notePt: z.string().min(1)
+      })
+    )
+    .max(5),
+  grammarHighlights: z
+    .array(
+      z.object({
+        original: z.string().min(1),
+        improved: z.string().min(1),
+        tipPt: z.string().min(1)
+      })
+    )
+    .max(4),
+  flaggedPhonemes: z.array(FlaggedPhonemeSchema).max(5).default([])
+})
+export type SummarizeRoleplayResponse = z.infer<
+  typeof SummarizeRoleplayResponseSchema
+>
 
 export const GenerateCustomTrackRequestSchema = z.object({
   titleHint: z.string().trim().max(120).optional(),
@@ -294,6 +333,68 @@ export const ResolvePhonemeErrorRequestSchema = z.object({
 })
 export type ResolvePhonemeErrorRequest = z.infer<
   typeof ResolvePhonemeErrorRequestSchema
+>
+
+export const PhrasebookSourceSchema = z.enum([
+  'manual',
+  'writing_check',
+  'cheat_sheet',
+  'phrase_mode',
+  'word_mode'
+])
+export type PhrasebookSource = z.infer<typeof PhrasebookSourceSchema>
+
+export const SavedPhraseSchema = z.object({
+  id: z.number().int(),
+  phrase: z.string(),
+  ipa: z.string().nullable(),
+  meaningPt: z.string().nullable(),
+  tag: z.string(),
+  source: PhrasebookSourceSchema,
+  createdAt: z.string()
+})
+export type SavedPhrase = z.infer<typeof SavedPhraseSchema>
+
+export const SavePhrasebookItemRequestSchema = z.object({
+  phrase: z.string().trim().min(1, 'Phrase is required').max(300),
+  ipa: z.string().trim().max(400).nullable().optional(),
+  meaningPt: z.string().trim().max(300).nullable().optional(),
+  tag: z.string().trim().min(1).max(40).default('general'),
+  source: PhrasebookSourceSchema.default('manual')
+})
+export type SavePhrasebookItemRequest = z.infer<
+  typeof SavePhrasebookItemRequestSchema
+>
+
+export const SavePhrasebookItemResponseSchema = z.object({
+  item: SavedPhraseSchema,
+  alreadyExists: z.boolean()
+})
+export type SavePhrasebookItemResponse = z.infer<
+  typeof SavePhrasebookItemResponseSchema
+>
+
+export const DeleteSavedPhraseRequestSchema = z.object({
+  id: z.number().int().positive()
+})
+export type DeleteSavedPhraseRequest = z.infer<
+  typeof DeleteSavedPhraseRequestSchema
+>
+
+export const ExportPhrasebookAnkiRequestSchema = z.object({
+  tag: z.string().trim().max(40).optional()
+})
+export type ExportPhrasebookAnkiRequest = z.infer<
+  typeof ExportPhrasebookAnkiRequestSchema
+>
+
+export const ExportPhrasebookAnkiResultSchema = z.object({
+  cancelled: z.boolean(),
+  filePath: z.string().nullable(),
+  exportedCount: z.number().int().nonnegative()
+})
+export type ExportPhrasebookAnkiResult = z.infer<
+  typeof ExportPhrasebookAnkiResultSchema
 >
 
 export const PomodoroModeSchema = z.enum(['focus', 'short_break', 'long_break'])
@@ -508,6 +609,9 @@ export interface EnglishChecksApi {
   evaluateRoleplayTurn: (
     payload: RoleplayTurnRequest
   ) => Promise<IpcResult<RoleplayTurnResponse>>
+  summarizeRoleplay: (
+    payload: SummarizeRoleplayRequest
+  ) => Promise<IpcResult<SummarizeRoleplayResponse>>
   generateCustomTrack: (
     payload: GenerateCustomTrackRequest
   ) => Promise<IpcResult<LearningTrackProgress>>
@@ -545,6 +649,16 @@ export interface EnglishChecksApi {
   resolvePhonemeError: (
     payload: ResolvePhonemeErrorRequest
   ) => Promise<IpcResult<{ deleted: boolean }>>
+  getSavedPhrases: () => Promise<IpcResult<SavedPhrase[]>>
+  savePhrasebookItem: (
+    payload: SavePhrasebookItemRequest
+  ) => Promise<IpcResult<SavePhrasebookItemResponse>>
+  deleteSavedPhrase: (
+    payload: DeleteSavedPhraseRequest
+  ) => Promise<IpcResult<{ deleted: boolean }>>
+  exportPhrasebookAnki: (
+    payload?: ExportPhrasebookAnkiRequest
+  ) => Promise<IpcResult<ExportPhrasebookAnkiResult>>
   exportDatabaseBackup: (
     payload: ExportBackupRequest
   ) => Promise<IpcResult<BackupActionResult>>
