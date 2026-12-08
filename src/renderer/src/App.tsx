@@ -13,6 +13,7 @@ import { ProgressStatsView } from './views/ProgressStatsView'
 import { PronunciationLabView } from './views/PronunciationLabView'
 import { QuickCheckOverlayView } from './views/QuickCheckOverlayView'
 import { ReviewDeckView } from './views/ReviewDeckView'
+import { RoleplaySimulatorView } from './views/RoleplaySimulatorView'
 import { TracksView } from './views/TracksView'
 import { WritingCheckView } from './views/WritingCheckView'
 
@@ -224,6 +225,13 @@ export default function App() {
             <TracksView
               language={language}
               onOpenTrackItem={handleOpenTrackItem}
+              onSessionRecorded={refreshStreak}
+            />
+          )}
+
+          {activeView === 'roleplay-simulator' && (
+            <RoleplaySimulatorView
+              language={language}
               onSessionRecorded={refreshStreak}
             />
           )}

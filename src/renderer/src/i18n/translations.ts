@@ -8,6 +8,7 @@ export interface Translations {
   nav: {
     pronunciationLab: string
     tracks: string
+    roleplay: string
     writingCheck: string
     reviewDeck: string
     phrasebook: string
@@ -332,6 +333,30 @@ export interface Translations {
       word_mode: string
     }
   }
+  roleplay: {
+    title: string
+    autoSpeakUs: string
+    backToScenarios: string
+    startScenario: string
+    customTitle: string
+    customPersonaPlaceholder: string
+    customScenarioPlaceholder: string
+    customObjectivesPlaceholder: string
+    startCustom: string
+    generatingReport: string
+    needOneTurn: string
+    turnError: string
+    summaryError: string
+    reportTitle: string
+    repeatScenario: string
+    newScenario: string
+    naturalExpressionsTitle: string
+    grammarHighlightsTitle: string
+    noGrammarIssues: string
+    flaggedPhonemesTitle: string
+    flaggedPhonemesHint: string
+    listenUs: string
+  }
   stats: {
     title: string
     subtitle: string
@@ -490,6 +515,7 @@ const PT_BR: Translations = {
   nav: {
     pronunciationLab: 'Pronúncia',
     tracks: 'Trilhas',
+    roleplay: 'Roleplay',
     writingCheck: 'Escrita',
     reviewDeck: 'Revisão',
     phrasebook: 'Phrasebook',
@@ -820,6 +846,30 @@ const PT_BR: Translations = {
       word_mode: 'Modo Palavra'
     }
   },
+  roleplay: {
+    title: 'Simulador de Conversação (General US)',
+    autoSpeakUs: 'Auto-falar US',
+    backToScenarios: 'Cenários',
+    startScenario: 'Iniciar Simulação',
+    customTitle: 'Criar Cenário Personalizado',
+    customPersonaPlaceholder: 'Interlocutor (ex.: Tech Recruiter nos EUA)...',
+    customScenarioPlaceholder: 'Situação (ex.: Explicar arquitetura do meu projeto)...',
+    customObjectivesPlaceholder: 'Objetivos separados por ; (opcional)...',
+    startCustom: 'Iniciar',
+    generatingReport: 'Gerando relatório final da conversa...',
+    needOneTurn: 'Envie pelo menos uma resposta antes de encerrar e gerar o relatório.',
+    turnError: 'Erro ao processar turno da conversa.',
+    summaryError: 'Erro ao gerar relatório final.',
+    reportTitle: 'Relatório Final da Simulação',
+    repeatScenario: 'Repetir Cenário',
+    newScenario: 'Outros Cenários',
+    naturalExpressionsTitle: 'Expressões Naturais Recomendadas',
+    grammarHighlightsTitle: 'Destaques de Gramática & Fluência',
+    noGrammarIssues: 'Excelente! Nenhum erro gramatical relevante encontrado.',
+    flaggedPhonemesTitle: 'Pontos Fonéticos Registrados',
+    flaggedPhonemesHint: 'Adicionados automaticamente ao painel Erros Recorrentes de Pronúncia.',
+    listenUs: 'Ouvir US'
+  },
   stats: {
     title: 'Progresso e Estatísticas de Estudo',
     subtitle: 'Métricas locais persistidas no SQLite (study_sessions e FSRS)',
@@ -983,6 +1033,7 @@ const EN: Translations = {
   nav: {
     pronunciationLab: 'Pronunciation Lab',
     tracks: 'Tracks',
+    roleplay: 'Roleplay',
     writingCheck: 'Writing Check',
     reviewDeck: 'Review Deck',
     phrasebook: 'Phrasebook',
@@ -1312,6 +1363,30 @@ const EN: Translations = {
       phrase_mode: 'Phrase Mode',
       word_mode: 'Word Mode'
     }
+  },
+  roleplay: {
+    title: 'Conversation & Interview Simulator (General US)',
+    autoSpeakUs: 'Auto-speak US',
+    backToScenarios: 'Scenarios',
+    startScenario: 'Start Simulation',
+    customTitle: 'Build Custom Scenario',
+    customPersonaPlaceholder: 'Interlocutor (e.g., US Tech Recruiter)...',
+    customScenarioPlaceholder: 'Situation (e.g., Walk through my system architecture)...',
+    customObjectivesPlaceholder: 'Objectives separated by ; (optional)...',
+    startCustom: 'Start',
+    generatingReport: 'Generating final coaching report...',
+    needOneTurn: 'Send at least one response before finishing and generating the report.',
+    turnError: 'Failed to process conversation turn.',
+    summaryError: 'Failed to generate final report.',
+    reportTitle: 'Final Simulation Report',
+    repeatScenario: 'Repeat Scenario',
+    newScenario: 'Other Scenarios',
+    naturalExpressionsTitle: 'Recommended Natural Expressions',
+    grammarHighlightsTitle: 'Grammar & Fluency Highlights',
+    noGrammarIssues: 'Great job! No significant grammar issues detected.',
+    flaggedPhonemesTitle: 'Flagged Phoneme Hotspots',
+    flaggedPhonemesHint: 'Automatically added to your Recurring Phoneme Hotspots panel.',
+    listenUs: 'Listen US'
   },
   stats: {
     title: 'Progress & Study Statistics',

@@ -12,6 +12,7 @@ import {
   PreparePhraseResponseSchema,
   PrepareWordResponseSchema,
   RoleplayTurnResponseSchema,
+  SummarizeRoleplayResponseSchema,
   type AnalyzePronunciationRequest,
   type AnalyzePronunciationResponse,
   type AppLanguage,
@@ -32,7 +33,9 @@ import {
   type PrepareWordRequest,
   type PrepareWordResponse,
   type RoleplayTurnRequest,
-  type RoleplayTurnResponse
+  type RoleplayTurnResponse,
+  type SummarizeRoleplayRequest,
+  type SummarizeRoleplayResponse
 } from '../../shared/ipc-contracts'
 import {
   formatGeminiError,
@@ -638,5 +641,39 @@ Requirements (respond in Brazilian Portuguese, pt-BR):
     temperature: 0.25,
     responseJsonSchema: responseSchema,
     schema: ExplainDictationResponseSchema
+  })
+}
+
+export async function summarizeRoleplaySession(
+  input: SummarizeRoleplayRequest
+): Promise<SummarizeRoleplayResponse> {
+  const responseSchema = z.toJSONSchema(SummarizeRoleplayResponseSchema)
+  const transcriptText = input.history
+    .map((m) => `${m.role === 'assistant' ? 'Interlocutor' : 'Learner'}: ${m.content}`)
+    .join('\n')
+
+  const prompt = `You are a General American (US) English conversation & interview coach for Brazilian Portuguese (PT-BR) speakers.
+Evaluate this completed free-form roleplay conversation and produce a concise coaching report.
+
+Interlocutor persona: ${input.persona}
+Scenario: ${input.scenario}
+Objectives: ${input.objectives.join(' | ')}
+Achieved objectives: ${input.achievedObjectives.join(' | ') || 'none'}
+
+Conversation transcript:
+${transcriptText}
+
+Requirements:
+1. "overallScore": Fair 0-100 score based on clarity, naturalness, grammar, and objective completion.
+2. "summaryPt": 2-3 encouraging, concrete sentences in Brazilian Portuguese (pt-BR) summarizing strengths and next focus area.
+3. "naturalExpressions": 2-4 useful General US expressions/phrases directly relevant to this scenario (either strong phrases the learner used or idiomatic upgrades they can save to their Phrasebook), each with "phrase" (English) and "notePt" (short PT-BR meaning/usage).
+4. "grammarHighlights": Up to 3 specific learner utterances that can be phrased more naturally ("original", "improved", "tipPt" in PT-BR). Return an empty array if the learner's English was already clean.
+5. "flaggedPhonemes": Up to 3 challenging English words from the learner's turns that Brazilian speakers commonly mispronounce in this context (with "word", "expectedSound" General US IPA, and "userIssue" short PT-BR coaching note). Return empty array if none stand out.`
+
+  return generateStructuredJson({
+    contents: prompt,
+    temperature: 0.3,
+    responseJsonSchema: responseSchema,
+    schema: SummarizeRoleplayResponseSchema
   })
 }

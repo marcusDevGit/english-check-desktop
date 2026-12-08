@@ -30,6 +30,8 @@ import {
   SaveCustomPhraseRequestSchema,
   SavePhrasebookItemRequestSchema,
   SettingsStatusSchema,
+  SummarizeRoleplayRequestSchema,
+  SummarizeRoleplayResponseSchema,
   TtsCacheStatsSchema,
   Uint8ArraySchema,
   UpdateStatusSchema
@@ -534,5 +536,54 @@ describe('IPC Zod Contracts', () => {
     assert.equal(SavePhrasebookItemRequestSchema.safeParse({ phrase: '   ' }).success, false)
     assert.equal(DeleteSavedPhraseRequestSchema.safeParse({ id: 5 }).success, true)
     assert.equal(DeleteSavedPhraseRequestSchema.safeParse({ id: 0 }).success, false)
+  })
+
+  it('validates SummarizeRoleplayRequestSchema and SummarizeRoleplayResponseSchema', () => {
+    assert.equal(
+      SummarizeRoleplayRequestSchema.safeParse({
+        persona: 'Engineering Manager',
+        scenario: 'Daily standup update',
+        objectives: ['Share progress', 'Mention blocker'],
+        achievedObjectives: ['Share progress'],
+        history: [
+          { role: 'assistant', content: 'Morning! What is your update?' },
+          { role: 'user', content: 'Yesterday I shipped the phrasebook feature.' }
+        ],
+        durationSeconds: 95
+      }).success,
+      true
+    )
+
+    assert.equal(
+      SummarizeRoleplayRequestSchema.safeParse({
+        persona: 'Manager',
+        scenario: 'Standup',
+        objectives: ['Share progress'],
+        history: [{ role: 'assistant', content: 'Hi' }]
+      }).success,
+      false
+    )
+
+    assert.equal(
+      SummarizeRoleplayResponseSchema.safeParse({
+        overallScore: 88,
+        summaryPt: 'Boa clareza ao explicar a entrega e os próximos passos.',
+        naturalExpressions: [
+          {
+            phrase: 'I wrapped up the feature yesterday',
+            notePt: 'Forma natural de dizer que concluiu uma tarefa.'
+          }
+        ],
+        grammarHighlights: [],
+        flaggedPhonemes: [
+          {
+            word: 'schedule',
+            expectedSound: '/ˈskɛdʒuːl/',
+            userIssue: 'Evite vogal extra antes de sc-.'
+          }
+        ]
+      }).success,
+      true
+    )
   })
 })

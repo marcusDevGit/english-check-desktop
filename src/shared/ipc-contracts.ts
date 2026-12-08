@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  FlaggedPhonemeSchema,
   RoleplayMessageSchema,
   type AnalyzePronunciationResponse,
   type CheckGrammarResponse,
@@ -130,6 +131,44 @@ export const RoleplayTurnResponseSchema = z.object({
   suggestedScore: z.number().min(0).max(100)
 })
 export type RoleplayTurnResponse = z.infer<typeof RoleplayTurnResponseSchema>
+
+export const SummarizeRoleplayRequestSchema = z.object({
+  persona: z.string().trim().min(1).max(300),
+  scenario: z.string().trim().min(1).max(800),
+  objectives: z.array(z.string().trim().min(1)).min(1).max(5),
+  achievedObjectives: z.array(z.string()).max(5).default([]),
+  history: z.array(RoleplayMessageSchema).min(2).max(30),
+  durationSeconds: z.number().int().nonnegative().default(60)
+})
+export type SummarizeRoleplayRequest = z.infer<
+  typeof SummarizeRoleplayRequestSchema
+>
+
+export const SummarizeRoleplayResponseSchema = z.object({
+  overallScore: z.number().min(0).max(100),
+  summaryPt: z.string().min(1),
+  naturalExpressions: z
+    .array(
+      z.object({
+        phrase: z.string().min(1),
+        notePt: z.string().min(1)
+      })
+    )
+    .max(5),
+  grammarHighlights: z
+    .array(
+      z.object({
+        original: z.string().min(1),
+        improved: z.string().min(1),
+        tipPt: z.string().min(1)
+      })
+    )
+    .max(4),
+  flaggedPhonemes: z.array(FlaggedPhonemeSchema).max(5).default([])
+})
+export type SummarizeRoleplayResponse = z.infer<
+  typeof SummarizeRoleplayResponseSchema
+>
 
 export const GenerateCustomTrackRequestSchema = z.object({
   titleHint: z.string().trim().max(120).optional(),
@@ -570,6 +609,9 @@ export interface EnglishChecksApi {
   evaluateRoleplayTurn: (
     payload: RoleplayTurnRequest
   ) => Promise<IpcResult<RoleplayTurnResponse>>
+  summarizeRoleplay: (
+    payload: SummarizeRoleplayRequest
+  ) => Promise<IpcResult<SummarizeRoleplayResponse>>
   generateCustomTrack: (
     payload: GenerateCustomTrackRequest
   ) => Promise<IpcResult<LearningTrackProgress>>
