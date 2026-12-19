@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Accent, AppLanguage } from '../../../shared/ipc-contracts'
+import type { Accent, AppLanguage, VoiceVariant } from '../../../shared/ipc-contracts'
 import { getTranslations } from '../i18n/translations'
 import { SHADOWING_LOOP_GAP_MS } from '../utils/audio-playback-sequence'
 
@@ -7,6 +7,7 @@ export type SpeechPlaybackSource = 'offline-neural' | 'speech-synthesis'
 
 export interface SpeakOptions {
   loop?: boolean
+  voiceVariant?: VoiceVariant
   onEnded?: () => void
   onError?: () => void
 }
@@ -214,7 +215,11 @@ export function useSpeechSynthesis(
       setIsLoadingAudio(true)
 
       void api
-        .getOfflineAudio({ text: normalized, accent: targetAccent })
+        .getOfflineAudio({
+          text: normalized,
+          accent: targetAccent,
+          voiceVariant: options?.voiceVariant
+        })
         .then((res) => {
           if (requestSeqRef.current !== seq) return
           setIsLoadingAudio(false)

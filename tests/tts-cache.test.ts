@@ -133,6 +133,18 @@ describe('On-Demand Neural TTS Cache & Resolver', () => {
       const quotaRes = await resolve('Quota limited phrase.', 'US')
       assert.equal(quotaRes, null)
       assert.equal(synthCalls, 2)
+
+      // 6. Alternate US voiceVariant ('alt' / Puck) caches separately from default ('Kore')
+      shouldThrow = false
+      const altClip = await resolve('Static seed phrase.', 'US', 'alt')
+      assert.ok(altClip)
+      assert.equal(altClip.voiceLabel, 'Gemini Neural US (Puck)')
+      assert.ok(altClip.key.startsWith('US-alt-'))
+      assert.equal(synthCalls, 3)
+
+      const altCached = await resolve('Static seed phrase.', 'US', 'alt')
+      assert.ok(altCached)
+      assert.equal(synthCalls, 3)
     } finally {
       rmSync(cacheDir, { recursive: true, force: true })
     }

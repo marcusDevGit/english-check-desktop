@@ -7,7 +7,12 @@ import {
   type EvaluateOpenQaResponse
 } from './ai-response-contracts.ts'
 import type { BackupActionResult, ExportBackupRequest } from './backup-contracts.ts'
+import type {
+  GenerateGuidedListeningRequest,
+  GuidedListeningSession
+} from './guided-listening-contracts.ts'
 import { IPC_CHANNELS } from './ipc-channels.ts'
+import { VoiceVariantSchema } from './seed-audio.ts'
 import {
   CefrLevelSchema,
   TrackSourceTypeSchema,
@@ -21,6 +26,7 @@ export { IPC_CHANNELS }
 export type { IpcChannel } from './ipc-channels.ts'
 export * from './ai-response-contracts.ts'
 export * from './backup-contracts.ts'
+export * from './guided-listening-contracts.ts'
 export * from './seed-audio.ts'
 export * from './tracks-contracts.ts'
 
@@ -479,7 +485,8 @@ export type SaveAiSettingsRequest = z.infer<typeof SaveAiSettingsRequestSchema>
 
 export const GetOfflineAudioRequestSchema = z.object({
   text: z.string().trim().min(1).max(1000),
-  accent: AccentSchema
+  accent: AccentSchema,
+  voiceVariant: VoiceVariantSchema.optional()
 })
 export type GetOfflineAudioRequest = z.infer<typeof GetOfflineAudioRequestSchema>
 
@@ -612,6 +619,9 @@ export interface EnglishChecksApi {
   summarizeRoleplay: (
     payload: SummarizeRoleplayRequest
   ) => Promise<IpcResult<SummarizeRoleplayResponse>>
+  generateGuidedListening: (
+    payload: GenerateGuidedListeningRequest
+  ) => Promise<IpcResult<GuidedListeningSession>>
   generateCustomTrack: (
     payload: GenerateCustomTrackRequest
   ) => Promise<IpcResult<LearningTrackProgress>>

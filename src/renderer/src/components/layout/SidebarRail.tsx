@@ -3,6 +3,7 @@ import {
   Bookmark,
   Compass,
   FileEdit,
+  Headphones,
   Layers,
   MessagesSquare,
   Mic,
@@ -13,6 +14,7 @@ import { getTranslations } from '../../i18n/translations'
 
 export type StudioView =
   | 'pronunciation-lab'
+  | 'guided-listening'
   | 'tracks'
   | 'roleplay-simulator'
   | 'writing-check'
@@ -35,6 +37,7 @@ export function SidebarRail({ activeView, language, onSelectView }: SidebarRailP
     icon: typeof Mic
   }> = [
     { id: 'pronunciation-lab', label: t.pronunciationLab, icon: Mic },
+    { id: 'guided-listening', label: t.listening, icon: Headphones },
     { id: 'tracks', label: t.tracks, icon: Compass },
     { id: 'roleplay-simulator', label: t.roleplay, icon: MessagesSquare },
     { id: 'writing-check', label: t.writingCheck, icon: FileEdit },

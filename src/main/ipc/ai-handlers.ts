@@ -6,6 +6,7 @@ import {
   ExplainDictationRequestSchema,
   GenerateCustomTrackRequestSchema,
   GenerateDrillsRequestSchema,
+  GenerateGuidedListeningRequestSchema,
   IPC_CHANNELS,
   PreparePhraseRequestSchema,
   PrepareWordRequestSchema,
@@ -30,6 +31,7 @@ import {
   explainDictationMistakes,
   generateCustomDrills,
   generateCustomTrackFromContent,
+  generateGuidedListeningSession,
   preparePhraseForPractice,
   prepareWordForPractice,
   summarizeRoleplaySession
@@ -182,5 +184,11 @@ export function registerAiHandlers(): void {
       }
       return report
     }
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.AI_GENERATE_GUIDED_LISTENING,
+    GenerateGuidedListeningRequestSchema,
+    (input) => generateGuidedListeningSession(input)
   )
 }

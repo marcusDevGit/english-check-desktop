@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { z } from 'zod'
 import {
   formatGeminiError,
   isQuotaOrModelUnavailableError,
   isTransientNetworkError,
   normalizeAudioMimeType,
   parseJsonResponse,
+  sanitizeGeminiResponseSchema,
   withModelFallback,
   withTransientRetry
 } from '../src/main/services/ai-utils.ts'
+import { GuidedListeningSessionSchema } from '../src/shared/guided-listening-contracts.ts'
 
 describe('AI Evaluator Utilities', () => {
   it('normalizes audio MIME types and falls back to audio/webm for unknown formats', () => {
@@ -102,5 +105,42 @@ describe('AI Evaluator Utilities', () => {
       /API_KEY_INVALID/
     )
     assert.deepEqual(authCalls, ['gemini-3.8-flash'])
+  })
+
+  it('strips FSM-heavy JSON Schema constraints while preserving structure and enums', () => {
+    const raw = z.toJSONSchema(GuidedListeningSessionSchema)
+    const sanitized = sanitizeGeminiResponseSchema(raw)
+    const serialized = JSON.stringify(sanitized)
+
+    for (const forbidden of [
+      '"minLength"',
+      '"maxLength"',
+      '"minItems"',
+      '"maxItems"',
+      '"minimum"',
+      '"maximum"',
+      '"$schema"'
+    ]) {
+      assert.equal(
+        serialized.includes(forbidden),
+        false,
+        `Sanitized schema still contains ${forbidden}`
+      )
+    }
+
+    assert.equal(serialized.includes('"turns"'), true)
+    assert.equal(serialized.includes('"chunks"'), true)
+    assert.equal(serialized.includes('"voiceVariant"'), true)
+    assert.equal(serialized.includes('"default"'), true)
+    assert.equal(serialized.includes('"alt"'), true)
+
+    // Preserves a user-defined property named "format" inside properties
+    const withFormatField = sanitizeGeminiResponseSchema({
+      type: 'object',
+      properties: {
+        format: { type: 'string', minLength: 1, format: 'date-time' }
+      }
+    }) as { properties: { format: Record<string, unknown> } }
+    assert.deepEqual(withFormatField.properties.format, { type: 'string' })
   })
 })

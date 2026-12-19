@@ -1,5 +1,59 @@
 import type { AppLanguage } from '../../shared/ipc-contracts'
 
+const HEAVY_JSON_SCHEMA_KEYS = new Set([
+  '$schema',
+  'minLength',
+  'maxLength',
+  'minItems',
+  'maxItems',
+  'minimum',
+  'maximum',
+  'exclusiveMinimum',
+  'exclusiveMaximum',
+  'multipleOf',
+  'pattern',
+  'format'
+])
+
+/**
+ * Strips FSM-heavy JSON Schema constraints (length/array/numeric bounds, regex/format)
+ * before sending a Zod-derived schema to Gemini Structured Outputs, preventing
+ * 400 "too many states for serving" errors while preserving object structure,
+ * required fields, types, and enums. Full value bounds remain enforced locally via Zod.
+ */
+export function sanitizeGeminiResponseSchema(node: unknown): unknown {
+  if (Array.isArray(node)) {
+    return node.map((item) => sanitizeGeminiResponseSchema(item))
+  }
+  if (!node || typeof node !== 'object') {
+    return node
+  }
+
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+    if (
+      key === 'properties' &&
+      value &&
+      typeof value === 'object' &&
+      !Array.isArray(value)
+    ) {
+      const sanitizedProps: Record<string, unknown> = {}
+      for (const [propName, propSchema] of Object.entries(
+        value as Record<string, unknown>
+      )) {
+        sanitizedProps[propName] = sanitizeGeminiResponseSchema(propSchema)
+      }
+      out.properties = sanitizedProps
+      continue
+    }
+    if (HEAVY_JSON_SCHEMA_KEYS.has(key)) {
+      continue
+    }
+    out[key] = sanitizeGeminiResponseSchema(value)
+  }
+  return out
+}
+
 export function normalizeAudioMimeType(rawMimeType: string): string {
   const base = rawMimeType.split(';')[0]?.trim().toLowerCase()
   return base && base.startsWith('audio/') ? base : 'audio/webm'

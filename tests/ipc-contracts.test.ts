@@ -13,6 +13,7 @@ import {
   ExportBackupRequestSchema,
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
+  GenerateGuidedListeningRequestSchema,
   GetOfflineAudioRequestSchema,
   HasSeedAudioRequestSchema,
   LessonActivityRecordSchema,
@@ -584,6 +585,34 @@ describe('IPC Zod Contracts', () => {
         ]
       }).success,
       true
+    )
+  })
+
+  it('validates GenerateGuidedListeningRequestSchema and optional voiceVariant in TTS requests', () => {
+    const parsed = GenerateGuidedListeningRequestSchema.parse({
+      topic: 'Sprint planning call'
+    })
+    assert.equal(parsed.level, 'B1')
+    assert.equal(
+      GenerateGuidedListeningRequestSchema.safeParse({ topic: 'hi' }).success,
+      false
+    )
+
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: 'Hello there',
+        accent: 'US',
+        voiceVariant: 'alt'
+      }).success,
+      true
+    )
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: 'Hello there',
+        accent: 'US',
+        voiceVariant: 'invalid'
+      }).success,
+      false
     )
   })
 })

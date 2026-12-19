@@ -52,6 +52,7 @@ export const IPC_CHANNELS = {
   AI_PREPARE_WORD: 'ai:prepare-word',
   AI_EXPLAIN_DICTATION: 'ai:explain-dictation',
   AI_SUMMARIZE_ROLEPLAY: 'ai:summarize-roleplay',
+  AI_GENERATE_GUIDED_LISTENING: 'ai:generate-guided-listening',
   DB_SAVE_CUSTOM_PHRASE: 'db:save-custom-phrase',
   UPDATE_GET_STATUS: 'update:get-status',
   UPDATE_CHECK: 'update:check',

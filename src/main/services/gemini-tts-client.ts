@@ -1,7 +1,8 @@
 import type { GoogleGenAI } from '@google/genai'
 import {
   DEFAULT_GEMINI_TTS_MODEL,
-  NEURAL_TTS_PROFILES
+  getNeuralTtsProfile,
+  type VoiceVariant
 } from '../../shared/seed-audio.ts'
 import {
   extractSampleRateFromMimeType,
@@ -13,6 +14,7 @@ export interface SynthesizeGeminiTtsOptions {
   ai: GoogleGenAI
   text: string
   accent: 'US' | 'UK'
+  voiceVariant?: VoiceVariant
   model?: string
   maxAttempts?: number
   retryOn429?: boolean
@@ -69,7 +71,7 @@ export async function synthesizeGeminiTtsClip(
   const maxAttempts = options.maxAttempts ?? 2
   const retryOn429 = options.retryOn429 ?? false
   const rejectOversized = options.rejectOversizedOnFirstAttempt ?? true
-  const profile = NEURAL_TTS_PROFILES[options.accent]
+  const profile = getNeuralTtsProfile(options.accent, options.voiceVariant ?? 'default')
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {

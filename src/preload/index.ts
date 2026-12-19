@@ -26,6 +26,9 @@ const englishChecksApi: EnglishChecksApi = {
   summarizeRoleplay: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_SUMMARIZE_ROLEPLAY, payload),
 
+  generateGuidedListening: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_GUIDED_LISTENING, payload),
+
   generateCustomTrack: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_CUSTOM_TRACK, payload),
 

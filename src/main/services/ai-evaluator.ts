@@ -9,6 +9,7 @@ import {
   GeneratedDrillsPayloadSchema,
   GeneratedLessonSchema,
   GeneratedTrackSchema,
+  GuidedListeningSessionSchema,
   PreparePhraseResponseSchema,
   PrepareWordResponseSchema,
   RoleplayTurnResponseSchema,
@@ -26,7 +27,9 @@ import {
   type ExplainDictationResponse,
   type GeminiModelInfo,
   type GenerateCustomTrackRequest,
+  type GenerateGuidedListeningRequest,
   type GeneratedTrack,
+  type GuidedListeningSession,
   type PhonemeError,
   type PreparePhraseRequest,
   type PreparePhraseResponse,
@@ -41,6 +44,7 @@ import {
   formatGeminiError,
   normalizeAudioMimeType,
   parseJsonResponse,
+  sanitizeGeminiResponseSchema,
   withModelFallback
 } from './ai-utils'
 import {
@@ -82,6 +86,11 @@ async function generateStructuredJson<T>(options: {
   const { client, model, fallbackModel, language } = await getAiClient()
   let lastAttemptedModel = model
 
+  const sanitizedSchema =
+    options.responseJsonSchema !== undefined
+      ? sanitizeGeminiResponseSchema(options.responseJsonSchema)
+      : undefined
+
   try {
     const { value: response } = await withModelFallback({
       primaryModel: model,
@@ -94,8 +103,8 @@ async function generateStructuredJson<T>(options: {
           config: {
             responseMimeType: 'application/json',
             temperature: options.temperature,
-            ...(options.responseJsonSchema !== undefined
-              ? { responseJsonSchema: options.responseJsonSchema }
+            ...(sanitizedSchema !== undefined
+              ? { responseJsonSchema: sanitizedSchema }
               : {})
           }
         })
@@ -676,4 +685,53 @@ Requirements:
     responseJsonSchema: responseSchema,
     schema: SummarizeRoleplayResponseSchema
   })
+}
+
+export async function generateGuidedListeningSession(
+  input: GenerateGuidedListeningRequest
+): Promise<GuidedListeningSession> {
+  const responseSchema = z.toJSONSchema(GuidedListeningSessionSchema)
+  const slug = `ai-${Date.now().toString(36)}`
+
+  const prompt = `You are a General American (US) English listening comprehension coach for Brazilian Portuguese (PT-BR) learners.
+Create a realistic, short spoken General US dialogue for a Guided Listening session focused on speech segmentation (chunking) and connected speech.
+
+Topic: "${input.topic}"
+Target CEFR Level: ${input.level}
+
+Requirements:
+1. "id": "${slug}".
+2. "titlePt" & "titleEn": Short, natural titles in Brazilian Portuguese and English.
+3. "level": "${input.level}".
+4. "tag": One short snake_case tag ("work_tech", "meetings", "travel", "general", or "vocabulary").
+5. "contextPt": 1-2 short sentences in pt-BR setting the scene WITHOUT spoiling the dialogue details.
+6. "keyExpressions": Exactly 3 useful expressions/chunks that appear inside the dialogue, with concise pt-BR meanings.
+7. "turns": 4 to 6 short, natural spoken turns alternating between two speakers ("Speaker 1" with voiceVariant "default", "Speaker 2" with voiceVariant "alt"). Keep each turn 1-2 natural spoken sentences (under 24 words) using realistic General US contractions/linking. For each turn:
+   - "translationPt": Natural pt-BR translation.
+   - "connectedSpeechNotePt": 1 short pt-BR tip highlighting linking, weak forms, flap /ɾ/, or contractions in that turn.
+   - "chunks": Split the ENTIRE turn sequentially into 2 to 5 meaningful spoken chunks (e.g., "I was gonna" / "call you" / "but I got caught up" / "at work"), each with "meaningPt" and optional short "reductionNote" in pt-BR.
+8. "mainIdeaQuestion": 1 multiple-choice question testing overall comprehension (4 English options, correctIndex 0-3, explanationPt in pt-BR).
+9. "detailQuestions": Exactly 2 multiple-choice questions testing specific details mentioned in the dialogue (3-4 English options each, correctIndex within bounds, explanationPt in pt-BR).`
+
+  const parsed = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.45,
+    responseJsonSchema: responseSchema,
+    schema: GuidedListeningSessionSchema
+  })
+
+  const clampQuestionIndex = (
+    q: GuidedListeningSession['mainIdeaQuestion']
+  ): GuidedListeningSession['mainIdeaQuestion'] => ({
+    ...q,
+    correctIndex: Math.min(Math.max(0, q.correctIndex), q.options.length - 1)
+  })
+
+  return {
+    ...parsed,
+    id: slug,
+    level: input.level,
+    mainIdeaQuestion: clampQuestionIndex(parsed.mainIdeaQuestion),
+    detailQuestions: parsed.detailQuestions.map(clampQuestionIndex)
+  }
 }

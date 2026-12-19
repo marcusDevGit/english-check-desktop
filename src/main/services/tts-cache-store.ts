@@ -11,10 +11,10 @@ import {
 } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import type { Accent, OfflineAudioClip } from '../../shared/ipc-contracts.ts'
-import { NEURAL_TTS_PROFILES } from '../../shared/seed-audio.ts'
+import { getNeuralTtsProfile, type VoiceVariant } from '../../shared/seed-audio.ts'
 import { buildSeedAudioKey } from './wav-utils.ts'
 
-export const DEFAULT_MAX_DYNAMIC_TTS_CLIPS = 150
+export const DEFAULT_MAX_DYNAMIC_TTS_CLIPS = 300
 const MIN_WAV_BYTES = 45
 
 function resolveSafeWavPath(cacheDir: string, key: string): string | null {
@@ -55,9 +55,10 @@ function listCachedWavEntries(
 export function readCachedDynamicAudioClip(
   cacheDir: string,
   text: string,
-  accent: Accent
+  accent: Accent,
+  voiceVariant: VoiceVariant = 'default'
 ): OfflineAudioClip | null {
-  const key = buildSeedAudioKey(text, accent)
+  const key = buildSeedAudioKey(text, accent, voiceVariant)
   const targetPath = resolveSafeWavPath(cacheDir, key)
   if (!targetPath || !existsSync(targetPath)) {
     return null
@@ -84,7 +85,7 @@ export function readCachedDynamicAudioClip(
         fileBuffer.byteLength
       ),
       mimeType: 'audio/wav',
-      voiceLabel: NEURAL_TTS_PROFILES[accent].label
+      voiceLabel: getNeuralTtsProfile(accent, voiceVariant).label
     }
   } catch {
     return null
@@ -99,7 +100,8 @@ export function writeCachedDynamicAudioClip(
   text: string,
   accent: Accent,
   wavBytes: Uint8Array,
-  maxClips: number = DEFAULT_MAX_DYNAMIC_TTS_CLIPS
+  maxClips: number = DEFAULT_MAX_DYNAMIC_TTS_CLIPS,
+  voiceVariant: VoiceVariant = 'default'
 ): OfflineAudioClip | null {
   if (wavBytes.byteLength < MIN_WAV_BYTES) {
     return null
@@ -108,7 +110,7 @@ export function writeCachedDynamicAudioClip(
   const normalizedDir = resolve(cacheDir)
   mkdirSync(normalizedDir, { recursive: true })
 
-  const key = buildSeedAudioKey(text, accent)
+  const key = buildSeedAudioKey(text, accent, voiceVariant)
   const targetPath = resolveSafeWavPath(normalizedDir, key)
   if (!targetPath) return null
 
@@ -132,7 +134,7 @@ export function writeCachedDynamicAudioClip(
     key,
     bytes: wavBytes,
     mimeType: 'audio/wav',
-    voiceLabel: NEURAL_TTS_PROFILES[accent].label
+    voiceLabel: getNeuralTtsProfile(accent, voiceVariant).label
   }
 }
 

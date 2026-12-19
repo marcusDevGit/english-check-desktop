@@ -7,6 +7,7 @@ import type {
 export interface Translations {
   nav: {
     pronunciationLab: string
+    listening: string
     tracks: string
     roleplay: string
     writingCheck: string
@@ -357,6 +358,53 @@ export interface Translations {
     flaggedPhonemesHint: string
     listenUs: string
   }
+  listening: {
+    title: string
+    backToCatalog: string
+    generatorTitle: string
+    generatorPlaceholder: string
+    levelLabel: string
+    generateBtn: string
+    generating: string
+    generateError: string
+    startSessionBtn: string
+    listenColumnTitle: string
+    turnsSuffix: string
+    wordsSuffix: string
+    showTranscript: string
+    hideTranscript: string
+    playTurn: string
+    playAll: string
+    playingAll: string
+    prevTurn: string
+    nextTurn: string
+    turnBadgePrefix: string
+    containsSnippetBadge: string
+    steps: {
+      context: string
+      main_idea: string
+      details: string
+      chunks: string
+      transcript: string
+    }
+    contextLabel: string
+    contextInstruction: string
+    keyExpressionsLabel: string
+    goToMainIdea: string
+    mainIdeaBadge: string
+    goToDetails: string
+    detailBadge: string
+    goToChunks: string
+    chunksHint: string
+    chunksPrefetching: string
+    chunksPrefetchReady: string
+    goToTranscript: string
+    comprehensionSummary: string
+    questionsCorrect: string
+    completeSessionBtn: string
+    sessionSaved: string
+    chooseAnother: string
+  }
   stats: {
     title: string
     subtitle: string
@@ -514,6 +562,7 @@ export interface Translations {
 const PT_BR: Translations = {
   nav: {
     pronunciationLab: 'Pronúncia',
+    listening: 'Listening',
     tracks: 'Trilhas',
     roleplay: 'Roleplay',
     writingCheck: 'Escrita',
@@ -870,6 +919,55 @@ const PT_BR: Translations = {
     flaggedPhonemesHint: 'Adicionados automaticamente ao painel Erros Recorrentes de Pronúncia.',
     listenUs: 'Ouvir US'
   },
+  listening: {
+    title: 'Escuta Guiada (General US)',
+    backToCatalog: 'Sessões',
+    generatorTitle: 'Gerar Sessão de Escuta com IA',
+    generatorPlaceholder: 'Tema da conversa (ex.: Pedindo almoço, Reunião de sprint, Imigração no aeroporto)...',
+    levelLabel: 'Nível CEFR',
+    generateBtn: 'Gerar',
+    generating: 'Gerando...',
+    generateError: 'Erro ao gerar sessão de escuta guiada.',
+    startSessionBtn: 'Iniciar Escuta Guiada',
+    listenColumnTitle: 'Ouvir Diálogo',
+    turnsSuffix: 'falas',
+    wordsSuffix: 'palavras',
+    showTranscript: 'Revelar texto',
+    hideTranscript: 'Ocultar texto',
+    playTurn: 'Ouvir fala',
+    playAll: 'Ouvir Tudo',
+    playingAll: 'Tocando',
+    prevTurn: 'Fala anterior',
+    nextTurn: 'Próxima fala',
+    turnBadgePrefix: 'Fala',
+    containsSnippetBadge: 'Contém o trecho',
+    steps: {
+      context: 'Contexto',
+      main_idea: 'Ideia Principal',
+      details: 'Detalhes',
+      chunks: 'Chunks',
+      transcript: 'Transcrição'
+    },
+    contextLabel: 'Situação da conversa',
+    contextInstruction:
+      'Ouça as expressões abaixo e depois dê Play no diálogo à esquerda sem olhar o texto.',
+    keyExpressionsLabel: 'Expressões-chave deste diálogo',
+    goToMainIdea: 'Ir para Ideia Principal',
+    mainIdeaBadge: 'Ideia Principal',
+    goToDetails: 'Ir para Detalhes',
+    detailBadge: 'Detalhe',
+    goToChunks: 'Ir para Segmentação (Chunks)',
+    chunksHint:
+      'Clique em cada bloco de palavras para ouvir como os sons se conectam na fala natural e salvar no Phrasebook.',
+    chunksPrefetching: 'Preparando áudios',
+    chunksPrefetchReady: 'Áudios prontos',
+    goToTranscript: 'Revelar Transcrição & Concluir',
+    comprehensionSummary: 'Compreensão Auditiva',
+    questionsCorrect: 'questões corretas',
+    completeSessionBtn: 'Concluir & Salvar Sessão',
+    sessionSaved: 'Sessão salva no histórico!',
+    chooseAnother: 'Escolher Outra Sessão'
+  },
   stats: {
     title: 'Progresso e Estatísticas de Estudo',
     subtitle: 'Métricas locais persistidas no SQLite (study_sessions e FSRS)',
@@ -1032,6 +1130,7 @@ const PT_BR: Translations = {
 const EN: Translations = {
   nav: {
     pronunciationLab: 'Pronunciation Lab',
+    listening: 'Listening',
     tracks: 'Tracks',
     roleplay: 'Roleplay',
     writingCheck: 'Writing Check',
@@ -1387,6 +1486,55 @@ const EN: Translations = {
     flaggedPhonemesTitle: 'Flagged Phoneme Hotspots',
     flaggedPhonemesHint: 'Automatically added to your Recurring Phoneme Hotspots panel.',
     listenUs: 'Listen US'
+  },
+  listening: {
+    title: 'Guided Listening (General US)',
+    backToCatalog: 'Sessions',
+    generatorTitle: 'Generate Listening Session with AI',
+    generatorPlaceholder: 'Conversation topic (e.g., Ordering lunch, Sprint planning, Airport check-in)...',
+    levelLabel: 'CEFR Level',
+    generateBtn: 'Generate',
+    generating: 'Generating...',
+    generateError: 'Failed to generate guided listening session.',
+    startSessionBtn: 'Start Guided Listening',
+    listenColumnTitle: 'Listen',
+    turnsSuffix: 'turns',
+    wordsSuffix: 'words',
+    showTranscript: 'Show transcript',
+    hideTranscript: 'Hide transcript',
+    playTurn: 'Play turn',
+    playAll: 'Play All',
+    playingAll: 'Playing',
+    prevTurn: 'Previous turn',
+    nextTurn: 'Next turn',
+    turnBadgePrefix: 'Turn',
+    containsSnippetBadge: 'Contains phrase',
+    steps: {
+      context: 'Context',
+      main_idea: 'Main Idea',
+      details: 'Details',
+      chunks: 'Chunks',
+      transcript: 'Transcript'
+    },
+    contextLabel: 'Conversation Context',
+    contextInstruction:
+      'Preview the expressions below, then play the dialogue on the left without revealing the text.',
+    keyExpressionsLabel: 'Key Expressions in this Dialogue',
+    goToMainIdea: 'Continue to Main Idea',
+    mainIdeaBadge: 'Main Idea',
+    goToDetails: 'Continue to Details',
+    detailBadge: 'Detail',
+    goToChunks: 'Continue to Chunking',
+    chunksHint:
+      'Tap each spoken chunk to hear connected speech in isolation and save useful chunks to your Phrasebook.',
+    chunksPrefetching: 'Warming audio',
+    chunksPrefetchReady: 'Audio ready',
+    goToTranscript: 'Reveal Transcript & Finish',
+    comprehensionSummary: 'Listening Comprehension',
+    questionsCorrect: 'questions correct',
+    completeSessionBtn: 'Complete & Save Session',
+    sessionSaved: 'Session saved to history!',
+    chooseAnother: 'Choose Another Session'
   },
   stats: {
     title: 'Progress & Study Statistics',
