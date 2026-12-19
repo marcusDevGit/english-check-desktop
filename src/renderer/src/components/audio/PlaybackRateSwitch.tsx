@@ -26,7 +26,7 @@ export function PlaybackRateSwitch({
               : 'rounded px-1.5 py-0.5 text-outline hover:text-on-surface'
           }
         >
-          {option.toFixed(1)}x
+          {option === 1 ? '1.0x' : `${option.toFixed(2)}x`}
         </button>
       ))}
     </div>

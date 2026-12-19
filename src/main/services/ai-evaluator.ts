@@ -637,6 +637,19 @@ export async function explainDictationMistakes(
   const wrongList =
     input.wrongWords.length > 0 ? input.wrongWords.join(', ') : 'none'
 
+  const causeLabels: Record<NonNullable<ExplainDictationRequest['errorCause']>, string> = {
+    unknown_word: 'The learner reported an unknown vocabulary word.',
+    auditory_recognition:
+      'The learner knows the words in writing, but failed to recognize their spoken General US pronunciation.',
+    segmentation:
+      'The learner recognized words individually, but struggled to segment connected speech / word boundaries.',
+    meaning_comprehension:
+      'The learner transcribed the words, yet struggled to grasp the real-time idiomatic meaning of the phrase.'
+  }
+  const causeContext = input.errorCause
+    ? `Self-identified listening bottleneck: ${causeLabels[input.errorCause]}`
+    : ''
+
   const prompt = `You are a General American (US) English listening & connected-speech coach for Brazilian Portuguese (PT-BR) speakers.
 The user did a blind listening dictation drill (General US audio).
 
@@ -644,9 +657,10 @@ Expected sentence: "${input.expectedSentence}"
 User transcript: "${input.userTranscript}"
 Missed/substituted expected words: ${missingList}
 Extra/wrong words typed: ${wrongList}
+${causeContext}
 
 Requirements (respond in Brazilian Portuguese, pt-BR):
-1. "explanationPt": 2-3 concise sentences explaining WHY the user likely misheard or missed those words in spoken General US English (focus on connected speech, contractions like 'd/'ve/'ll, weak forms like to/for/of/the, flap /ɾ/, elision of final -ed/-t/-d, or linking between words).
+1. "explanationPt": 2-3 concise sentences explaining WHY the user likely misheard or missed those words in spoken General US English (focus on connected speech, contractions like 'd/'ve/'ll, weak forms like to/for/of/the, flap /ɾ/, elision of final -ed/-t/-d, or linking between words; tailor to the self-identified bottleneck when provided).
 2. "listeningTipPt": 1 short actionable listening cue in pt-BR for the next time they replay this sentence.`
 
   return generateStructuredJson({

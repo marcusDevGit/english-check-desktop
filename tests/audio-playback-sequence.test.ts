@@ -8,9 +8,11 @@ import {
 } from '../src/renderer/src/utils/audio-playback-sequence.ts'
 
 describe('Audio Playback Sequence Helpers', () => {
-  it('supports 1.0x and 0.8x playback speeds and normalizes unexpected rates', () => {
-    assert.deepEqual(PLAYBACK_RATES, [1.0, 0.8])
-    assert.equal(normalizePlaybackRate(0.8), 0.8)
+  it('supports 1.0x, 0.85x, and 0.75x playback speeds and normalizes legacy/unexpected rates', () => {
+    assert.deepEqual(PLAYBACK_RATES, [1.0, 0.85, 0.75])
+    assert.equal(normalizePlaybackRate(0.75), 0.75)
+    assert.equal(normalizePlaybackRate(0.85), 0.85)
+    assert.equal(normalizePlaybackRate(0.8), 0.85)
     assert.equal(normalizePlaybackRate(1.0), 1.0)
     assert.equal(normalizePlaybackRate(0.95), 1.0)
     assert.ok(SHADOWING_LOOP_GAP_MS >= 500)

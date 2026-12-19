@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type {
   AppLanguage,
+  DictationErrorCause,
   ExplainDictationResponse,
   PracticeItem
 } from '../../../../shared/ipc-contracts'
@@ -19,6 +20,7 @@ import { getTranslations } from '../../i18n/translations'
 import type { SupportedPlaybackRate } from '../../utils/audio-playback-sequence'
 import type { DictationEvaluationResult } from '../../utils/dictation-diff'
 import { PlaybackRateSwitch } from '../audio/PlaybackRateSwitch'
+import { DictationReflectionPanel } from './DictationReflectionPanel'
 
 interface DictationStageCardProps {
   language: AppLanguage
@@ -33,6 +35,13 @@ interface DictationStageCardProps {
   onChangeTranscriptInput: (value: string) => void
   isRevealed: boolean
   result: DictationEvaluationResult | null
+  selectedErrorCause: DictationErrorCause | null
+  onSelectErrorCause: (cause: DictationErrorCause | null) => void
+  onSaveToPhrasebook: (payload: {
+    phrase: string
+    ipa?: string | null
+    meaningPt?: string | null
+  }) => Promise<'saved' | 'exists' | 'error'>
   aiExplanation: ExplainDictationResponse | null
   isExplainingAi: boolean
   onToggleSpeak: () => void
@@ -61,6 +70,9 @@ export function DictationStageCard({
   onChangeTranscriptInput,
   isRevealed,
   result,
+  selectedErrorCause,
+  onSelectErrorCause,
+  onSaveToPhrasebook,
   aiExplanation,
   isExplainingAi,
   onToggleSpeak,
@@ -196,7 +208,7 @@ export function DictationStageCard({
 
       {/* Evaluation & Solution */}
       {showSolution && item && (
-        <div className="flex flex-col gap-2.5 rounded-xl border border-surface-container-high bg-surface-container-lowest p-3.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-xl border border-surface-container-high bg-surface-container-lowest p-3.5">
           {result && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -215,7 +227,7 @@ export function DictationStageCard({
                 )}
               </div>
 
-              {!result.isExact && (
+              {(!result.isExact || selectedErrorCause === 'meaning_comprehension') && (
                 <button
                   type="button"
                   disabled={isExplainingAi}
@@ -331,6 +343,19 @@ export function DictationStageCard({
                 {aiExplanation.listeningTipPt}
               </p>
             </div>
+          )}
+
+          {/* Error-cause self-classification & Phrasebook shortcuts */}
+          {result && (
+            <DictationReflectionPanel
+              key={item.sentence}
+              language={language}
+              item={item}
+              result={result}
+              selectedCause={selectedErrorCause}
+              onSelectCause={onSelectErrorCause}
+              onSaveToPhrasebook={onSaveToPhrasebook}
+            />
           )}
 
           {/* Legend & Next actions */}
