@@ -226,6 +226,7 @@ export default function App() {
             <GuidedListeningView
               language={language}
               onSessionRecorded={refreshStreak}
+              onOpenPronunciationLab={() => setActiveView('pronunciation-lab')}
             />
           )}
 

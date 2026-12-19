@@ -9,6 +9,7 @@ import {
   IPC_CHANNELS,
   ResolvePhonemeErrorRequestSchema,
   SaveCustomPhraseRequestSchema,
+  SaveListeningDiagnosticRequestSchema,
   SavePhrasebookItemRequestSchema,
   SaveSessionRequestSchema,
   UpdatePracticeReviewRequestSchema
@@ -21,6 +22,7 @@ import {
   completeLessonActivity,
   deleteSavedPhrase,
   getLearningTracksProgress,
+  getListeningDiagnostics,
   getPhonemeErrors,
   getPracticeItems,
   getSavedPhrases,
@@ -28,6 +30,7 @@ import {
   getTrackLessons,
   resolvePhonemeError,
   saveCustomPracticePhrase,
+  saveListeningDiagnostic,
   savePhrasebookItem,
   saveStudySession,
   updatePracticeReview
@@ -148,6 +151,16 @@ export function registerDbHandlers(): void {
         exportedCount: filtered.length
       }
     }
+  )
+
+  registerValidatedHandler(IPC_CHANNELS.DB_GET_LISTENING_DIAGNOSTICS, null, () =>
+    getListeningDiagnostics()
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_SAVE_LISTENING_DIAGNOSTIC,
+    SaveListeningDiagnosticRequestSchema,
+    (input) => saveListeningDiagnostic(input)
   )
 
   registerValidatedHandler(

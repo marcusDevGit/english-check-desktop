@@ -157,3 +157,27 @@ export const savedPhrases = sqliteTable(
     index('saved_phrases_tag_idx').on(table.tag)
   ]
 )
+
+export const listeningDiagnostics = sqliteTable(
+  'listening_diagnostics',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    setId: text('set_id').notNull(),
+    level: text('level', { enum: ['A2-B1', 'B1-B2'] }).notNull(),
+    recognitionScore: integer('recognition_score').notNull(),
+    segmentationScore: integer('segmentation_score').notNull(),
+    comprehensionScore: integer('comprehension_score').notNull(),
+    speedScore: integer('speed_score').notNull(),
+    overallScore: integer('overall_score').notNull(),
+    primaryBottleneck: text('primary_bottleneck', {
+      enum: ['recognition', 'segmentation', 'comprehension', 'speed', 'balanced']
+    }).notNull(),
+    speedOutcome: text('speed_outcome', {
+      enum: ['natural_ok', 'speed_bottleneck', 'missed_both']
+    }).notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString())
+  },
+  (table) => [index('listening_diagnostics_created_idx').on(table.createdAt)]
+)

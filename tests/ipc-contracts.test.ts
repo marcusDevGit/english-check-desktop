@@ -14,6 +14,7 @@ import {
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
   GenerateGuidedListeningRequestSchema,
+  GenerateListeningDiagnosticRequestSchema,
   GetOfflineAudioRequestSchema,
   HasSeedAudioRequestSchema,
   LessonActivityRecordSchema,
@@ -29,6 +30,7 @@ import {
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
   SaveCustomPhraseRequestSchema,
+  SaveListeningDiagnosticRequestSchema,
   SavePhrasebookItemRequestSchema,
   SettingsStatusSchema,
   SummarizeRoleplayRequestSchema,
@@ -611,6 +613,55 @@ describe('IPC Zod Contracts', () => {
         text: 'Hello there',
         accent: 'US',
         voiceVariant: 'invalid'
+      }).success,
+      false
+    )
+  })
+
+  it('validates SaveListeningDiagnosticRequestSchema bounds and bottleneck enums', () => {
+    assert.equal(
+      SaveListeningDiagnosticRequestSchema.safeParse({
+        setId: 'daily-work-core',
+        level: 'A2-B1',
+        recognitionScore: 75,
+        segmentationScore: 50,
+        comprehensionScore: 100,
+        speedScore: 45,
+        overallScore: 68,
+        primaryBottleneck: 'speed',
+        speedOutcome: 'speed_bottleneck',
+        durationSeconds: 190
+      }).success,
+      true
+    )
+
+    assert.equal(
+      SaveListeningDiagnosticRequestSchema.safeParse({
+        setId: 'daily-work-core',
+        level: 'A2-B1',
+        recognitionScore: 120,
+        segmentationScore: 50,
+        comprehensionScore: 100,
+        speedScore: 45,
+        overallScore: 68,
+        primaryBottleneck: 'speed',
+        speedOutcome: 'speed_bottleneck'
+      }).success,
+      false
+    )
+
+    const genDefaults = GenerateListeningDiagnosticRequestSchema.parse({})
+    assert.equal(genDefaults.level, 'A2-B1')
+    assert.equal(
+      GenerateListeningDiagnosticRequestSchema.safeParse({
+        topic: 'Tech interview',
+        level: 'B1-B2'
+      }).success,
+      true
+    )
+    assert.equal(
+      GenerateListeningDiagnosticRequestSchema.safeParse({
+        level: 'C2'
       }).success,
       false
     )

@@ -1,4 +1,5 @@
 import {
+  Activity,
   ArrowLeft,
   Headphones,
   Loader2,
@@ -20,6 +21,7 @@ import {
   GuidedApplyPane,
   type GuidedListeningStepId
 } from '../components/listening/GuidedApplyPane'
+import { ListeningDiagnosticPanel } from '../components/listening/ListeningDiagnosticPanel'
 import { GUIDED_LISTENING_SEED_SESSIONS } from '../data/guided-listening-seed'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
@@ -27,9 +29,12 @@ import { getTranslations } from '../i18n/translations'
 interface GuidedListeningViewProps {
   language: AppLanguage
   onSessionRecorded?: () => void
+  onOpenPronunciationLab?: () => void
 }
 
 const LEVELS: readonly GuidedListeningLevel[] = ['A2', 'B1', 'B2']
+
+type ListeningStudioMode = 'guided' | 'diagnostic'
 
 type ListeningPlaybackSource =
   | { kind: 'turn'; turnIndex: number }
@@ -37,13 +42,15 @@ type ListeningPlaybackSource =
 
 export function GuidedListeningView({
   language,
-  onSessionRecorded
+  onSessionRecorded,
+  onOpenPronunciationLab
 }: GuidedListeningViewProps) {
   const t = getTranslations(language).listening
   const isPt = language === 'pt-BR'
   const tts = useSpeechSynthesis('US', language)
   const { speak, stopSpeaking } = tts
 
+  const [studioMode, setStudioMode] = useState<ListeningStudioMode>('guided')
   const [sessions, setSessions] = useState<GuidedListeningSession[]>(() => [
     ...GUIDED_LISTENING_SEED_SESSIONS
   ])
@@ -358,17 +365,50 @@ export function GuidedListeningView({
     <div className="flex h-full w-full flex-col gap-3 overflow-hidden p-3">
       {/* Header bar */}
       <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-surface-container-high bg-surface-container-low px-3.5 py-2 shadow-md">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Headphones className="h-4 w-4 text-primary" />
           <span className="text-xs font-semibold text-on-surface">{t.title}</span>
-          {activeSession && (
+
+          <div className="ml-1 flex items-center rounded-lg bg-surface-container p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                stopAllPlayback()
+                setStudioMode('guided')
+              }}
+              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                studioMode === 'guided'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {t.modeGuided}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                stopAllPlayback()
+                setStudioMode('diagnostic')
+              }}
+              className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                studioMode === 'diagnostic'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <Activity className="h-3 w-3" />
+              <span>{t.modeDiagnostic}</span>
+            </button>
+          </div>
+
+          {studioMode === 'guided' && activeSession && (
             <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
               {isPt ? activeSession.titlePt : activeSession.titleEn} • {activeSession.level}
             </span>
           )}
         </div>
 
-        {activeSession && (
+        {studioMode === 'guided' && activeSession && (
           <button
             type="button"
             onClick={() => {
@@ -389,7 +429,14 @@ export function GuidedListeningView({
         </div>
       )}
 
-      {!activeSession ? (
+      {studioMode === 'diagnostic' ? (
+        <ListeningDiagnosticPanel
+          language={language}
+          onOpenGuidedListening={() => setStudioMode('guided')}
+          onOpenPronunciationLab={onOpenPronunciationLab}
+          onSessionRecorded={onSessionRecorded}
+        />
+      ) : !activeSession ? (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
           {/* AI Session Generator */}
           <section className="flex flex-col gap-2 rounded-xl border border-primary/25 bg-surface-container-low p-3.5 shadow-sm">

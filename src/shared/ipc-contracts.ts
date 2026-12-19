@@ -11,6 +11,12 @@ import type {
   GenerateGuidedListeningRequest,
   GuidedListeningSession
 } from './guided-listening-contracts.ts'
+import type {
+  GenerateListeningDiagnosticRequest,
+  ListeningDiagnosticRecord,
+  ListeningDiagnosticSet,
+  SaveListeningDiagnosticRequest
+} from './listening-diagnostic-contracts.ts'
 import { IPC_CHANNELS } from './ipc-channels.ts'
 import { VoiceVariantSchema } from './seed-audio.ts'
 import {
@@ -27,6 +33,7 @@ export type { IpcChannel } from './ipc-channels.ts'
 export * from './ai-response-contracts.ts'
 export * from './backup-contracts.ts'
 export * from './guided-listening-contracts.ts'
+export * from './listening-diagnostic-contracts.ts'
 export * from './seed-audio.ts'
 export * from './tracks-contracts.ts'
 
@@ -622,6 +629,9 @@ export interface EnglishChecksApi {
   generateGuidedListening: (
     payload: GenerateGuidedListeningRequest
   ) => Promise<IpcResult<GuidedListeningSession>>
+  generateListeningDiagnostic: (
+    payload: GenerateListeningDiagnosticRequest
+  ) => Promise<IpcResult<ListeningDiagnosticSet>>
   generateCustomTrack: (
     payload: GenerateCustomTrackRequest
   ) => Promise<IpcResult<LearningTrackProgress>>
@@ -669,6 +679,10 @@ export interface EnglishChecksApi {
   exportPhrasebookAnki: (
     payload?: ExportPhrasebookAnkiRequest
   ) => Promise<IpcResult<ExportPhrasebookAnkiResult>>
+  getListeningDiagnostics: () => Promise<IpcResult<ListeningDiagnosticRecord[]>>
+  saveListeningDiagnostic: (
+    payload: SaveListeningDiagnosticRequest
+  ) => Promise<IpcResult<ListeningDiagnosticRecord>>
   exportDatabaseBackup: (
     payload: ExportBackupRequest
   ) => Promise<IpcResult<BackupActionResult>>

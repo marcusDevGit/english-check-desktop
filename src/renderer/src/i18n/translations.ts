@@ -404,6 +404,76 @@ export interface Translations {
     completeSessionBtn: string
     sessionSaved: string
     chooseAnother: string
+    modeGuided: string
+    modeDiagnostic: string
+    diagnostic: {
+      introTitle: string
+      introSubtitle: string
+      startBatteryBtn: string
+      backToBatteries: string
+      aiGeneratorTitle: string
+      aiGeneratorPlaceholder: string
+      aiGenerateBtn: string
+      aiGeneratingBtn: string
+      aiGenerateError: string
+      aiBadge: string
+      historyTitle: string
+      historyEmpty: string
+      previousDeltaLabel: string
+      stepLabels: {
+        recognition: string
+        segmentation: string
+        comprehension: string
+        speed: string
+        report: string
+      }
+      listenAt1x: string
+      listenAtSlow: string
+      stopAudio: string
+      loadingAudio: string
+      replaysLabel: string
+      recognitionPrompt: string
+      recognitionHint: string
+      segmentationPrompt: string
+      segmentationHint: string
+      selectedOrderLabel: string
+      clearSelection: string
+      comprehensionPrompt: string
+      speedPromptNormal: string
+      speedPromptSlowBanner: string
+      checkStepBtn: string
+      checkNormalBtn: string
+      checkSlowBtn: string
+      nextStepBtn: string
+      seeReportBtn: string
+      correctBadge: string
+      wrongBadge: string
+      missedBadge: string
+      expectedSentenceLabel: string
+      reportTitle: string
+      overallLabel: string
+      bottleneckTitle: string
+      savedNotice: string
+      runAnotherBtn: string
+      dimensionNames: {
+        recognition: string
+        segmentation: string
+        comprehension: string
+        speed: string
+      }
+      bottlenecks: {
+        recognition: { title: string; summary: string; actionLabel: string }
+        segmentation: { title: string; summary: string; actionLabel: string }
+        comprehension: { title: string; summary: string; actionLabel: string }
+        speed: { title: string; summary: string; actionLabel: string }
+        balanced: { title: string; summary: string; actionLabel: string }
+      }
+      speedOutcomes: {
+        natural_ok: string
+        speed_bottleneck: string
+        missed_both: string
+      }
+    }
   }
   stats: {
     title: string
@@ -966,7 +1036,107 @@ const PT_BR: Translations = {
     questionsCorrect: 'questões corretas',
     completeSessionBtn: 'Concluir & Salvar Sessão',
     sessionSaved: 'Sessão salva no histórico!',
-    chooseAnother: 'Escolher Outra Sessão'
+    chooseAnother: 'Escolher Outra Sessão',
+    modeGuided: 'Escuta Guiada',
+    modeDiagnostic: 'Diagnóstico',
+    diagnostic: {
+      introTitle: 'Diagnóstico de Escuta (4 Dimensões — General US)',
+      introSubtitle:
+        'Descubra em 3 minutos por que uma frase em inglês falha na escuta: reconhecimento auditivo, segmentação de blocos, compreensão ou velocidade natural.',
+      startBatteryBtn: 'Iniciar Diagnóstico',
+      backToBatteries: 'Baterias',
+      aiGeneratorTitle: 'Gerar Nova Bateria Inédita com IA',
+      aiGeneratorPlaceholder: 'Tema opcional (ex.: entrevista técnica, viagem, consulta médica)...',
+      aiGenerateBtn: 'Gerar Bateria',
+      aiGeneratingBtn: 'Gerando...',
+      aiGenerateError: 'Erro ao gerar bateria de diagnóstico com IA.',
+      aiBadge: 'IA',
+      historyTitle: 'Histórico & Evolução de Diagnósticos',
+      historyEmpty:
+        'Nenhum diagnóstico salvo ainda. Conclua uma bateria acima para registrar sua linha de base no SQLite.',
+      previousDeltaLabel: 'vs. anterior',
+      stepLabels: {
+        recognition: '1. Reconhecimento',
+        segmentation: '2. Segmentação',
+        comprehension: '3. Compreensão',
+        speed: '4. Velocidade',
+        report: 'Relatório'
+      },
+      listenAt1x: 'Ouvir em 1.0x (US)',
+      listenAtSlow: 'Ouvir em 0.75x (US)',
+      stopAudio: 'Parar Áudio',
+      loadingAudio: 'Gerando voz...',
+      replaysLabel: 'reproduções',
+      recognitionPrompt: 'Ouça o áudio e toque nas palavras que você reconheceu:',
+      recognitionHint:
+        'Sem digitar — selecione apenas o que você realmente escutou (há palavras distratoras).',
+      segmentationPrompt: 'Ouça e monte os blocos na ordem exata da fala:',
+      segmentationHint:
+        'Toque nos chunks abaixo para montar a frase conectada (1 bloco é distrator). Clique em um bloco montado para removê-lo.',
+      selectedOrderLabel: 'Ordem montada',
+      clearSelection: 'Limpar',
+      comprehensionPrompt: 'Ouça o recado sem texto e responda sobre o sentido real:',
+      speedPromptNormal: 'Fase 1/2 — Ouça na velocidade natural (1.0x) e responda:',
+      speedPromptSlowBanner:
+        'Em 1.0x houve dificuldade. Agora ouça o mesmo trecho em 0.75x e tente de novo para verificarmos se o gargalo é a velocidade!',
+      checkStepBtn: 'Conferir Etapa',
+      checkNormalBtn: 'Verificar em 1.0x',
+      checkSlowBtn: 'Verificar em 0.75x',
+      nextStepBtn: 'Próxima Etapa',
+      seeReportBtn: 'Ver Relatório Diagnóstico',
+      correctBadge: 'Correto',
+      wrongBadge: 'Distrator / Incorreto',
+      missedBadge: 'Faltou reconhecer',
+      expectedSentenceLabel: 'Áudio completo:',
+      reportTitle: 'Relatório Diagnóstico de Escuta',
+      overallLabel: 'Índice Geral',
+      bottleneckTitle: 'Principal Gargalo Identificado',
+      savedNotice: 'Diagnóstico salvo no histórico local (SQLite).',
+      runAnotherBtn: 'Fazer Outra Bateria',
+      dimensionNames: {
+        recognition: 'Reconhecimento Auditivo',
+        segmentation: 'Segmentação (Chunks)',
+        comprehension: 'Compreensão',
+        speed: 'Velocidade Natural (1.0x)'
+      },
+      bottlenecks: {
+        recognition: {
+          title: 'Reconhecimento Auditivo de Palavras',
+          summary:
+            'Você pode conhecer o vocabulário na leitura, mas o som real em General US ainda não dispara reconhecimento automático. Treine áudio-antes-do-texto e ditado curto.',
+          actionLabel: 'Treinar no Modo Ditado'
+        },
+        segmentation: {
+          title: 'Segmentação da Fala (Connected Speech)',
+          summary:
+            'As palavras estão se fundindo em bloco contínuo na sua percepção. O maior ganho agora vem de praticar blocos (chunks) e ligações na Escuta Guiada.',
+          actionLabel: 'Praticar Chunks na Escuta Guiada'
+        },
+        comprehension: {
+          title: 'Construção de Significado em Tempo Real',
+          summary:
+            'Mesmo captando palavras isoladas, parte do sentido geral se perdeu durante a frase. Foque nas etapas de Ideia Principal e Detalhes sem legenda.',
+          actionLabel: 'Abrir Sessão de Escuta Guiada'
+        },
+        speed: {
+          title: 'Velocidade de Processamento (1.0x vs 0.75x)',
+          summary:
+            'Você compreende o conteúdo quando desacelera para 0.75x, mas a velocidade natural ainda passa rápido demais. Alterne 0.85x → 1.0x com Shadowing e Chunks.',
+          actionLabel: 'Treinar Ritmo na Escuta Guiada'
+        },
+        balanced: {
+          title: 'Escuta Equilibrada neste Nível',
+          summary:
+            'Bom equilíbrio nas 4 dimensões! Você já processa o áudio natural deste nível com segurança. Experimente a bateria seguinte ou gere um diálogo mais desafiador.',
+          actionLabel: 'Ir para Escuta Guiada'
+        }
+      },
+      speedOutcomes: {
+        natural_ok: 'Compreendeu direto na velocidade natural (1.0x).',
+        speed_bottleneck: 'Errou em 1.0x, mas acertou em 0.75x — gargalo claro de velocidade.',
+        missed_both: 'Dificuldade tanto em 1.0x quanto em 0.75x — indica gargalo de reconhecimento/vocabulário.'
+      }
+    }
   },
   stats: {
     title: 'Progresso e Estatísticas de Estudo',
@@ -1534,7 +1704,107 @@ const EN: Translations = {
     questionsCorrect: 'questions correct',
     completeSessionBtn: 'Complete & Save Session',
     sessionSaved: 'Session saved to history!',
-    chooseAnother: 'Choose Another Session'
+    chooseAnother: 'Choose Another Session',
+    modeGuided: 'Guided Listening',
+    modeDiagnostic: 'Diagnostic',
+    diagnostic: {
+      introTitle: 'Listening Diagnostic (4 Dimensions — General US)',
+      introSubtitle:
+        'Find out in 3 minutes why spoken English breaks down: auditory word recognition, speech segmentation, comprehension, or natural speed.',
+      startBatteryBtn: 'Start Diagnostic',
+      backToBatteries: 'Batteries',
+      aiGeneratorTitle: 'Generate Custom Diagnostic Battery with AI',
+      aiGeneratorPlaceholder: 'Optional theme (e.g., tech interview, airport, medical visit)...',
+      aiGenerateBtn: 'Generate Battery',
+      aiGeneratingBtn: 'Generating...',
+      aiGenerateError: 'Failed to generate AI diagnostic battery.',
+      aiBadge: 'AI',
+      historyTitle: 'Diagnostic History & Progress',
+      historyEmpty:
+        'No diagnostics saved yet. Complete a battery above to record your baseline in SQLite.',
+      previousDeltaLabel: 'vs. previous',
+      stepLabels: {
+        recognition: '1. Recognition',
+        segmentation: '2. Segmentation',
+        comprehension: '3. Comprehension',
+        speed: '4. Speed',
+        report: 'Report'
+      },
+      listenAt1x: 'Listen at 1.0x (US)',
+      listenAtSlow: 'Listen at 0.75x (US)',
+      stopAudio: 'Stop Audio',
+      loadingAudio: 'Synthesizing...',
+      replaysLabel: 'plays',
+      recognitionPrompt: 'Listen, then tap the words you recognize:',
+      recognitionHint:
+        'No typing needed — tap only words you actually heard (distractors are included).',
+      segmentationPrompt: 'Listen and tap the chunks in the exact spoken order:',
+      segmentationHint:
+        'Tap chunks below to rebuild the connected sentence (1 chunk is a distractor). Click a placed chunk to remove it.',
+      selectedOrderLabel: 'Your sequence',
+      clearSelection: 'Clear',
+      comprehensionPrompt: 'Listen without text and answer about the real meaning:',
+      speedPromptNormal: 'Phase 1/2 — Listen at natural speed (1.0x) and answer:',
+      speedPromptSlowBanner:
+        'Natural speed (1.0x) was tricky. Listen again at 0.75x and retry so we can check if speed is the main bottleneck!',
+      checkStepBtn: 'Check Step',
+      checkNormalBtn: 'Check at 1.0x',
+      checkSlowBtn: 'Check at 0.75x',
+      nextStepBtn: 'Next Step',
+      seeReportBtn: 'View Diagnostic Report',
+      correctBadge: 'Correct',
+      wrongBadge: 'Distractor / Incorrect',
+      missedBadge: 'Missed',
+      expectedSentenceLabel: 'Full audio:',
+      reportTitle: 'Listening Diagnostic Report',
+      overallLabel: 'Overall Index',
+      bottleneckTitle: 'Primary Bottleneck Detected',
+      savedNotice: 'Diagnostic saved to local SQLite history.',
+      runAnotherBtn: 'Run Another Battery',
+      dimensionNames: {
+        recognition: 'Auditory Recognition',
+        segmentation: 'Speech Segmentation',
+        comprehension: 'Comprehension',
+        speed: 'Natural Speed (1.0x)'
+      },
+      bottlenecks: {
+        recognition: {
+          title: 'Auditory Word Recognition',
+          summary:
+            'You may recognize words when reading, yet spoken US forms still fail to trigger instant recognition. Focus on audio-first drills and short dictation.',
+          actionLabel: 'Train in Dictation Mode'
+        },
+        segmentation: {
+          title: 'Speech Segmentation (Connected Speech)',
+          summary:
+            'Spoken words blend together in real time. Your biggest gain comes from practicing spoken chunks and linking inside Guided Listening.',
+          actionLabel: 'Practice Chunks in Guided Listening'
+        },
+        comprehension: {
+          title: 'Real-Time Meaning Comprehension',
+          summary:
+            'Even when catching individual words, parts of the overall message slipped away. Focus on Main Idea and Detail rounds before revealing text.',
+          actionLabel: 'Open Guided Listening'
+        },
+        speed: {
+          title: 'Processing Speed (1.0x vs 0.75x)',
+          summary:
+            'You understand the message at 0.75x, but natural 1.0x pace moves too fast. Alternate 0.85x → 1.0x shadowing and chunking drills.',
+          actionLabel: 'Train Rhythm in Guided Listening'
+        },
+        balanced: {
+          title: 'Balanced Listening at This Level',
+          summary:
+            'Strong balance across all 4 dimensions! Try the next battery or generate a more challenging AI dialogue.',
+          actionLabel: 'Go to Guided Listening'
+        }
+      },
+      speedOutcomes: {
+        natural_ok: 'Understood directly at natural speed (1.0x).',
+        speed_bottleneck: 'Missed at 1.0x, succeeded at 0.75x — clear speed bottleneck.',
+        missed_both: 'Missed at both 1.0x and 0.75x — points to recognition/vocabulary rather than speed alone.'
+      }
+    }
   },
   stats: {
     title: 'Progress & Study Statistics',
