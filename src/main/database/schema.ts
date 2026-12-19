@@ -144,7 +144,7 @@ export const savedPhrases = sqliteTable(
     meaningPt: text('meaning_pt'),
     tag: text('tag').notNull().default('general'),
     source: text('source', {
-      enum: ['manual', 'writing_check', 'cheat_sheet', 'phrase_mode', 'word_mode']
+      enum: ['manual', 'writing_check', 'cheat_sheet', 'phrase_mode', 'word_mode', 'dictation']
     })
       .notNull()
       .default('manual'),

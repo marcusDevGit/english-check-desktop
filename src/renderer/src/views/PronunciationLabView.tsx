@@ -3,6 +3,7 @@ import type {
   Accent,
   AnalyzePronunciationResponse,
   AppLanguage,
+  DictationErrorCause,
   EvaluateRecallResponse,
   ExplainDictationResponse,
   LearningTrackProgress,
@@ -29,6 +30,7 @@ import { getTranslations } from '../i18n/translations'
 import type { SupportedPlaybackRate } from '../utils/audio-playback-sequence'
 import {
   evaluateDictation,
+  extractSaveableMissedWords,
   type DictationEvaluationResult
 } from '../utils/dictation-diff'
 
@@ -91,6 +93,8 @@ export function PronunciationLabView({
   const [dictationRevealed, setDictationRevealed] = useState(false)
   const [dictationResult, setDictationResult] =
     useState<DictationEvaluationResult | null>(null)
+  const [dictationErrorCause, setDictationErrorCause] =
+    useState<DictationErrorCause | null>(null)
   const [dictationAiExplanation, setDictationAiExplanation] =
     useState<ExplainDictationResponse | null>(null)
   const [isExplainingDictation, setIsExplainingDictation] = useState(false)
@@ -269,6 +273,7 @@ export function PronunciationLabView({
     setDictationPlayCount(0)
     setDictationRevealed(false)
     setDictationResult(null)
+    setDictationErrorCause(null)
     setDictationAiExplanation(null)
     setAnalysisNotice(null)
   }, [])
@@ -288,6 +293,49 @@ export function PronunciationLabView({
     setAnalysisNotice(null)
     resetDictationAttempt()
   }, [activeDrillItem?.id, labMode, resetDictationAttempt, stopCompare, stopSpeaking])
+
+  // Warm full dictation sentence audio as soon as a sentence opens in Dictation mode.
+  useEffect(() => {
+    if (labMode !== 'dictation' || !activeDrillItem?.sentence) return
+    void window.englishChecks
+      .getOfflineAudio({ text: activeDrillItem.sentence, accent: 'US' })
+      .catch(() => {})
+  }, [activeDrillItem?.sentence, labMode])
+
+  // Warm missed/substituted word clips gently (2 concurrent) right after LCS grading.
+  useEffect(() => {
+    if (labMode !== 'dictation' || !dictationResult) return
+    const words = extractSaveableMissedWords(dictationResult).slice(0, 8)
+    if (words.length === 0) return
+
+    let cancelled = false
+    let nextIndex = 0
+
+    const runWorker = async (): Promise<void> => {
+      while (!cancelled) {
+        const current = nextIndex
+        if (current >= words.length) break
+        nextIndex += 1
+        try {
+          await window.englishChecks.getOfflineAudio({
+            text: words[current]!,
+            accent: 'US'
+          })
+        } catch {
+          // Best-effort cache warmup; clicks still retry or fall back to SAPI.
+        }
+      }
+    }
+
+    const concurrency = Math.min(2, words.length)
+    for (let i = 0; i < concurrency; i += 1) {
+      void runWorker()
+    }
+
+    return () => {
+      cancelled = true
+    }
+  }, [dictationResult, labMode])
 
   useEffect(() => {
     let cancelled = false
@@ -540,6 +588,7 @@ export function PronunciationLabView({
     if (!activeDrillItem || !dictationInput.trim()) return
     const evaluation = evaluateDictation(activeDrillItem.sentence, dictationInput)
     setDictationResult(evaluation)
+    setDictationErrorCause(null)
     setDictationAiExplanation(null)
     setAnalysisNotice(null)
 
@@ -571,7 +620,8 @@ export function PronunciationLabView({
         expectedSentence: activeDrillItem.sentence,
         userTranscript: dictationInput.trim(),
         missingWords: dictationResult.missingWords,
-        wrongWords: dictationResult.wrongWords
+        wrongWords: dictationResult.wrongWords,
+        errorCause: dictationErrorCause ?? undefined
       })
       if (res.ok) {
         setDictationAiExplanation(res.data)
@@ -581,7 +631,35 @@ export function PronunciationLabView({
     } finally {
       setIsExplainingDictation(false)
     }
-  }, [activeDrillItem, dictationInput, dictationResult, isExplainingDictation])
+  }, [
+    activeDrillItem,
+    dictationErrorCause,
+    dictationInput,
+    dictationResult,
+    isExplainingDictation
+  ])
+
+  const handleSaveDictationToPhrasebook = useCallback(
+    async (payload: {
+      phrase: string
+      ipa?: string | null
+      meaningPt?: string | null
+    }): Promise<'saved' | 'exists' | 'error'> => {
+      const res = await window.englishChecks.savePhrasebookItem({
+        phrase: payload.phrase,
+        ipa: payload.ipa ?? null,
+        meaningPt: payload.meaningPt ?? null,
+        tag: 'listening',
+        source: 'dictation'
+      })
+      if (!res.ok) {
+        setAnalysisNotice(res.error)
+        return 'error'
+      }
+      return res.data.alreadyExists ? 'exists' : 'saved'
+    },
+    []
+  )
 
   const handleAnalyze = useCallback(async () => {
     if (!currentItem || !recorder.audioBytes || !recorder.mimeType) return
@@ -754,6 +832,9 @@ export function PronunciationLabView({
           onChangeTranscriptInput={setDictationInput}
           isRevealed={dictationRevealed}
           result={dictationResult}
+          selectedErrorCause={dictationErrorCause}
+          onSelectErrorCause={setDictationErrorCause}
+          onSaveToPhrasebook={handleSaveDictationToPhrasebook}
           aiExplanation={dictationAiExplanation}
           isExplainingAi={isExplainingDictation}
           onToggleSpeak={handleToggleDictationSpeak}

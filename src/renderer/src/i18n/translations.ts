@@ -211,6 +211,18 @@ export interface Translations {
     dictationAiTitle: string
     dictationLegendMissing: string
     dictationLegendExtra: string
+    dictationCausePrompt: string
+    dictationCauses: {
+      unknown_word: { label: string; tip: string }
+      auditory_recognition: { label: string; tip: string }
+      segmentation: { label: string; tip: string }
+      meaning_comprehension: { label: string; tip: string }
+    }
+    dictationSaveWordsLabel: string
+    dictationContextPrefix: string
+    dictationSaveSentencePhrasebook: string
+    dictationSavedToPhrasebook: string
+    dictationAlreadyInPhrasebook: string
     wordInputPlaceholder: string
     wordContextPlaceholder: string
     wordReadyHint: string
@@ -332,6 +344,7 @@ export interface Translations {
       cheat_sheet: string
       phrase_mode: string
       word_mode: string
+      dictation: string
     }
   }
   roleplay: {
@@ -836,6 +849,30 @@ const PT_BR: Translations = {
     dictationAiTitle: 'Análise de Connected Speech (IA)',
     dictationLegendMissing: 'Faltou / Esperada',
     dictationLegendExtra: 'Extra / Troca',
+    dictationCausePrompt: 'Qual foi o principal motivo da dificuldade?',
+    dictationCauses: {
+      unknown_word: {
+        label: 'Palavra desconhecida',
+        tip: 'Vocabulário ainda não consolidado: salve a palavra no Phrasebook abaixo e ouça o som US algumas vezes em contexto.'
+      },
+      auditory_recognition: {
+        label: 'Conhecia, mas não reconheci no áudio',
+        tip: 'Gargalo de reconhecimento auditivo: alterne 0.85x → 1.0x ouvindo a palavra destacada e salve no Phrasebook para treinar áudio antes do texto.'
+      },
+      segmentation: {
+        label: 'Reconheci, mas juntei errado',
+        tip: 'Gargalo de segmentação (connected speech): clique em "Explicar erros com IA" para ver as ligações/reduções e pratique blocos na aba Escuta Guiada.'
+      },
+      meaning_comprehension: {
+        label: 'Transcrevi certo, mas não entendi o sentido',
+        tip: 'Gargalo de interpretação em tempo real: compare com a tradução PT-BR acima e salve a expressão completa no Phrasebook.'
+      }
+    },
+    dictationSaveWordsLabel: 'Salvar no Phrasebook:',
+    dictationContextPrefix: 'Do ditado',
+    dictationSaveSentencePhrasebook: 'Salvar frase no Phrasebook',
+    dictationSavedToPhrasebook: 'Salva no Phrasebook',
+    dictationAlreadyInPhrasebook: 'Já está no Phrasebook',
     wordInputPlaceholder: 'Digite uma palavra em inglês (ex.: schedule, throughout, subtle)...',
     wordContextPlaceholder: 'Contexto/sentido em PT-BR (opcional, ex.: "como verbo")...',
     wordReadyHint: 'Prepare a palavra para ver IPA (US), sílaba tônica, exemplo em frase e áudio sob demanda.',
@@ -962,7 +999,8 @@ const PT_BR: Translations = {
       writing_check: 'Escrita',
       cheat_sheet: 'Trilha',
       phrase_mode: 'Modo Frase',
-      word_mode: 'Modo Palavra'
+      word_mode: 'Modo Palavra',
+      dictation: 'Ditado'
     }
   },
   roleplay: {
@@ -1504,6 +1542,30 @@ const EN: Translations = {
     dictationAiTitle: 'Connected Speech Analysis (AI)',
     dictationLegendMissing: 'Missing / Expected',
     dictationLegendExtra: 'Extra / Substituted',
+    dictationCausePrompt: 'What caused the difficulty here?',
+    dictationCauses: {
+      unknown_word: {
+        label: 'Unknown word',
+        tip: 'Vocabulary gap: save the word to your Phrasebook below and replay its General US audio in context.'
+      },
+      auditory_recognition: {
+        label: 'Knew the word, missed it in audio',
+        tip: 'Auditory recognition gap: step 0.85x → 1.0x on the missed word and save it to your Phrasebook for audio-first review.'
+      },
+      segmentation: {
+        label: 'Recognized words, mis-segmented',
+        tip: 'Speech segmentation gap: click "Explain mistakes with AI" to inspect linking/reductions and train chunks in Guided Listening.'
+      },
+      meaning_comprehension: {
+        label: 'Transcribed right, missed meaning',
+        tip: 'Real-time comprehension gap: review the translation above and save the full expression to your Phrasebook.'
+      }
+    },
+    dictationSaveWordsLabel: 'Save to Phrasebook:',
+    dictationContextPrefix: 'From dictation',
+    dictationSaveSentencePhrasebook: 'Save sentence to Phrasebook',
+    dictationSavedToPhrasebook: 'Saved to Phrasebook',
+    dictationAlreadyInPhrasebook: 'Already in Phrasebook',
     wordInputPlaceholder: 'Type an English word (e.g., schedule, throughout, subtle)...',
     wordContextPlaceholder: 'Meaning/context note in PT-BR (optional, e.g., "as a verb")...',
     wordReadyHint: 'Prepare a word to get General US IPA, stressed syllable, example sentence, and audio.',
@@ -1630,7 +1692,8 @@ const EN: Translations = {
       writing_check: 'Writing',
       cheat_sheet: 'Track',
       phrase_mode: 'Phrase Mode',
-      word_mode: 'Word Mode'
+      word_mode: 'Word Mode',
+      dictation: 'Dictation'
     }
   },
   roleplay: {

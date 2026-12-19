@@ -178,3 +178,27 @@ export function evaluateDictation(
     wrongWords
   }
 }
+
+/**
+ * Extracts clean, case-insensitively deduplicated missed/substituted words
+ * from a dictation result for quick one-click saving to the Phrasebook.
+ */
+export function extractSaveableMissedWords(
+  result: Pick<DictationEvaluationResult, 'missingWords'>
+): string[] {
+  const seen = new Set<string>()
+  const output: string[] = []
+
+  for (const raw of result.missingWords) {
+    const cleaned = raw
+      .replace(/[’‘`]/g, "'")
+      .trim()
+      .replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, '')
+    const key = cleaned.toLowerCase()
+    if (!cleaned || key.length < 2 || seen.has(key)) continue
+    seen.add(key)
+    output.push(cleaned)
+  }
+
+  return output
+}

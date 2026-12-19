@@ -133,7 +133,8 @@ export const DatabaseBackupPayloadSchema = z.object({
             'writing_check',
             'cheat_sheet',
             'phrase_mode',
-            'word_mode'
+            'word_mode',
+            'dictation'
           ]),
           createdAt: z.string()
         })

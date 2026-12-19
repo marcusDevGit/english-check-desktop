@@ -353,7 +353,8 @@ export const PhrasebookSourceSchema = z.enum([
   'writing_check',
   'cheat_sheet',
   'phrase_mode',
-  'word_mode'
+  'word_mode',
+  'dictation'
 ])
 export type PhrasebookSource = z.infer<typeof PhrasebookSourceSchema>
 
@@ -537,11 +538,20 @@ export const PrepareWordResponseSchema = z.object({
 })
 export type PrepareWordResponse = z.infer<typeof PrepareWordResponseSchema>
 
+export const DictationErrorCauseSchema = z.enum([
+  'unknown_word',
+  'auditory_recognition',
+  'segmentation',
+  'meaning_comprehension'
+])
+export type DictationErrorCause = z.infer<typeof DictationErrorCauseSchema>
+
 export const ExplainDictationRequestSchema = z.object({
   expectedSentence: z.string().trim().min(2).max(400),
   userTranscript: z.string().trim().min(1).max(500),
   missingWords: z.array(z.string().trim().min(1)).max(30).default([]),
-  wrongWords: z.array(z.string().trim().min(1)).max(30).default([])
+  wrongWords: z.array(z.string().trim().min(1)).max(30).default([]),
+  errorCause: DictationErrorCauseSchema.optional()
 })
 export type ExplainDictationRequest = z.infer<typeof ExplainDictationRequestSchema>
 

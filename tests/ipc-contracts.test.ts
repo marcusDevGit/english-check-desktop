@@ -666,4 +666,35 @@ describe('IPC Zod Contracts', () => {
       false
     )
   })
+
+  it('validates ExplainDictationRequestSchema optional errorCause and dictation Phrasebook source', () => {
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: 'Grab this quick cup of coffee.',
+        userTranscript: 'Graps this cup of coffee',
+        missingWords: ['Grab', 'quick'],
+        wrongWords: ['Graps'],
+        errorCause: 'segmentation'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: 'Grab this quick cup of coffee.',
+        userTranscript: 'Graps this cup of coffee',
+        errorCause: 'invalid_cause'
+      }).success,
+      false
+    )
+
+    assert.equal(
+      SavePhrasebookItemRequestSchema.safeParse({
+        phrase: 'caught up',
+        tag: 'listening',
+        source: 'dictation'
+      }).success,
+      true
+    )
+  })
 })
