@@ -13,12 +13,14 @@ import {
   type LearningTrackProgress,
   type LessonActivityRecord,
   type LessonSummary,
+  type ListeningDiagnosticRecord,
   type PhonemeCategoryStats,
   type PhonemeError,
   type PracticeItem,
   type ResolvePhonemeErrorRequest,
   type SaveCustomPhraseRequest,
   type SaveCustomPhraseResponse,
+  type SaveListeningDiagnosticRequest,
   type SavePhrasebookItemRequest,
   type SavePhrasebookItemResponse,
   type SaveSessionRequest,
@@ -35,6 +37,7 @@ import {
   lessonActivities,
   lessonActivityAttempts,
   lessons,
+  listeningDiagnostics,
   phonemeErrors,
   practiceItems,
   savedPhrases,
@@ -1018,4 +1021,51 @@ export function deleteSavedPhrase(
     .returning({ id: savedPhrases.id })
     .get()
   return { deleted: Boolean(deleted) }
+}
+
+export function getListeningDiagnostics(): ListeningDiagnosticRecord[] {
+  const db = getDb()
+  return db
+    .select()
+    .from(listeningDiagnostics)
+    .orderBy(desc(listeningDiagnostics.createdAt), desc(listeningDiagnostics.id))
+    .limit(30)
+    .all()
+}
+
+export function saveListeningDiagnostic(
+  input: SaveListeningDiagnosticRequest
+): ListeningDiagnosticRecord {
+  const db = getDb()
+  const now = new Date().toISOString()
+
+  return db.transaction((tx) => {
+    const inserted = tx
+      .insert(listeningDiagnostics)
+      .values({
+        setId: input.setId,
+        level: input.level,
+        recognitionScore: input.recognitionScore,
+        segmentationScore: input.segmentationScore,
+        comprehensionScore: input.comprehensionScore,
+        speedScore: input.speedScore,
+        overallScore: input.overallScore,
+        primaryBottleneck: input.primaryBottleneck,
+        speedOutcome: input.speedOutcome,
+        createdAt: now
+      })
+      .returning()
+      .get()
+
+    tx.insert(studySessions)
+      .values({
+        type: 'pronunciation',
+        durationSeconds: Math.max(30, input.durationSeconds),
+        score: input.overallScore,
+        createdAt: now
+      })
+      .run()
+
+    return inserted
+  })
 }

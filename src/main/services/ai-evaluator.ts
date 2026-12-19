@@ -10,10 +10,12 @@ import {
   GeneratedLessonSchema,
   GeneratedTrackSchema,
   GuidedListeningSessionSchema,
+  ListeningDiagnosticSetSchema,
   PreparePhraseResponseSchema,
   PrepareWordResponseSchema,
   RoleplayTurnResponseSchema,
   SummarizeRoleplayResponseSchema,
+  normalizeAndValidateDiagnosticSet,
   type AnalyzePronunciationRequest,
   type AnalyzePronunciationResponse,
   type AppLanguage,
@@ -28,8 +30,10 @@ import {
   type GeminiModelInfo,
   type GenerateCustomTrackRequest,
   type GenerateGuidedListeningRequest,
+  type GenerateListeningDiagnosticRequest,
   type GeneratedTrack,
   type GuidedListeningSession,
+  type ListeningDiagnosticSet,
   type PhonemeError,
   type PreparePhraseRequest,
   type PreparePhraseResponse,
@@ -734,4 +738,55 @@ Requirements:
     mainIdeaQuestion: clampQuestionIndex(parsed.mainIdeaQuestion),
     detailQuestions: parsed.detailQuestions.map(clampQuestionIndex)
   }
+}
+
+export async function generateListeningDiagnosticBattery(
+  input: GenerateListeningDiagnosticRequest
+): Promise<ListeningDiagnosticSet> {
+  const responseSchema = z.toJSONSchema(ListeningDiagnosticSetSchema)
+  const slug = `ai-diag-${Date.now().toString(36)}`
+  const topicNote = input.topic?.trim()
+    ? `Theme/Context requested by learner: "${input.topic.trim()}".`
+    : 'Choose a realistic everyday, workplace, travel, or tech conversation theme in General American English.'
+
+  const prompt = `You are a General American (US) English listening comprehension specialist designing a 4-dimension Listening Diagnostic battery for a Brazilian Portuguese (PT-BR) learner.
+
+Target Level: ${input.level}
+${topicNote}
+
+Create ONE complete diagnostic battery with 4 DISTINCT, realistic spoken General US English audio probes:
+1. "id": "${slug}", "level": "${input.level}", plus concise "titlePt", "titleEn", "descriptionPt", "descriptionEn".
+2. "recognition" (Auditory Word Recognition):
+   - "audioText": 1 natural spoken General US sentence (10-16 words).
+   - "translationPt": Natural pt-BR translation.
+   - "targetWords": Exactly 4 distinct words or short 2-word expressions that appear VERBATIM inside "audioText" (case-insensitive substring match).
+   - "distractorWords": Exactly 5 plausible English words/expressions that DO NOT appear anywhere inside "audioText".
+   - "tipPt": 1-2 short pt-BR tips about reductions/stress in this sentence.
+3. "segmentation" (Connected Speech Chunking):
+   - "audioText": 1 natural spoken General US sentence (9-15 words) featuring linking or reductions (e.g., gonna, wanna, flap /ɾ/, phrasal verb linking).
+   - "translationPt": Natural pt-BR translation.
+   - "orderedChunks": Split the ENTIRE "audioText" sequentially into 3 or 4 meaningful spoken chunks.
+   - "distractorChunk": 1 plausible extra chunk that does NOT appear in "audioText".
+   - "connectedSpeechTipPt": 1-2 short pt-BR sentences explaining the connected speech transitions.
+4. "comprehension" (Real-Time Meaning):
+   - "audioText": 2 natural spoken sentences (22-36 words total) forming a realistic short voice message or update.
+   - "translationPt": Natural pt-BR translation.
+   - "questions": Exactly 2 multiple-choice questions (3-4 English options each, valid 0-based correctIndex, explanationPt in pt-BR).
+5. "speed" (Natural 1.0x vs 0.75x Speed Sensitivity):
+   - "audioText": 1 fast, idiomatic General US sentence (12-19 words) with natural reductions/linking.
+   - "translationPt": Natural pt-BR translation.
+   - "promptEn", "promptPt", "options" (4 English options), valid "correctIndex", and "reductionTipPt" in pt-BR explaining why fast speech makes this tricky.`
+
+  const parsed = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.45,
+    responseJsonSchema: responseSchema,
+    schema: ListeningDiagnosticSetSchema
+  })
+
+  return normalizeAndValidateDiagnosticSet({
+    ...parsed,
+    id: slug,
+    level: input.level
+  })
 }

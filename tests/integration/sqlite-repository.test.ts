@@ -17,6 +17,7 @@ import {
   completeLessonActivity,
   deleteSavedPhrase,
   getLearningTracksProgress,
+  getListeningDiagnostics,
   getPhonemeErrors,
   getPracticeItems,
   getSavedPhrases,
@@ -24,6 +25,7 @@ import {
   getTrackLessons,
   resolvePhonemeError,
   saveCustomPracticePhrase,
+  saveListeningDiagnostic,
   savePhrasebookItem,
   saveStudySession,
   updatePracticeReview,
@@ -358,5 +360,43 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     assert.deepEqual(deleteSavedPhrase({ id: first.item.id }), { deleted: true })
     assert.equal(getSavedPhrases().length, 0)
     assert.deepEqual(deleteSavedPhrase({ id: first.item.id }), { deleted: false })
+  })
+
+  it('persists and lists listening diagnostics in descending chronological order and logs a study session', () => {
+    const first = saveListeningDiagnostic({
+      setId: 'daily-work-core',
+      level: 'A2-B1',
+      recognitionScore: 75,
+      segmentationScore: 50,
+      comprehensionScore: 50,
+      speedScore: 45,
+      overallScore: 55,
+      primaryBottleneck: 'speed',
+      speedOutcome: 'speed_bottleneck',
+      durationSeconds: 180
+    })
+
+    const second = saveListeningDiagnostic({
+      setId: 'meetings-connected-speech',
+      level: 'B1-B2',
+      recognitionScore: 90,
+      segmentationScore: 85,
+      comprehensionScore: 100,
+      speedScore: 100,
+      overallScore: 94,
+      primaryBottleneck: 'balanced',
+      speedOutcome: 'natural_ok',
+      durationSeconds: 210
+    })
+
+    const records = getListeningDiagnostics()
+    assert.equal(records.length, 2)
+    assert.equal(records[0]?.id, second.id)
+    assert.equal(records[0]?.primaryBottleneck, 'balanced')
+    assert.equal(records[1]?.id, first.id)
+    assert.equal(records[1]?.speedOutcome, 'speed_bottleneck')
+
+    const stats = getStudyStats()
+    assert.equal(stats.totalSessions, 2)
   })
 })

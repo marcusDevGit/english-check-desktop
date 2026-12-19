@@ -25,6 +25,7 @@ import {
   lessonActivities,
   lessonActivityAttempts,
   lessons,
+  listeningDiagnostics,
   phonemeErrors,
   practiceItems,
   savedPhrases,
@@ -52,7 +53,8 @@ function countBackupRows(payload: DatabaseBackupPayload): number {
     tables.lessonActivityAttempts.length +
     tables.practiceItems.length +
     tables.phonemeErrors.length +
-    tables.savedPhrases.length
+    tables.savedPhrases.length +
+    tables.listeningDiagnostics.length
   )
 }
 
@@ -69,7 +71,8 @@ function buildJsonBackupPayload(): DatabaseBackupPayload {
       lessonActivityAttempts: db.select().from(lessonActivityAttempts).all(),
       practiceItems: db.select().from(practiceItems).all(),
       phonemeErrors: db.select().from(phonemeErrors).all(),
-      savedPhrases: db.select().from(savedPhrases).all()
+      savedPhrases: db.select().from(savedPhrases).all(),
+      listeningDiagnostics: db.select().from(listeningDiagnostics).all()
     }
   }
 }
@@ -102,6 +105,7 @@ function applyJsonBackup(payload: DatabaseBackupPayload): void {
     tx.delete(studySessions).run()
     tx.delete(phonemeErrors).run()
     tx.delete(savedPhrases).run()
+    tx.delete(listeningDiagnostics).run()
     resetSqliteSequencesIfPresent(tx)
 
     if (payload.tables.learningTracks.length > 0) {
@@ -127,6 +131,9 @@ function applyJsonBackup(payload: DatabaseBackupPayload): void {
     }
     if (payload.tables.savedPhrases.length > 0) {
       tx.insert(savedPhrases).values(payload.tables.savedPhrases).run()
+    }
+    if (payload.tables.listeningDiagnostics.length > 0) {
+      tx.insert(listeningDiagnostics).values(payload.tables.listeningDiagnostics).run()
     }
   })
 

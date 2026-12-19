@@ -138,6 +138,29 @@ export const DatabaseBackupPayloadSchema = z.object({
           createdAt: z.string()
         })
       )
+      .default([]),
+    listeningDiagnostics: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          setId: z.string(),
+          level: z.enum(['A2-B1', 'B1-B2']),
+          recognitionScore: z.number().int().min(0).max(100),
+          segmentationScore: z.number().int().min(0).max(100),
+          comprehensionScore: z.number().int().min(0).max(100),
+          speedScore: z.number().int().min(0).max(100),
+          overallScore: z.number().int().min(0).max(100),
+          primaryBottleneck: z.enum([
+            'recognition',
+            'segmentation',
+            'comprehension',
+            'speed',
+            'balanced'
+          ]),
+          speedOutcome: z.enum(['natural_ok', 'speed_bottleneck', 'missed_both']),
+          createdAt: z.string()
+        })
+      )
       .default([])
   })
 })
