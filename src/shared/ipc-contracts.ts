@@ -9,7 +9,9 @@ import {
 import type { BackupActionResult, ExportBackupRequest } from './backup-contracts.ts'
 import type {
   GenerateGuidedListeningRequest,
-  GuidedListeningSession
+  GuidedListeningSession,
+  ImportGuidedListeningAudioRequest,
+  ImportGuidedListeningAudioResult
 } from './guided-listening-contracts.ts'
 import type {
   GenerateListeningDiagnosticRequest,
@@ -38,6 +40,7 @@ export type { IpcChannel } from './ipc-channels.ts'
 export * from './ai-response-contracts.ts'
 export * from './backup-contracts.ts'
 export * from './guided-listening-contracts.ts'
+export * from './listening-analytics.ts'
 export * from './listening-diagnostic-contracts.ts'
 export * from './roleplay-utils.ts'
 export * from './seed-audio.ts'
@@ -674,6 +677,9 @@ export interface EnglishChecksApi {
   generateGuidedListening: (
     payload: GenerateGuidedListeningRequest
   ) => Promise<IpcResult<GuidedListeningSession>>
+  importGuidedListeningAudio: (
+    payload?: ImportGuidedListeningAudioRequest
+  ) => Promise<IpcResult<ImportGuidedListeningAudioResult>>
   generateListeningDiagnostic: (
     payload: GenerateListeningDiagnosticRequest
   ) => Promise<IpcResult<ListeningDiagnosticSet>>

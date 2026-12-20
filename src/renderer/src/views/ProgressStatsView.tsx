@@ -4,6 +4,7 @@ import {
   BarChart3,
   Clock,
   Flame,
+  Headphones,
   History,
   RefreshCw,
   Target,
@@ -14,16 +15,21 @@ import {
   DEFAULT_POMODORO_CONFIG,
   type AppLanguage,
   type DailyStudyPoint,
+  type ListeningDiagnosticRecord,
+  type SavedPhrase,
   type StudyStats
 } from '../../../shared/ipc-contracts'
+import { ListeningAnalyticsTab } from '../components/stats/ListeningAnalyticsTab'
 import { getTranslations, type Translations } from '../i18n/translations'
 
 interface ProgressStatsViewProps {
   language: AppLanguage
+  onOpenListening?: () => void
+  onOpenPhrasebook?: () => void
 }
 
 type HistoryWindow = 14 | 30
-type StatsTab = 'evolution' | 'categories' | 'sessions'
+type StatsTab = 'evolution' | 'listening' | 'categories' | 'sessions'
 
 function formatShortDay(isoDay: string, language: AppLanguage): string {
   const [year, month, day] = isoDay.split('-').map(Number)
@@ -260,9 +266,17 @@ function LongitudinalChart({ points, language, t }: LongitudinalChartProps) {
   )
 }
 
-export function ProgressStatsView({ language }: ProgressStatsViewProps) {
+export function ProgressStatsView({
+  language,
+  onOpenListening,
+  onOpenPhrasebook
+}: ProgressStatsViewProps) {
   const t = getTranslations(language).stats
   const [stats, setStats] = useState<StudyStats | null>(null)
+  const [listeningDiagnostics, setListeningDiagnostics] = useState<
+    ListeningDiagnosticRecord[]
+  >([])
+  const [savedPhrases, setSavedPhrases] = useState<SavedPhrase[]>([])
   const [dailyGoalMinutes, setDailyGoalMinutes] = useState<number>(
     DEFAULT_POMODORO_CONFIG.dailyGoalMinutes
   )
@@ -273,14 +287,18 @@ export function ProgressStatsView({ language }: ProgressStatsViewProps) {
 
   const loadStats = useCallback(async () => {
     setIsLoading(true)
-    const [statsRes, settingsRes] = await Promise.all([
+    const [statsRes, settingsRes, diagnosticsRes, phrasesRes] = await Promise.all([
       window.englishChecks.getStats(),
-      window.englishChecks.getSettingsStatus()
+      window.englishChecks.getSettingsStatus(),
+      window.englishChecks.getListeningDiagnostics(),
+      window.englishChecks.getSavedPhrases()
     ])
     if (statsRes.ok) setStats(statsRes.data)
     if (settingsRes.ok) {
       setDailyGoalMinutes(settingsRes.data.pomodoroConfig.dailyGoalMinutes)
     }
+    if (diagnosticsRes.ok) setListeningDiagnostics(diagnosticsRes.data)
+    if (phrasesRes.ok) setSavedPhrases(phrasesRes.data)
     setIsLoading(false)
   }, [])
 
@@ -431,6 +449,23 @@ export function ProgressStatsView({ language }: ProgressStatsViewProps) {
         <button
           type="button"
           role="tab"
+          aria-selected={activeTab === 'listening'}
+          onClick={() => setActiveTab('listening')}
+          className={
+            activeTab === 'listening'
+              ? 'flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-[11px] font-semibold text-on-primary-container'
+              : 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+          }
+        >
+          <Headphones className="h-3.5 w-3.5" />
+          <span>
+            {t.tabListening} ({listeningDiagnostics.length})
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeTab === 'categories'}
           onClick={() => setActiveTab('categories')}
           className={
@@ -492,6 +527,16 @@ export function ProgressStatsView({ language }: ProgressStatsViewProps) {
 
           <LongitudinalChart points={windowedHistory} language={language} t={t} />
         </section>
+      )}
+
+      {activeTab === 'listening' && (
+        <ListeningAnalyticsTab
+          language={language}
+          diagnostics={listeningDiagnostics}
+          savedPhrases={savedPhrases}
+          onOpenListening={onOpenListening}
+          onOpenPhrasebook={onOpenPhrasebook}
+        />
       )}
 
       {activeTab === 'categories' && (

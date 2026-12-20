@@ -12,6 +12,7 @@ import type {
   GuidedListeningSession
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import { RealAudioPlayer, type ImportedRealAudio } from './RealAudioPlayer'
 
 export type ListeningPlaybackRate = 1.0 | 0.85 | 0.75
 
@@ -33,6 +34,8 @@ interface DialogueListenPaneProps {
   onTogglePlayAll: () => void
   onPrevTurn: () => void
   onNextTurn: () => void
+  importedAudio?: ImportedRealAudio | null
+  onBeforePlayRealAudio?: () => void
 }
 
 export function DialogueListenPane({
@@ -50,7 +53,9 @@ export function DialogueListenPane({
   onPlayTurn,
   onTogglePlayAll,
   onPrevTurn,
-  onNextTurn
+  onNextTurn,
+  importedAudio = null,
+  onBeforePlayRealAudio
 }: DialogueListenPaneProps) {
   const t = getTranslations(language).listening
   const totalWords = session.turns.reduce(
@@ -82,6 +87,16 @@ export function DialogueListenPane({
           <span>{isTranscriptVisible ? t.hideTranscript : t.showTranscript}</span>
         </button>
       </div>
+
+      {/* Real imported human audio player when available */}
+      {importedAudio && (
+        <RealAudioPlayer
+          language={language}
+          audio={importedAudio}
+          playbackRate={playbackRate}
+          onBeforePlay={onBeforePlayRealAudio}
+        />
+      )}
 
       {/* Turns list */}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
