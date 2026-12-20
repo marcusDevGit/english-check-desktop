@@ -17,6 +17,7 @@ import type { SupportedPlaybackRate } from '../../utils/audio-playback-sequence'
 import { AudioRepetitionStep } from './AudioRepetitionStep'
 import { CheatSheetStep } from './CheatSheetStep'
 import { LessonHeaderStepper } from './LessonHeaderStepper'
+import { ListeningComprehensionStep } from './ListeningComprehensionStep'
 import { MicroWritingStep } from './MicroWritingStep'
 import { OpenQaStep } from './OpenQaStep'
 import { RoleplayStep } from './RoleplayStep'
@@ -374,6 +375,37 @@ export function LessonPlayerView({
               onToggleRecording={handleToggleRecording}
               onTogglePlayback={handleTogglePlayback}
               onAnalyze={handleAnalyzeAudioStep}
+              onNextStep={() => setStepIndex((i) => i + 1)}
+            />
+          )}
+
+        {viewPhase === 'activity' &&
+          activeActivity &&
+          activeActivity.payload.type === 'listening_comprehension' && (
+            <ListeningComprehensionStep
+              key={activeActivity.id}
+              language={language}
+              payload={activeActivity.payload}
+              attempts={activeActivity.attempts}
+              isSpeaking={tts.isSpeaking}
+              isLoadingAudio={tts.isLoadingAudio}
+              playbackRate={playbackRate}
+              isSubmitting={isSubmitting}
+              hasNextStep={stepIndex < activities.length - 1}
+              onSpeakToggle={handleSpeakToggle}
+              onChangePlaybackRate={setPlaybackRate}
+              onSubmitAttempt={(score, selectedIndices, correctCount) =>
+                void runWithSubmissionGuard(() =>
+                  markActivityCompleted(activeActivity.id, score, {
+                    type: 'listening_comprehension',
+                    selectedIndices,
+                    correctCount,
+                    totalQuestions: activeActivity.payload.type === 'listening_comprehension'
+                      ? activeActivity.payload.questions.length
+                      : selectedIndices.length
+                  })
+                )
+              }
               onNextStep={() => setStepIndex((i) => i + 1)}
             />
           )}

@@ -706,5 +706,23 @@ describe('IPC Zod Contracts', () => {
       ReviewPhrasebookAudioRequestSchema.safeParse({ id: 4, rating: 5 }).success,
       false
     )
+
+    assert.equal(
+      ActivityAttemptDataSchema.safeParse({
+        type: 'listening_comprehension',
+        selectedIndices: [0, 1],
+        correctCount: 2,
+        totalQuestions: 2
+      }).success,
+      true
+    )
+
+    assert.equal(
+      GenerateGuidedListeningRequestSchema.safeParse({
+        topic: 'Buying coffee',
+        level: 'A1'
+      }).success,
+      true
+    )
   })
 })

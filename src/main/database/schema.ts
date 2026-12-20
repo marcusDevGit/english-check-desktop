@@ -17,7 +17,7 @@ export const learningTracks = sqliteTable('learning_tracks', {
   titleEn: text('title_en').notNull(),
   descriptionPt: text('description_pt').notNull(),
   descriptionEn: text('description_en').notNull(),
-  level: text('level', { enum: ['A2', 'B1', 'B2', 'C1'] }).notNull(),
+  level: text('level', { enum: ['A1', 'A2', 'B1', 'B2', 'C1'] }).notNull(),
   category: text('category').notNull().default('general'),
   sourceType: text('source_type', { enum: ['seed', 'custom_text'] })
     .notNull()
@@ -49,7 +49,14 @@ export const lessonActivities = sqliteTable(
       .references(() => lessons.id, { onDelete: 'cascade' }),
     stepOrder: integer('step_order').notNull(),
     activityType: text('activity_type', {
-      enum: ['shadowing', 'listening_repeat', 'open_qa', 'micro_writing', 'roleplay']
+      enum: [
+        'shadowing',
+        'listening_repeat',
+        'listening_comprehension',
+        'open_qa',
+        'micro_writing',
+        'roleplay'
+      ]
     }).notNull(),
     payloadJson: text('payload_json').notNull(),
     completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
@@ -72,7 +79,14 @@ export const lessonActivityAttempts = sqliteTable(
       .notNull()
       .references(() => lessonActivities.id, { onDelete: 'cascade' }),
     activityType: text('activity_type', {
-      enum: ['shadowing', 'listening_repeat', 'open_qa', 'micro_writing', 'roleplay']
+      enum: [
+        'shadowing',
+        'listening_repeat',
+        'listening_comprehension',
+        'open_qa',
+        'micro_writing',
+        'roleplay'
+      ]
     }).notNull(),
     payloadJson: text('payload_json').notNull(),
     score: integer('score').notNull(),

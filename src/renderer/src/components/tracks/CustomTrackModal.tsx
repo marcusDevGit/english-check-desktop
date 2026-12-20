@@ -14,7 +14,7 @@ interface CustomTrackModalProps {
   onCreated: (track: LearningTrackProgress) => void
 }
 
-const LEVELS: CefrLevel[] = ['A2', 'B1', 'B2', 'C1']
+const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1']
 
 export function CustomTrackModal({
   isOpen,

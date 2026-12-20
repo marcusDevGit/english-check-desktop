@@ -32,7 +32,7 @@ interface GuidedListeningViewProps {
   onOpenPronunciationLab?: () => void
 }
 
-const LEVELS: readonly GuidedListeningLevel[] = ['A2', 'B1', 'B2']
+const LEVELS: readonly GuidedListeningLevel[] = ['A1', 'A2', 'B1', 'B2']
 
 type ListeningStudioMode = 'guided' | 'diagnostic'
 

@@ -32,6 +32,17 @@ interface SeedPracticeItem {
 
 const SEED_TRACKS: SeedTrack[] = [
   {
+    slug: 'listening-foundations-a1',
+    titlePt: 'Listening Foundations (A1)',
+    titleEn: 'Listening Foundations (A1)',
+    descriptionPt:
+      'Base essencial de escuta em General US: números, horários, datas, contrações do cotidiano (I\'m, don\'t, gonna, wanna) e diálogos curtos familiares.',
+    descriptionEn:
+      'Essential General US listening foundation: numbers, times, dates, core contractions (I\'m, don\'t, gonna, wanna), and short everyday dialogues.',
+    level: 'A1',
+    orderIndex: 0
+  },
+  {
     slug: 'critical-phonetics',
     titlePt: 'Fonética Crítica PT-BR',
     titleEn: 'Critical PT-BR Phonetics',
@@ -311,6 +322,87 @@ export const SEED_PRACTICE_ITEMS: SeedPracticeItem[] = [
     promptPt: 'Poderia me trazer a conta quando tiver um tempinho, obrigado.',
     contrastHint: '/tʃ/ em check/chance vs. /θ/ em thanks',
     orderIndex: 6
+  },
+  // Track 0: Listening Foundations A1 (8 core General US drills)
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'shadowing',
+    sentence: 'My bus leaves at eight thirty on Tuesday morning.',
+    ipa: '/maɪ bʌs liːvz æt eɪt ˈθɜːrti ɑːn ˈtuːzdeɪ ˈmɔːrnɪŋ/',
+    category: 'A1 Numbers & Time',
+    promptPt: 'Meu ônibus sai às oito e meia na terça-feira de manhã.',
+    contrastHint: 'eight thirty (/eɪt ˈθɜːrti/) com flap /ɾ/ em thirty',
+    orderIndex: 1
+  },
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'shadowing',
+    sentence: 'Room fifteen is on the first floor, not room fifty.',
+    ipa: '/ruːm ˌfɪfˈtiːn ɪz ɑːn ðə fɜːrst flɔːr nɑːt ruːm ˈfɪfti/',
+    category: 'A1 Numbers & Time',
+    promptPt: 'A sala quinze fica no primeiro andar, não a sala cinquenta.',
+    contrastHint: 'fif-TEEN (tônica no fim) vs. FIF-ty (tônica no início)',
+    orderIndex: 2
+  },
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'pronunciation',
+    sentence: "I'm gonna call you right after dinner tonight.",
+    ipa: '/aɪm ˈɡʌnə kɔːl juː raɪt ˈæftər ˈdɪnər təˈnaɪt/',
+    category: 'A1 Contractions',
+    promptPt: 'Eu vou te ligar logo depois do jantar hoje à noite.',
+    contrastHint: "I'm gonna (/aɪm ˈɡʌnə/) — redução natural de 'I am going to'",
+    orderIndex: 3
+  },
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'pronunciation',
+    sentence: "I don't wanna be late for my first class.",
+    ipa: '/aɪ doʊnt ˈwɑːnə biː leɪt fɔːr maɪ fɜːrst klæs/',
+    category: 'A1 Contractions',
+    promptPt: 'Eu não quero me atrasar para a minha primeira aula.',
+    contrastHint: "don't wanna (/doʊnt ˈwɑːnə/) — ligação de 'want to'",
+    orderIndex: 4
+  },
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'shadowing',
+    sentence: "It's raining outside, so I can't walk to work today.",
+    ipa: '/ɪts ˈreɪnɪŋ ˌaʊtˈsaɪd soʊ aɪ kænt wɔːk tuː wɜːrk təˈdeɪ/',
+    category: 'A1 Contractions',
+    promptPt: 'Está chovendo lá fora, então não posso ir a pé para o trabalho hoje.',
+    contrastHint: "It's (/ɪts/) + can't (/kænt/) com vogal aberta /æ/",
+    orderIndex: 5
+  },
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'active_recall',
+    sentence: 'Excuse me, how much is a small coffee and a bottle of water?',
+    ipa: '/ɪkˈskjuːz mi haʊ mʌtʃ ɪz ə smɔːl ˈkɔːfi ænd ə ˈbɑːtəl ʌv ˈwɔːtər/',
+    category: 'A1 Everyday Questions',
+    promptPt: 'Com licença, quanto custa um café pequeno e uma garrafa de água?',
+    contrastHint: 'bottle of water com flap /ɾ/ em bottle e water (General US)',
+    orderIndex: 6
+  },
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'active_recall',
+    sentence: 'Where is the closest subway station from here?',
+    ipa: '/wer ɪz ðə ˈkloʊsɪst ˈsʌbweɪ ˈsteɪʃən frʌm hɪr/',
+    category: 'A1 Everyday Questions',
+    promptPt: 'Onde fica a estação de metrô mais próxima daqui?',
+    contrastHint: 'Where is conecta rápido como /wer‿ɪz/',
+    orderIndex: 7
+  },
+  {
+    trackSlug: 'listening-foundations-a1',
+    activityType: 'shadowing',
+    sentence: 'Can I have the menu, please? We are ready to order.',
+    ipa: '/kæn aɪ hæv ðə ˈmenjuː pliːz wiː ɑːr ˈredi tuː ˈɔːrdər/',
+    category: 'A1 Everyday Questions',
+    promptPt: 'Pode me trazer o cardápio, por favor? Estamos prontos para pedir.',
+    contrastHint: 'Can I reduz para /kənaɪ/ e ready to reduz para /ˈredi tə/',
+    orderIndex: 8
   }
 ]
 

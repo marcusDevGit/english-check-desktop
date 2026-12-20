@@ -51,6 +51,12 @@ function summarizeAttempt(
           : `${userMessages.length} turn(s) • ${data.achievedObjectives.length} objective(s) achieved`
       }
     }
+    case 'listening_comprehension':
+      return {
+        primary: isPt
+          ? `Compreensão auditiva: ${data.correctCount}/${data.totalQuestions} questões corretas`
+          : `Listening comprehension: ${data.correctCount}/${data.totalQuestions} questions correct`
+      }
     case 'shadowing':
     case 'listening_repeat':
       return {
