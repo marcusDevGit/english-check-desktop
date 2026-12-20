@@ -1,13 +1,14 @@
-# English Checks Desktop (`v2.0.0`)
+# English Checks Desktop (`v2.1.0`)
 
-Estúdio pessoal desktop (Windows) para aquisição ativa de inglês em **General US** — unindo **Listening Comprehension Studio**, **pronúncia IPA por áudio**, **escrita**, **revisão auditiva com FSRS-4.5**, **trilhas estruturadas CEFR (`A1`–`C1`)** e **conversação por voz com escuta ativa**, pensado para falantes de **Português Brasileiro (`pt-BR`)**, com banco **100% local (SQLite + Drizzle ORM)**, Pomodoro na bandeja do Windows e instalador Windows NSIS (`.exe`) com auto-update via GitHub Releases.
+Estúdio pessoal desktop (Windows) para aquisição ativa de inglês em **General US** — unindo **Listening Comprehension Studio** (incluindo importação de áudios humanos reais), **pronúncia IPA por áudio**, **escrita**, **revisão auditiva com FSRS-4.5**, **trilhas estruturadas CEFR (`A1`–`C1`)**, **conversação por voz com escuta ativa** e **guia interativo de estudo no app**, pensado para falantes de **Português Brasileiro (`pt-BR`)**, com banco **100% local (SQLite + Drizzle ORM)**, Pomodoro na bandeja do Windows e instalador Windows NSIS (`.exe`) com auto-update via GitHub Releases.
 
 ---
 
-## Principais Recursos (`v2.0.0` — Listening Comprehension Studio)
+## Principais Recursos (`v2.1.0`)
 
-- **Escuta Guiada & Diagnóstico de Escuta (`Listening` — General US):**
+- **Escuta Guiada, Importação de Áudio Real & Diagnóstico (`Listening` — General US):**
   - **Guided Listening (Escuta Guiada):** tela dividida (*Ouvir Diálogo* à esquerda + *Aplicar* à direita) com diálogos multi-voz US (`Kore` / `Puck`), 5 etapas progressivas (**Contexto**, **Ideia Principal**, **Detalhes**, **Segmentação em Chunks** com prefetch controlado e **Transcrição** com *connected speech*), sincronização visual expressão ↔ fala e gerador sob demanda por tema (`A1`–`C1`) via Gemini.
+  - **Importação de Áudio Real (`.mp3` / `.wav` / `.m4a` / `.ogg` / `.webm`, máx. 10 MB):** importe trechos reais de podcasts, séries ou conversas (15s–90s) via seletor seguro no Main Process, transcreva e segmente em chunks + perguntas com Gemini e ouça a **gravação humana original** no player dedicado (`-5s` / `+5s`, barra de progresso e velocidade `1.0x / 0.85x / 0.75x`).
   - **Listening Diagnostic (Diagnóstico de 4 Dimensões):** avalia separadamente **Reconhecimento Auditivo** (*tap-the-words* sem digitar), **Segmentação (Chunks)**, **Compreensão** e **Velocidade Natural (`1.0x → 0.75x`)**, com **4 baterias curadas offline** (`A2–B1` e `B1–B2`), gerador de baterias inéditas com IA, prefetch sequencial dos 4 áudios e histórico comparativo no SQLite (`listening_diagnostics`) com deltas de evolução e identificação do principal gargalo.
 - **Laboratório de Pronúncia & Ditado (4 Modos — General US):**
   - **Toolbar em 2 linhas (`LabToolbar`):** modos e controles de áudio na linha superior; seletor de trilha, filtro adaptativo de categorias (dropdown compacto quando há >6 categorias; chips com quebra de linha nas trilhas específicas) e navegação na linha inferior.
@@ -33,10 +34,12 @@ Estúdio pessoal desktop (Windows) para aquisição ativa de inglês em **Genera
   - **"+ Criar Trilha de um Conteúdo Meu":** transforma artigos técnicos, anotações ou transcrições em trilhas offline (`A1`–`C1`) via Gemini.
 - **Revisão de Escrita (`Writing Check`):**
   - Avaliação por contexto (*Trabalho / Tech*, *E-mail*, *Conversa*, *Acadêmico*) com nota de naturalidade, versão corrigida, alternativas naturais, explicações de interferências do português (`Ctrl+Enter`) e salvamento no Phrasebook.
-- **Deck FSRS-4.5, Erros Recorrentes & Progresso Longitudinal:**
+- **Deck FSRS-4.5, Erros Recorrentes, Progresso & Listening Analytics:**
   - Algoritmo **FSRS-4.5** (`new | learning | review | relearning`, retenção-alvo `90%`) com ordenação automática por prioridade e gerador de treinos com IA.
   - Painel **Erros Recorrentes de Pronúncia** deduplicado por palavra com **Ouvir US**, **Praticar** e **Resolver**, além de gráficos longitudinais (`14`/`30` dias).
-- **Pomodoro Avançado, Quick Check Overlay (`Ctrl+Shift+E`) & Backup:**
+  - **Listening Analytics (`Progresso → Listening`):** consolida a evolução das 4 dimensões de escuta (média vs. último diagnóstico + delta), taxa de sucesso direto em `1.0x` vs. `0.75x`, acurácia dos Audio Flashcards FSRS e gargalo dominante com atalhos diretos para agir.
+- **Guia Interativo de Uso (`? Guia`), Pomodoro, Quick Check (`Ctrl+Shift+E`) & Backup:**
+  - **Guia Interativo no App (`? Guia` na barra superior):** abre automaticamente na explicação da tela ativa, com passo a passo detalhado de todas as 8 telas, **Rotina Diária de 15–20 min** com navegação rápida e tabela completa de atalhos (`PT-BR` e `EN`).
   - Timer centralizado no Main Process baseado em **`deadline` absoluto (`Date.now()`)**, sincronizado com o Windows System Tray.
   - Janela flutuante `Quick Check Overlay` (`560x340`, `alwaysOnTop`) para checagem rápida de pronúncia ou gramática com botão **Copiar**.
   - Bilíngue (`PT-BR` / `EN`), seletor de modelo Gemini + fallback automático de cota (`429`), backup/restauração SQLite (`.db` online com validação WAL/`quick_check`/`foreign_key_check` e `.json` versionado) e auto-update via GitHub Releases (`electron-updater`).
@@ -79,7 +82,7 @@ npm run dev
 
 - `npm run dev` — inicia `electron-vite` em modo desenvolvimento.
 - `npm run typecheck` — executa `tsc --noEmit` separado para Node (`tsconfig.node.json`) e Web (`tsconfig.web.json`).
-- `npm test` — executa os testes unitários e de contrato (`node --test tests/*.test.ts` — `80` testes em `18` suítes).
+- `npm test` — executa os testes unitários e de contrato (`node --test tests/*.test.ts` — `84` testes em `20` suítes).
 - `npm run test:integration` — executa os testes de integração SQLite/Drizzle (`tsx --test tests/integration/*.test.ts` — `13` testes em `1` suíte).
 - `npm run test:smoke:e2e` — executa smoke E2E no binário Windows empacotado via `scripts/smoke-e2e.ps1` (`agent-desktop`).
 - `npm run generate:tracks` — regenera `curriculum-seed.json` via Gemini (`scripts/generate-tracks.ts`).
