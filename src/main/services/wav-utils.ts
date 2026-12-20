@@ -1,14 +1,23 @@
 import { createHash } from 'node:crypto'
-import { normalizeSeedAudioText } from '../../shared/seed-audio.ts'
+import {
+  normalizeSeedAudioText,
+  type VoiceVariant
+} from '../../shared/seed-audio.ts'
 import type { CurriculumSeed } from '../../shared/tracks-contracts.ts'
 
-export function buildSeedAudioKey(text: string, accent: 'US' | 'UK'): string {
+export function buildSeedAudioKey(
+  text: string,
+  accent: 'US' | 'UK',
+  voiceVariant: VoiceVariant = 'default'
+): string {
   const normalized = normalizeSeedAudioText(text)
+  const hashInput =
+    voiceVariant === 'alt' ? `${accent}:alt:${normalized}` : `${accent}:${normalized}`
   const digest = createHash('sha256')
-    .update(`${accent}:${normalized}`, 'utf-8')
+    .update(hashInput, 'utf-8')
     .digest('hex')
     .slice(0, 16)
-  return `${accent}-${digest}`
+  return voiceVariant === 'alt' ? `${accent}-alt-${digest}` : `${accent}-${digest}`
 }
 
 export function extractSampleRateFromMimeType(

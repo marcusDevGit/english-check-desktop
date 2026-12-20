@@ -9,10 +9,15 @@ import {
   GeneratedDrillsPayloadSchema,
   GeneratedLessonSchema,
   GeneratedTrackSchema,
+  GuidedListeningSessionSchema,
+  ListeningDiagnosticSetSchema,
   PreparePhraseResponseSchema,
   PrepareWordResponseSchema,
   RoleplayTurnResponseSchema,
   SummarizeRoleplayResponseSchema,
+  computeListeningIndependencePct,
+  normalizeAndValidateDiagnosticSet,
+  normalizeListeningCheck,
   type AnalyzePronunciationRequest,
   type AnalyzePronunciationResponse,
   type AppLanguage,
@@ -26,7 +31,11 @@ import {
   type ExplainDictationResponse,
   type GeminiModelInfo,
   type GenerateCustomTrackRequest,
+  type GenerateGuidedListeningRequest,
+  type GenerateListeningDiagnosticRequest,
   type GeneratedTrack,
+  type GuidedListeningSession,
+  type ListeningDiagnosticSet,
   type PhonemeError,
   type PreparePhraseRequest,
   type PreparePhraseResponse,
@@ -41,6 +50,7 @@ import {
   formatGeminiError,
   normalizeAudioMimeType,
   parseJsonResponse,
+  sanitizeGeminiResponseSchema,
   withModelFallback
 } from './ai-utils'
 import {
@@ -82,6 +92,11 @@ async function generateStructuredJson<T>(options: {
   const { client, model, fallbackModel, language } = await getAiClient()
   let lastAttemptedModel = model
 
+  const sanitizedSchema =
+    options.responseJsonSchema !== undefined
+      ? sanitizeGeminiResponseSchema(options.responseJsonSchema)
+      : undefined
+
   try {
     const { value: response } = await withModelFallback({
       primaryModel: model,
@@ -94,8 +109,8 @@ async function generateStructuredJson<T>(options: {
           config: {
             responseMimeType: 'application/json',
             temperature: options.temperature,
-            ...(options.responseJsonSchema !== undefined
-              ? { responseJsonSchema: options.responseJsonSchema }
+            ...(sanitizedSchema !== undefined
+              ? { responseJsonSchema: sanitizedSchema }
               : {})
           }
         })
@@ -408,14 +423,30 @@ export async function evaluateRoleplayTurn(
   input: RoleplayTurnRequest
 ): Promise<RoleplayTurnResponse> {
   const language = getAppLanguage()
-  const feedbackLang =
-    language === 'pt-BR'
-      ? 'Write "turnFeedback" as 1-2 short coaching sentences in Brazilian Portuguese (pt-BR). Keep "userTranscript" and "assistantReply" in natural conversational English.'
-      : 'Write all fields in clear English.'
+  const isPt = language === 'pt-BR'
+  const feedbackLang = isPt
+    ? 'Write "turnFeedback" as 1-2 short coaching sentences in Brazilian Portuguese (pt-BR). Keep "userTranscript" and "assistantReply" in natural conversational English.'
+    : 'Write all fields in clear English.'
 
   const historyText = input.history
     .map((msg) => `${msg.role === 'assistant' ? 'Persona' : 'Learner'}: ${msg.content}`)
     .join('\n')
+
+  const listeningCheckInstruction = input.activeListeningMode
+    ? `5. Active Listening Mode is ON. Also return "listeningCheck" — a quick 1-question listening comprehension check about YOUR NEW "assistantReply" (what you just asked, requested, or informed) so the learner can verify comprehension before reading captions:
+   - "questionPt": 1 short question in ${isPt ? 'Brazilian Portuguese (pt-BR)' : 'clear English'} about "assistantReply".
+   - "options": array of EXACTLY 3 short distinct answer options in ${isPt ? 'Brazilian Portuguese (pt-BR)' : 'clear English'} (1 accurate, 2 plausible distractors).
+   - "correctIndex": integer 0, 1, or 2 pointing to the accurate option.`
+    : ''
+
+  const listeningCheckShape = input.activeListeningMode
+    ? `,
+  "listeningCheck": {
+    "questionPt": string,
+    "options": [string, string, string],
+    "correctIndex": 0 | 1 | 2
+  }`
+    : ''
 
   const prompt = `You are roleplaying in English as: ${input.persona}
 Scenario: ${input.scenario}
@@ -433,6 +464,7 @@ Instructions:
 2. Reply naturally in character as the persona in "assistantReply" (2-3 conversational sentences advancing the scenario or wrapping up cleanly if all objectives are achieved).
 3. In "achievedObjectives", list the EXACT strings from the Objectives list above that the learner has satisfied across the conversation so far (including this turn).
 4. Give a concise coaching tip on naturalness/pronunciation/grammar in "turnFeedback" and a realistic "suggestedScore" (0-100) reflecting clarity and objective progress.
+${listeningCheckInstruction}
 
 Return ONLY valid JSON:
 {
@@ -440,7 +472,7 @@ Return ONLY valid JSON:
   "assistantReply": string,
   "achievedObjectives": string[],
   "turnFeedback": string,
-  "suggestedScore": number
+  "suggestedScore": number${listeningCheckShape}
 }`
 
   const parts: Array<
@@ -456,11 +488,18 @@ Return ONLY valid JSON:
     })
   }
 
-  return generateStructuredJson({
+  const parsed = await generateStructuredJson({
     contents: [{ role: 'user', parts }],
     temperature: 0.45,
     schema: RoleplayTurnResponseSchema
   })
+
+  return {
+    ...parsed,
+    listeningCheck: input.activeListeningMode
+      ? normalizeListeningCheck(parsed.listeningCheck)
+      : undefined
+  }
 }
 
 const CustomTrackAiPayloadSchema = z.object({
@@ -624,6 +663,19 @@ export async function explainDictationMistakes(
   const wrongList =
     input.wrongWords.length > 0 ? input.wrongWords.join(', ') : 'none'
 
+  const causeLabels: Record<NonNullable<ExplainDictationRequest['errorCause']>, string> = {
+    unknown_word: 'The learner reported an unknown vocabulary word.',
+    auditory_recognition:
+      'The learner knows the words in writing, but failed to recognize their spoken General US pronunciation.',
+    segmentation:
+      'The learner recognized words individually, but struggled to segment connected speech / word boundaries.',
+    meaning_comprehension:
+      'The learner transcribed the words, yet struggled to grasp the real-time idiomatic meaning of the phrase.'
+  }
+  const causeContext = input.errorCause
+    ? `Self-identified listening bottleneck: ${causeLabels[input.errorCause]}`
+    : ''
+
   const prompt = `You are a General American (US) English listening & connected-speech coach for Brazilian Portuguese (PT-BR) speakers.
 The user did a blind listening dictation drill (General US audio).
 
@@ -631,9 +683,10 @@ Expected sentence: "${input.expectedSentence}"
 User transcript: "${input.userTranscript}"
 Missed/substituted expected words: ${missingList}
 Extra/wrong words typed: ${wrongList}
+${causeContext}
 
 Requirements (respond in Brazilian Portuguese, pt-BR):
-1. "explanationPt": 2-3 concise sentences explaining WHY the user likely misheard or missed those words in spoken General US English (focus on connected speech, contractions like 'd/'ve/'ll, weak forms like to/for/of/the, flap /ɾ/, elision of final -ed/-t/-d, or linking between words).
+1. "explanationPt": 2-3 concise sentences explaining WHY the user likely misheard or missed those words in spoken General US English (focus on connected speech, contractions like 'd/'ve/'ll, weak forms like to/for/of/the, flap /ɾ/, elision of final -ed/-t/-d, or linking between words; tailor to the self-identified bottleneck when provided).
 2. "listeningTipPt": 1 short actionable listening cue in pt-BR for the next time they replay this sentence.`
 
   return generateStructuredJson({
@@ -647,33 +700,150 @@ Requirements (respond in Brazilian Portuguese, pt-BR):
 export async function summarizeRoleplaySession(
   input: SummarizeRoleplayRequest
 ): Promise<SummarizeRoleplayResponse> {
+  const language = getAppLanguage()
+  const feedbackLangLabel =
+    language === 'pt-BR' ? 'Brazilian Portuguese (pt-BR)' : 'clear English'
   const responseSchema = z.toJSONSchema(SummarizeRoleplayResponseSchema)
   const transcriptText = input.history
     .map((m) => `${m.role === 'assistant' ? 'Interlocutor' : 'Learner'}: ${m.content}`)
     .join('\n')
 
+  const listeningMetricsContext = input.activeListeningMetrics?.enabled
+    ? `Active Listening Mode telemetry (audio-first, captions hidden by default):
+- Assistant turns: ${input.activeListeningMetrics.totalAssistantTurns}
+- Turns where learner revealed captions before replying: ${input.activeListeningMetrics.revealedBeforeReplyingCount} (${computeListeningIndependencePct(input.activeListeningMetrics)}% audio-only independence)
+- Quick comprehension checkpoints answered correctly: ${input.activeListeningMetrics.checkpointsCorrect}/${input.activeListeningMetrics.checkpointsTotal}`
+    : 'Active Listening Mode: OFF (captions were visible during the conversation; evaluate Listening strictly from how accurately the learner understood and addressed each interlocutor turn).'
+
   const prompt = `You are a General American (US) English conversation & interview coach for Brazilian Portuguese (PT-BR) speakers.
-Evaluate this completed free-form roleplay conversation and produce a concise coaching report.
+Evaluate this completed free-form roleplay conversation and produce a concise coaching report with 5 INDEPENDENT skill indicators.
 
 Interlocutor persona: ${input.persona}
 Scenario: ${input.scenario}
 Objectives: ${input.objectives.join(' | ')}
 Achieved objectives: ${input.achievedObjectives.join(' | ') || 'none'}
+${listeningMetricsContext}
 
 Conversation transcript:
 ${transcriptText}
 
-Requirements:
-1. "overallScore": Fair 0-100 score based on clarity, naturalness, grammar, and objective completion.
-2. "summaryPt": 2-3 encouraging, concrete sentences in Brazilian Portuguese (pt-BR) summarizing strengths and next focus area.
-3. "naturalExpressions": 2-4 useful General US expressions/phrases directly relevant to this scenario (either strong phrases the learner used or idiomatic upgrades they can save to their Phrasebook), each with "phrase" (English) and "notePt" (short PT-BR meaning/usage).
-4. "grammarHighlights": Up to 3 specific learner utterances that can be phrased more naturally ("original", "improved", "tipPt" in PT-BR). Return an empty array if the learner's English was already clean.
-5. "flaggedPhonemes": Up to 3 challenging English words from the learner's turns that Brazilian speakers commonly mispronounce in this context (with "word", "expectedSound" General US IPA, and "userIssue" short PT-BR coaching note). Return empty array if none stand out.`
+Requirements (write all explanatory notes in ${feedbackLangLabel}):
+1. "overallScore": Fair 0-100 pedagogical estimate reflecting the full session.
+2. "summaryPt": 2-3 encouraging, concrete sentences summarizing strengths and next focus area.
+3. "skills": Evaluate EACH of the 5 dimensions INDEPENDENTLY with its own "score" (0-100) and concise 1-2 sentence "notePt" (do NOT assign identical scores lazily — a learner can understand well yet struggle with grammar or vocabulary):
+   - "listening": Comprehension of what the interlocutor asked, requested, or implied (calibrated by Active Listening Mode checkpoints and caption independence when enabled).
+   - "speaking": Clarity, directness, and task/objective fulfillment in the learner's responses.
+   - "grammar": Sentence structure, verb tenses, prepositions, and Brazilian Portuguese L1 interference.
+   - "vocabulary": Precision, appropriateness, and idiomatic variety for this scenario.
+   - "fluency": Conversational continuity, natural transitions, and flow across turns.
+4. "naturalExpressions": 2-4 useful General US expressions/phrases directly relevant to this scenario (either strong phrases the learner used or idiomatic upgrades they can save to their Phrasebook), each with "phrase" (English) and "notePt" (short meaning/usage).
+5. "grammarHighlights": Up to 3 specific learner utterances that can be phrased more naturally ("original", "improved", "tipPt"). Return an empty array if the learner's English was already clean.
+6. "flaggedPhonemes": Up to 3 challenging English words from the learner's turns that Brazilian speakers commonly mispronounce in this context (with "word", "expectedSound" General US IPA, and "userIssue" short coaching note). Return empty array if none stand out.`
 
   return generateStructuredJson({
     contents: prompt,
     temperature: 0.3,
     responseJsonSchema: responseSchema,
     schema: SummarizeRoleplayResponseSchema
+  })
+}
+
+export async function generateGuidedListeningSession(
+  input: GenerateGuidedListeningRequest
+): Promise<GuidedListeningSession> {
+  const responseSchema = z.toJSONSchema(GuidedListeningSessionSchema)
+  const slug = `ai-${Date.now().toString(36)}`
+
+  const prompt = `You are a General American (US) English listening comprehension coach for Brazilian Portuguese (PT-BR) learners.
+Create a realistic, short spoken General US dialogue for a Guided Listening session focused on speech segmentation (chunking) and connected speech.
+
+Topic: "${input.topic}"
+Target CEFR Level: ${input.level}
+
+Requirements:
+1. "id": "${slug}".
+2. "titlePt" & "titleEn": Short, natural titles in Brazilian Portuguese and English.
+3. "level": "${input.level}".
+4. "tag": One short snake_case tag ("work_tech", "meetings", "travel", "general", or "vocabulary").
+5. "contextPt": 1-2 short sentences in pt-BR setting the scene WITHOUT spoiling the dialogue details.
+6. "keyExpressions": Exactly 3 useful expressions/chunks that appear inside the dialogue, with concise pt-BR meanings.
+7. "turns": 4 to 6 short, natural spoken turns alternating between two speakers ("Speaker 1" with voiceVariant "default", "Speaker 2" with voiceVariant "alt"). Keep each turn 1-2 natural spoken sentences (under 24 words) using realistic General US contractions/linking. For each turn:
+   - "translationPt": Natural pt-BR translation.
+   - "connectedSpeechNotePt": 1 short pt-BR tip highlighting linking, weak forms, flap /ɾ/, or contractions in that turn.
+   - "chunks": Split the ENTIRE turn sequentially into 2 to 5 meaningful spoken chunks (e.g., "I was gonna" / "call you" / "but I got caught up" / "at work"), each with "meaningPt" and optional short "reductionNote" in pt-BR.
+8. "mainIdeaQuestion": 1 multiple-choice question testing overall comprehension (4 English options, correctIndex 0-3, explanationPt in pt-BR).
+9. "detailQuestions": Exactly 2 multiple-choice questions testing specific details mentioned in the dialogue (3-4 English options each, correctIndex within bounds, explanationPt in pt-BR).`
+
+  const parsed = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.45,
+    responseJsonSchema: responseSchema,
+    schema: GuidedListeningSessionSchema
+  })
+
+  const clampQuestionIndex = (
+    q: GuidedListeningSession['mainIdeaQuestion']
+  ): GuidedListeningSession['mainIdeaQuestion'] => ({
+    ...q,
+    correctIndex: Math.min(Math.max(0, q.correctIndex), q.options.length - 1)
+  })
+
+  return {
+    ...parsed,
+    id: slug,
+    level: input.level,
+    mainIdeaQuestion: clampQuestionIndex(parsed.mainIdeaQuestion),
+    detailQuestions: parsed.detailQuestions.map(clampQuestionIndex)
+  }
+}
+
+export async function generateListeningDiagnosticBattery(
+  input: GenerateListeningDiagnosticRequest
+): Promise<ListeningDiagnosticSet> {
+  const responseSchema = z.toJSONSchema(ListeningDiagnosticSetSchema)
+  const slug = `ai-diag-${Date.now().toString(36)}`
+  const topicNote = input.topic?.trim()
+    ? `Theme/Context requested by learner: "${input.topic.trim()}".`
+    : 'Choose a realistic everyday, workplace, travel, or tech conversation theme in General American English.'
+
+  const prompt = `You are a General American (US) English listening comprehension specialist designing a 4-dimension Listening Diagnostic battery for a Brazilian Portuguese (PT-BR) learner.
+
+Target Level: ${input.level}
+${topicNote}
+
+Create ONE complete diagnostic battery with 4 DISTINCT, realistic spoken General US English audio probes:
+1. "id": "${slug}", "level": "${input.level}", plus concise "titlePt", "titleEn", "descriptionPt", "descriptionEn".
+2. "recognition" (Auditory Word Recognition):
+   - "audioText": 1 natural spoken General US sentence (10-16 words).
+   - "translationPt": Natural pt-BR translation.
+   - "targetWords": Exactly 4 distinct words or short 2-word expressions that appear VERBATIM inside "audioText" (case-insensitive substring match).
+   - "distractorWords": Exactly 5 plausible English words/expressions that DO NOT appear anywhere inside "audioText".
+   - "tipPt": 1-2 short pt-BR tips about reductions/stress in this sentence.
+3. "segmentation" (Connected Speech Chunking):
+   - "audioText": 1 natural spoken General US sentence (9-15 words) featuring linking or reductions (e.g., gonna, wanna, flap /ɾ/, phrasal verb linking).
+   - "translationPt": Natural pt-BR translation.
+   - "orderedChunks": Split the ENTIRE "audioText" sequentially into 3 or 4 meaningful spoken chunks.
+   - "distractorChunk": 1 plausible extra chunk that does NOT appear in "audioText".
+   - "connectedSpeechTipPt": 1-2 short pt-BR sentences explaining the connected speech transitions.
+4. "comprehension" (Real-Time Meaning):
+   - "audioText": 2 natural spoken sentences (22-36 words total) forming a realistic short voice message or update.
+   - "translationPt": Natural pt-BR translation.
+   - "questions": Exactly 2 multiple-choice questions (3-4 English options each, valid 0-based correctIndex, explanationPt in pt-BR).
+5. "speed" (Natural 1.0x vs 0.75x Speed Sensitivity):
+   - "audioText": 1 fast, idiomatic General US sentence (12-19 words) with natural reductions/linking.
+   - "translationPt": Natural pt-BR translation.
+   - "promptEn", "promptPt", "options" (4 English options), valid "correctIndex", and "reductionTipPt" in pt-BR explaining why fast speech makes this tricky.`
+
+  const parsed = await generateStructuredJson({
+    contents: prompt,
+    temperature: 0.45,
+    responseJsonSchema: responseSchema,
+    schema: ListeningDiagnosticSetSchema
+  })
+
+  return normalizeAndValidateDiagnosticSet({
+    ...parsed,
+    id: slug,
+    level: input.level
   })
 }

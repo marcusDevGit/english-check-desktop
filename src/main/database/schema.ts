@@ -17,7 +17,7 @@ export const learningTracks = sqliteTable('learning_tracks', {
   titleEn: text('title_en').notNull(),
   descriptionPt: text('description_pt').notNull(),
   descriptionEn: text('description_en').notNull(),
-  level: text('level', { enum: ['A2', 'B1', 'B2', 'C1'] }).notNull(),
+  level: text('level', { enum: ['A1', 'A2', 'B1', 'B2', 'C1'] }).notNull(),
   category: text('category').notNull().default('general'),
   sourceType: text('source_type', { enum: ['seed', 'custom_text'] })
     .notNull()
@@ -49,7 +49,14 @@ export const lessonActivities = sqliteTable(
       .references(() => lessons.id, { onDelete: 'cascade' }),
     stepOrder: integer('step_order').notNull(),
     activityType: text('activity_type', {
-      enum: ['shadowing', 'listening_repeat', 'open_qa', 'micro_writing', 'roleplay']
+      enum: [
+        'shadowing',
+        'listening_repeat',
+        'listening_comprehension',
+        'open_qa',
+        'micro_writing',
+        'roleplay'
+      ]
     }).notNull(),
     payloadJson: text('payload_json').notNull(),
     completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
@@ -72,7 +79,14 @@ export const lessonActivityAttempts = sqliteTable(
       .notNull()
       .references(() => lessonActivities.id, { onDelete: 'cascade' }),
     activityType: text('activity_type', {
-      enum: ['shadowing', 'listening_repeat', 'open_qa', 'micro_writing', 'roleplay']
+      enum: [
+        'shadowing',
+        'listening_repeat',
+        'listening_comprehension',
+        'open_qa',
+        'micro_writing',
+        'roleplay'
+      ]
     }).notNull(),
     payloadJson: text('payload_json').notNull(),
     score: integer('score').notNull(),
@@ -144,16 +158,54 @@ export const savedPhrases = sqliteTable(
     meaningPt: text('meaning_pt'),
     tag: text('tag').notNull().default('general'),
     source: text('source', {
-      enum: ['manual', 'writing_check', 'cheat_sheet', 'phrase_mode', 'word_mode']
+      enum: ['manual', 'writing_check', 'cheat_sheet', 'phrase_mode', 'word_mode', 'dictation']
     })
       .notNull()
       .default('manual'),
     createdAt: text('created_at')
       .notNull()
-      .$defaultFn(() => new Date().toISOString())
+      .$defaultFn(() => new Date().toISOString()),
+    audioAttemptsCount: integer('audio_attempts_count').notNull().default(0),
+    audioCorrectCount: integer('audio_correct_count').notNull().default(0),
+    nextReviewAt: text('next_review_at'),
+    fsrsState: text('fsrs_state', {
+      enum: ['new', 'learning', 'review', 'relearning']
+    })
+      .notNull()
+      .default('new'),
+    fsrsStability: real('fsrs_stability').notNull().default(0),
+    fsrsDifficulty: real('fsrs_difficulty').notNull().default(0),
+    fsrsReps: integer('fsrs_reps').notNull().default(0),
+    fsrsLapses: integer('fsrs_lapses').notNull().default(0),
+    lastReviewedAt: text('last_reviewed_at')
   },
   (table) => [
     uniqueIndex('saved_phrases_normalized_idx').on(table.normalizedPhrase),
-    index('saved_phrases_tag_idx').on(table.tag)
+    index('saved_phrases_tag_idx').on(table.tag),
+    index('saved_phrases_next_review_idx').on(table.nextReviewAt)
   ]
+)
+
+export const listeningDiagnostics = sqliteTable(
+  'listening_diagnostics',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    setId: text('set_id').notNull(),
+    level: text('level', { enum: ['A2-B1', 'B1-B2'] }).notNull(),
+    recognitionScore: integer('recognition_score').notNull(),
+    segmentationScore: integer('segmentation_score').notNull(),
+    comprehensionScore: integer('comprehension_score').notNull(),
+    speedScore: integer('speed_score').notNull(),
+    overallScore: integer('overall_score').notNull(),
+    primaryBottleneck: text('primary_bottleneck', {
+      enum: ['recognition', 'segmentation', 'comprehension', 'speed', 'balanced']
+    }).notNull(),
+    speedOutcome: text('speed_outcome', {
+      enum: ['natural_ok', 'speed_bottleneck', 'missed_both']
+    }).notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString())
+  },
+  (table) => [index('listening_diagnostics_created_idx').on(table.createdAt)]
 )

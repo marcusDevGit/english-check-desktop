@@ -7,6 +7,7 @@ import type {
 export interface Translations {
   nav: {
     pronunciationLab: string
+    listening: string
     tracks: string
     roleplay: string
     writingCheck: string
@@ -210,6 +211,18 @@ export interface Translations {
     dictationAiTitle: string
     dictationLegendMissing: string
     dictationLegendExtra: string
+    dictationCausePrompt: string
+    dictationCauses: {
+      unknown_word: { label: string; tip: string }
+      auditory_recognition: { label: string; tip: string }
+      segmentation: { label: string; tip: string }
+      meaning_comprehension: { label: string; tip: string }
+    }
+    dictationSaveWordsLabel: string
+    dictationContextPrefix: string
+    dictationSaveSentencePhrasebook: string
+    dictationSavedToPhrasebook: string
+    dictationAlreadyInPhrasebook: string
     wordInputPlaceholder: string
     wordContextPlaceholder: string
     wordReadyHint: string
@@ -331,11 +344,50 @@ export interface Translations {
       cheat_sheet: string
       phrase_mode: string
       word_mode: string
+      dictation: string
+    }
+    modeList: string
+    modeAudioFlashcards: string
+    flashcards: {
+      emptyPhrasebookTitle: string
+      emptyPhrasebookHint: string
+      allCaughtUpTitle: string
+      allCaughtUpHint: string
+      practiceAllBtn: string
+      backToListBtn: string
+      sessionDoneTitle: string
+      recognizedSummarySuffix: string
+      reviewAgainBtn: string
+      cardHistorySuffix: string
+      autoPlayLabel: string
+      frontPrompt: string
+      playAudioBtn: string
+      stopAudio: string
+      loadingAudio: string
+      shortcutsHint: string
+      revealAnswerBtn: string
+      ratePrompt: string
+      ratings: {
+        1: { label: string; hint: string }
+        2: { label: string; hint: string }
+        3: { label: string; hint: string }
+        4: { label: string; hint: string }
+      }
     }
   }
   roleplay: {
     title: string
     autoSpeakUs: string
+    activeListeningToggle: string
+    activeListeningBadge: string
+    activeListeningCardTitle: string
+    activeListeningCardDesc: string
+    activeListeningHiddenHint: string
+    revealCaption: string
+    hideCaption: string
+    checkpointTitle: string
+    checkpointCorrect: string
+    checkpointWrong: string
     backToScenarios: string
     startScenario: string
     customTitle: string
@@ -348,6 +400,19 @@ export interface Translations {
     turnError: string
     summaryError: string
     reportTitle: string
+    pedagogicalEstimateNote: string
+    skillsSectionTitle: string
+    priorityFocusBadge: string
+    activeListeningSummaryTitle: string
+    audioIndependenceLabel: string
+    checkpointsAccuracyLabel: string
+    skillLabels: {
+      listening: string
+      speaking: string
+      grammar: string
+      vocabulary: string
+      fluency: string
+    }
     repeatScenario: string
     newScenario: string
     naturalExpressionsTitle: string
@@ -356,6 +421,123 @@ export interface Translations {
     flaggedPhonemesTitle: string
     flaggedPhonemesHint: string
     listenUs: string
+  }
+  listening: {
+    title: string
+    backToCatalog: string
+    generatorTitle: string
+    generatorPlaceholder: string
+    levelLabel: string
+    generateBtn: string
+    generating: string
+    generateError: string
+    startSessionBtn: string
+    listenColumnTitle: string
+    turnsSuffix: string
+    wordsSuffix: string
+    showTranscript: string
+    hideTranscript: string
+    playTurn: string
+    playAll: string
+    playingAll: string
+    prevTurn: string
+    nextTurn: string
+    turnBadgePrefix: string
+    containsSnippetBadge: string
+    steps: {
+      context: string
+      main_idea: string
+      details: string
+      chunks: string
+      transcript: string
+    }
+    contextLabel: string
+    contextInstruction: string
+    keyExpressionsLabel: string
+    goToMainIdea: string
+    mainIdeaBadge: string
+    goToDetails: string
+    detailBadge: string
+    goToChunks: string
+    chunksHint: string
+    chunksPrefetching: string
+    chunksPrefetchReady: string
+    goToTranscript: string
+    comprehensionSummary: string
+    questionsCorrect: string
+    completeSessionBtn: string
+    sessionSaved: string
+    chooseAnother: string
+    modeGuided: string
+    modeDiagnostic: string
+    diagnostic: {
+      introTitle: string
+      introSubtitle: string
+      startBatteryBtn: string
+      backToBatteries: string
+      aiGeneratorTitle: string
+      aiGeneratorPlaceholder: string
+      aiGenerateBtn: string
+      aiGeneratingBtn: string
+      aiGenerateError: string
+      aiBadge: string
+      historyTitle: string
+      historyEmpty: string
+      previousDeltaLabel: string
+      stepLabels: {
+        recognition: string
+        segmentation: string
+        comprehension: string
+        speed: string
+        report: string
+      }
+      listenAt1x: string
+      listenAtSlow: string
+      stopAudio: string
+      loadingAudio: string
+      replaysLabel: string
+      recognitionPrompt: string
+      recognitionHint: string
+      segmentationPrompt: string
+      segmentationHint: string
+      selectedOrderLabel: string
+      clearSelection: string
+      comprehensionPrompt: string
+      speedPromptNormal: string
+      speedPromptSlowBanner: string
+      checkStepBtn: string
+      checkNormalBtn: string
+      checkSlowBtn: string
+      nextStepBtn: string
+      seeReportBtn: string
+      correctBadge: string
+      wrongBadge: string
+      missedBadge: string
+      expectedSentenceLabel: string
+      reportTitle: string
+      overallLabel: string
+      bottleneckTitle: string
+      savedNotice: string
+      runAnotherBtn: string
+      dimensionNames: {
+        recognition: string
+        segmentation: string
+        comprehension: string
+        speed: string
+      }
+      bottlenecks: {
+        recognition: { title: string; summary: string; actionLabel: string }
+        segmentation: { title: string; summary: string; actionLabel: string }
+        comprehension: { title: string; summary: string; actionLabel: string }
+        speed: { title: string; summary: string; actionLabel: string }
+        balanced: { title: string; summary: string; actionLabel: string }
+      }
+      speedOutcomes: {
+        natural_ok: string
+        speed_bottleneck: string
+        missed_both: string
+      }
+    }
   }
   stats: {
     title: string
@@ -473,6 +655,7 @@ export interface Translations {
       cheatSheet: string
       shadowing: string
       listening_repeat: string
+      listening_comprehension: string
       open_qa: string
       micro_writing: string
       roleplay: string
@@ -487,6 +670,7 @@ export interface Translations {
     listenNative: string
     analyzeAudio: string
     analyzing: string
+    checkListeningBtn: string
     checkWriting: string
     showSampleAnswer: string
     hideSampleAnswer: string
@@ -514,6 +698,7 @@ export interface Translations {
 const PT_BR: Translations = {
   nav: {
     pronunciationLab: 'Pronúncia',
+    listening: 'Listening',
     tracks: 'Trilhas',
     roleplay: 'Roleplay',
     writingCheck: 'Escrita',
@@ -717,6 +902,30 @@ const PT_BR: Translations = {
     dictationAiTitle: 'Análise de Connected Speech (IA)',
     dictationLegendMissing: 'Faltou / Esperada',
     dictationLegendExtra: 'Extra / Troca',
+    dictationCausePrompt: 'Qual foi o principal motivo da dificuldade?',
+    dictationCauses: {
+      unknown_word: {
+        label: 'Palavra desconhecida',
+        tip: 'Vocabulário ainda não consolidado: salve a palavra no Phrasebook abaixo e ouça o som US algumas vezes em contexto.'
+      },
+      auditory_recognition: {
+        label: 'Conhecia, mas não reconheci no áudio',
+        tip: 'Gargalo de reconhecimento auditivo: alterne 0.85x → 1.0x ouvindo a palavra destacada e salve no Phrasebook para treinar áudio antes do texto.'
+      },
+      segmentation: {
+        label: 'Reconheci, mas juntei errado',
+        tip: 'Gargalo de segmentação (connected speech): clique em "Explicar erros com IA" para ver as ligações/reduções e pratique blocos na aba Escuta Guiada.'
+      },
+      meaning_comprehension: {
+        label: 'Transcrevi certo, mas não entendi o sentido',
+        tip: 'Gargalo de interpretação em tempo real: compare com a tradução PT-BR acima e salve a expressão completa no Phrasebook.'
+      }
+    },
+    dictationSaveWordsLabel: 'Salvar no Phrasebook:',
+    dictationContextPrefix: 'Do ditado',
+    dictationSaveSentencePhrasebook: 'Salvar frase no Phrasebook',
+    dictationSavedToPhrasebook: 'Salva no Phrasebook',
+    dictationAlreadyInPhrasebook: 'Já está no Phrasebook',
     wordInputPlaceholder: 'Digite uma palavra em inglês (ex.: schedule, throughout, subtle)...',
     wordContextPlaceholder: 'Contexto/sentido em PT-BR (opcional, ex.: "como verbo")...',
     wordReadyHint: 'Prepare a palavra para ver IPA (US), sílaba tônica, exemplo em frase e áudio sob demanda.',
@@ -843,12 +1052,55 @@ const PT_BR: Translations = {
       writing_check: 'Escrita',
       cheat_sheet: 'Trilha',
       phrase_mode: 'Modo Frase',
-      word_mode: 'Modo Palavra'
+      word_mode: 'Modo Palavra',
+      dictation: 'Ditado'
+    },
+    modeList: 'Lista',
+    modeAudioFlashcards: 'Revisar por Áudio',
+    flashcards: {
+      emptyPhrasebookTitle: 'Nenhuma expressão no Phrasebook ainda',
+      emptyPhrasebookHint:
+        'Salve expressões na Escuta Guiada, Ditado, Escrita ou manualmente para treinar reconhecimento auditivo com FSRS.',
+      allCaughtUpTitle: 'Revisão auditiva em dia!',
+      allCaughtUpHint:
+        'Nenhum cartão vencido ou novo no momento. Você pode voltar à lista ou praticar todos os cartões antecipadamente.',
+      practiceAllBtn: 'Praticar Todos Agora',
+      backToListBtn: 'Voltar à Lista',
+      sessionDoneTitle: 'Rodada de Áudio Concluída!',
+      recognizedSummarySuffix: 'reconhecidos de primeira',
+      reviewAgainBtn: 'Revisar Novamente',
+      cardHistorySuffix: 'acertos',
+      autoPlayLabel: 'Auto-tocar',
+      frontPrompt: 'Ouça sem ler: o que você escutou e qual é o significado?',
+      playAudioBtn: 'Ouvir Expressão (US)',
+      stopAudio: 'Parar Áudio',
+      loadingAudio: 'Gerando voz...',
+      shortcutsHint: 'Atalhos: Espaço (Ouvir) • Enter (Revelar) • 1–4 (Avaliar)',
+      revealAnswerBtn: 'Revelar Resposta',
+      ratePrompt: 'Como foi o reconhecimento auditivo?',
+      ratings: {
+        1: { label: 'Não reconheci', hint: '~4h' },
+        2: { label: 'Difícil', hint: '~12h' },
+        3: { label: 'Bom', hint: 'FSRS' },
+        4: { label: 'Fácil', hint: 'FSRS+' }
+      }
     }
   },
   roleplay: {
     title: 'Simulador de Conversação (General US)',
     autoSpeakUs: 'Auto-falar US',
+    activeListeningToggle: 'Escuta Ativa',
+    activeListeningBadge: 'Escuta Ativa (sem legenda)',
+    activeListeningCardTitle: 'Modo Escuta Ativa (recomendado para Listening)',
+    activeListeningCardDesc:
+      'Oculta a fala do interlocutor até você responder ou clicar em "Revelar legenda", com checkpoint rápido de compreensão antes da sua resposta.',
+    activeListeningHiddenHint:
+      'Ouça a fala em General US primeiro. Tente entender o sentido antes de abrir a legenda.',
+    revealCaption: 'Revelar legenda',
+    hideCaption: 'Ocultar legenda',
+    checkpointTitle: 'Checkpoint rápido de compreensão',
+    checkpointCorrect: 'Boa! Você captou a mensagem principal.',
+    checkpointWrong: 'Quase — ouça novamente em 0.85x ou revele a legenda para conferir.',
     backToScenarios: 'Cenários',
     startScenario: 'Iniciar Simulação',
     customTitle: 'Criar Cenário Personalizado',
@@ -861,6 +1113,20 @@ const PT_BR: Translations = {
     turnError: 'Erro ao processar turno da conversa.',
     summaryError: 'Erro ao gerar relatório final.',
     reportTitle: 'Relatório Final da Simulação',
+    pedagogicalEstimateNote:
+      'Estimativa pedagógica independente por habilidade — compreensão auditiva avaliada separadamente de fala e gramática.',
+    skillsSectionTitle: 'Indicadores Independentes (5 Pilares)',
+    priorityFocusBadge: 'Foco prioritário',
+    activeListeningSummaryTitle: 'Métricas da Escuta Ativa',
+    audioIndependenceLabel: 'Sem legenda antes de responder',
+    checkpointsAccuracyLabel: 'Checkpoints de compreensão',
+    skillLabels: {
+      listening: 'Listening (Escuta)',
+      speaking: 'Speaking (Fala)',
+      grammar: 'Grammar (Gramática)',
+      vocabulary: 'Vocabulary (Vocabulário)',
+      fluency: 'Fluency (Fluência)'
+    },
     repeatScenario: 'Repetir Cenário',
     newScenario: 'Outros Cenários',
     naturalExpressionsTitle: 'Expressões Naturais Recomendadas',
@@ -869,6 +1135,155 @@ const PT_BR: Translations = {
     flaggedPhonemesTitle: 'Pontos Fonéticos Registrados',
     flaggedPhonemesHint: 'Adicionados automaticamente ao painel Erros Recorrentes de Pronúncia.',
     listenUs: 'Ouvir US'
+  },
+  listening: {
+    title: 'Escuta Guiada (General US)',
+    backToCatalog: 'Sessões',
+    generatorTitle: 'Gerar Sessão de Escuta com IA',
+    generatorPlaceholder: 'Tema da conversa (ex.: Pedindo almoço, Reunião de sprint, Imigração no aeroporto)...',
+    levelLabel: 'Nível CEFR',
+    generateBtn: 'Gerar',
+    generating: 'Gerando...',
+    generateError: 'Erro ao gerar sessão de escuta guiada.',
+    startSessionBtn: 'Iniciar Escuta Guiada',
+    listenColumnTitle: 'Ouvir Diálogo',
+    turnsSuffix: 'falas',
+    wordsSuffix: 'palavras',
+    showTranscript: 'Revelar texto',
+    hideTranscript: 'Ocultar texto',
+    playTurn: 'Ouvir fala',
+    playAll: 'Ouvir Tudo',
+    playingAll: 'Tocando',
+    prevTurn: 'Fala anterior',
+    nextTurn: 'Próxima fala',
+    turnBadgePrefix: 'Fala',
+    containsSnippetBadge: 'Contém o trecho',
+    steps: {
+      context: 'Contexto',
+      main_idea: 'Ideia Principal',
+      details: 'Detalhes',
+      chunks: 'Chunks',
+      transcript: 'Transcrição'
+    },
+    contextLabel: 'Situação da conversa',
+    contextInstruction:
+      'Ouça as expressões abaixo e depois dê Play no diálogo à esquerda sem olhar o texto.',
+    keyExpressionsLabel: 'Expressões-chave deste diálogo',
+    goToMainIdea: 'Ir para Ideia Principal',
+    mainIdeaBadge: 'Ideia Principal',
+    goToDetails: 'Ir para Detalhes',
+    detailBadge: 'Detalhe',
+    goToChunks: 'Ir para Segmentação (Chunks)',
+    chunksHint:
+      'Clique em cada bloco de palavras para ouvir como os sons se conectam na fala natural e salvar no Phrasebook.',
+    chunksPrefetching: 'Preparando áudios',
+    chunksPrefetchReady: 'Áudios prontos',
+    goToTranscript: 'Revelar Transcrição & Concluir',
+    comprehensionSummary: 'Compreensão Auditiva',
+    questionsCorrect: 'questões corretas',
+    completeSessionBtn: 'Concluir & Salvar Sessão',
+    sessionSaved: 'Sessão salva no histórico!',
+    chooseAnother: 'Escolher Outra Sessão',
+    modeGuided: 'Escuta Guiada',
+    modeDiagnostic: 'Diagnóstico',
+    diagnostic: {
+      introTitle: 'Diagnóstico de Escuta (4 Dimensões — General US)',
+      introSubtitle:
+        'Descubra em 3 minutos por que uma frase em inglês falha na escuta: reconhecimento auditivo, segmentação de blocos, compreensão ou velocidade natural.',
+      startBatteryBtn: 'Iniciar Diagnóstico',
+      backToBatteries: 'Baterias',
+      aiGeneratorTitle: 'Gerar Nova Bateria Inédita com IA',
+      aiGeneratorPlaceholder: 'Tema opcional (ex.: entrevista técnica, viagem, consulta médica)...',
+      aiGenerateBtn: 'Gerar Bateria',
+      aiGeneratingBtn: 'Gerando...',
+      aiGenerateError: 'Erro ao gerar bateria de diagnóstico com IA.',
+      aiBadge: 'IA',
+      historyTitle: 'Histórico & Evolução de Diagnósticos',
+      historyEmpty:
+        'Nenhum diagnóstico salvo ainda. Conclua uma bateria acima para registrar sua linha de base no SQLite.',
+      previousDeltaLabel: 'vs. anterior',
+      stepLabels: {
+        recognition: '1. Reconhecimento',
+        segmentation: '2. Segmentação',
+        comprehension: '3. Compreensão',
+        speed: '4. Velocidade',
+        report: 'Relatório'
+      },
+      listenAt1x: 'Ouvir em 1.0x (US)',
+      listenAtSlow: 'Ouvir em 0.75x (US)',
+      stopAudio: 'Parar Áudio',
+      loadingAudio: 'Gerando voz...',
+      replaysLabel: 'reproduções',
+      recognitionPrompt: 'Ouça o áudio e toque nas palavras que você reconheceu:',
+      recognitionHint:
+        'Sem digitar — selecione apenas o que você realmente escutou (há palavras distratoras).',
+      segmentationPrompt: 'Ouça e monte os blocos na ordem exata da fala:',
+      segmentationHint:
+        'Toque nos chunks abaixo para montar a frase conectada (1 bloco é distrator). Clique em um bloco montado para removê-lo.',
+      selectedOrderLabel: 'Ordem montada',
+      clearSelection: 'Limpar',
+      comprehensionPrompt: 'Ouça o recado sem texto e responda sobre o sentido real:',
+      speedPromptNormal: 'Fase 1/2 — Ouça na velocidade natural (1.0x) e responda:',
+      speedPromptSlowBanner:
+        'Em 1.0x houve dificuldade. Agora ouça o mesmo trecho em 0.75x e tente de novo para verificarmos se o gargalo é a velocidade!',
+      checkStepBtn: 'Conferir Etapa',
+      checkNormalBtn: 'Verificar em 1.0x',
+      checkSlowBtn: 'Verificar em 0.75x',
+      nextStepBtn: 'Próxima Etapa',
+      seeReportBtn: 'Ver Relatório Diagnóstico',
+      correctBadge: 'Correto',
+      wrongBadge: 'Distrator / Incorreto',
+      missedBadge: 'Faltou reconhecer',
+      expectedSentenceLabel: 'Áudio completo:',
+      reportTitle: 'Relatório Diagnóstico de Escuta',
+      overallLabel: 'Índice Geral',
+      bottleneckTitle: 'Principal Gargalo Identificado',
+      savedNotice: 'Diagnóstico salvo no histórico local (SQLite).',
+      runAnotherBtn: 'Fazer Outra Bateria',
+      dimensionNames: {
+        recognition: 'Reconhecimento Auditivo',
+        segmentation: 'Segmentação (Chunks)',
+        comprehension: 'Compreensão',
+        speed: 'Velocidade Natural (1.0x)'
+      },
+      bottlenecks: {
+        recognition: {
+          title: 'Reconhecimento Auditivo de Palavras',
+          summary:
+            'Você pode conhecer o vocabulário na leitura, mas o som real em General US ainda não dispara reconhecimento automático. Treine áudio-antes-do-texto e ditado curto.',
+          actionLabel: 'Treinar no Modo Ditado'
+        },
+        segmentation: {
+          title: 'Segmentação da Fala (Connected Speech)',
+          summary:
+            'As palavras estão se fundindo em bloco contínuo na sua percepção. O maior ganho agora vem de praticar blocos (chunks) e ligações na Escuta Guiada.',
+          actionLabel: 'Praticar Chunks na Escuta Guiada'
+        },
+        comprehension: {
+          title: 'Construção de Significado em Tempo Real',
+          summary:
+            'Mesmo captando palavras isoladas, parte do sentido geral se perdeu durante a frase. Foque nas etapas de Ideia Principal e Detalhes sem legenda.',
+          actionLabel: 'Abrir Sessão de Escuta Guiada'
+        },
+        speed: {
+          title: 'Velocidade de Processamento (1.0x vs 0.75x)',
+          summary:
+            'Você compreende o conteúdo quando desacelera para 0.75x, mas a velocidade natural ainda passa rápido demais. Alterne 0.85x → 1.0x com Shadowing e Chunks.',
+          actionLabel: 'Treinar Ritmo na Escuta Guiada'
+        },
+        balanced: {
+          title: 'Escuta Equilibrada neste Nível',
+          summary:
+            'Bom equilíbrio nas 4 dimensões! Você já processa o áudio natural deste nível com segurança. Experimente a bateria seguinte ou gere um diálogo mais desafiador.',
+          actionLabel: 'Ir para Escuta Guiada'
+        }
+      },
+      speedOutcomes: {
+        natural_ok: 'Compreendeu direto na velocidade natural (1.0x).',
+        speed_bottleneck: 'Errou em 1.0x, mas acertou em 0.75x — gargalo claro de velocidade.',
+        missed_both: 'Dificuldade tanto em 1.0x quanto em 0.75x — indica gargalo de reconhecimento/vocabulário.'
+      }
+    }
   },
   stats: {
     title: 'Progresso e Estatísticas de Estudo',
@@ -991,6 +1406,7 @@ const PT_BR: Translations = {
       cheatSheet: 'Cheat Sheet',
       shadowing: '1. Shadowing',
       listening_repeat: '2. Listening',
+      listening_comprehension: '2. Compreensão',
       open_qa: '3. Open Q&A',
       micro_writing: '4. Escrita',
       roleplay: '5. Roleplay'
@@ -1005,6 +1421,7 @@ const PT_BR: Translations = {
     listenNative: 'Ouvir Nativo',
     analyzeAudio: 'Avaliar com IA',
     analyzing: 'Avaliando...',
+    checkListeningBtn: 'Verificar Compreensão',
     checkWriting: 'Avaliar Resposta Escrita',
     showSampleAnswer: 'Ver resposta modelo',
     hideSampleAnswer: 'Ocultar resposta modelo',
@@ -1032,6 +1449,7 @@ const PT_BR: Translations = {
 const EN: Translations = {
   nav: {
     pronunciationLab: 'Pronunciation Lab',
+    listening: 'Listening',
     tracks: 'Tracks',
     roleplay: 'Roleplay',
     writingCheck: 'Writing Check',
@@ -1235,6 +1653,30 @@ const EN: Translations = {
     dictationAiTitle: 'Connected Speech Analysis (AI)',
     dictationLegendMissing: 'Missing / Expected',
     dictationLegendExtra: 'Extra / Substituted',
+    dictationCausePrompt: 'What caused the difficulty here?',
+    dictationCauses: {
+      unknown_word: {
+        label: 'Unknown word',
+        tip: 'Vocabulary gap: save the word to your Phrasebook below and replay its General US audio in context.'
+      },
+      auditory_recognition: {
+        label: 'Knew the word, missed it in audio',
+        tip: 'Auditory recognition gap: step 0.85x → 1.0x on the missed word and save it to your Phrasebook for audio-first review.'
+      },
+      segmentation: {
+        label: 'Recognized words, mis-segmented',
+        tip: 'Speech segmentation gap: click "Explain mistakes with AI" to inspect linking/reductions and train chunks in Guided Listening.'
+      },
+      meaning_comprehension: {
+        label: 'Transcribed right, missed meaning',
+        tip: 'Real-time comprehension gap: review the translation above and save the full expression to your Phrasebook.'
+      }
+    },
+    dictationSaveWordsLabel: 'Save to Phrasebook:',
+    dictationContextPrefix: 'From dictation',
+    dictationSaveSentencePhrasebook: 'Save sentence to Phrasebook',
+    dictationSavedToPhrasebook: 'Saved to Phrasebook',
+    dictationAlreadyInPhrasebook: 'Already in Phrasebook',
     wordInputPlaceholder: 'Type an English word (e.g., schedule, throughout, subtle)...',
     wordContextPlaceholder: 'Meaning/context note in PT-BR (optional, e.g., "as a verb")...',
     wordReadyHint: 'Prepare a word to get General US IPA, stressed syllable, example sentence, and audio.',
@@ -1361,12 +1803,55 @@ const EN: Translations = {
       writing_check: 'Writing',
       cheat_sheet: 'Track',
       phrase_mode: 'Phrase Mode',
-      word_mode: 'Word Mode'
+      word_mode: 'Word Mode',
+      dictation: 'Dictation'
+    },
+    modeList: 'List',
+    modeAudioFlashcards: 'Audio Review',
+    flashcards: {
+      emptyPhrasebookTitle: 'Your Phrasebook is empty',
+      emptyPhrasebookHint:
+        'Save expressions from Guided Listening, Dictation, Writing Check, or manually to practice audio-first FSRS recall.',
+      allCaughtUpTitle: 'All audio flashcards caught up!',
+      allCaughtUpHint:
+        'No due or new cards right now. Return to the list or practice all saved cards ahead of schedule.',
+      practiceAllBtn: 'Practice All Now',
+      backToListBtn: 'Back to List',
+      sessionDoneTitle: 'Audio Review Complete!',
+      recognizedSummarySuffix: 'recognized smoothly',
+      reviewAgainBtn: 'Review Again',
+      cardHistorySuffix: 'recognized',
+      autoPlayLabel: 'Auto-play',
+      frontPrompt: 'Listen without text: what did you hear and what does it mean?',
+      playAudioBtn: 'Listen Expression (US)',
+      stopAudio: 'Stop Audio',
+      loadingAudio: 'Synthesizing...',
+      shortcutsHint: 'Shortcuts: Space (Listen) • Enter (Reveal) • 1–4 (Rate)',
+      revealAnswerBtn: 'Reveal Answer',
+      ratePrompt: 'How well did you recognize the audio?',
+      ratings: {
+        1: { label: 'Missed it', hint: '~4h' },
+        2: { label: 'Hard', hint: '~12h' },
+        3: { label: 'Good', hint: 'FSRS' },
+        4: { label: 'Easy', hint: 'FSRS+' }
+      }
     }
   },
   roleplay: {
     title: 'Conversation & Interview Simulator (General US)',
     autoSpeakUs: 'Auto-speak US',
+    activeListeningToggle: 'Active Listening',
+    activeListeningBadge: 'Active Listening (captions hidden)',
+    activeListeningCardTitle: 'Active Listening Mode (recommended for Listening)',
+    activeListeningCardDesc:
+      'Hides the interlocutor’s text until you reply or click "Reveal caption", with a quick comprehension checkpoint before you respond.',
+    activeListeningHiddenHint:
+      'Listen to the General US audio first. Grasp the message before revealing captions.',
+    revealCaption: 'Reveal caption',
+    hideCaption: 'Hide caption',
+    checkpointTitle: 'Quick comprehension checkpoint',
+    checkpointCorrect: 'Nice! You caught the core message.',
+    checkpointWrong: 'Almost — replay at 0.85x or reveal the caption to verify.',
     backToScenarios: 'Scenarios',
     startScenario: 'Start Simulation',
     customTitle: 'Build Custom Scenario',
@@ -1379,6 +1864,20 @@ const EN: Translations = {
     turnError: 'Failed to process conversation turn.',
     summaryError: 'Failed to generate final report.',
     reportTitle: 'Final Simulation Report',
+    pedagogicalEstimateNote:
+      'Independent pedagogical estimates per skill — listening comprehension is scored separately from speaking and grammar.',
+    skillsSectionTitle: 'Independent Skill Indicators (5 Pillars)',
+    priorityFocusBadge: 'Priority focus',
+    activeListeningSummaryTitle: 'Active Listening Telemetry',
+    audioIndependenceLabel: 'Answered without captions',
+    checkpointsAccuracyLabel: 'Comprehension checkpoints',
+    skillLabels: {
+      listening: 'Listening',
+      speaking: 'Speaking',
+      grammar: 'Grammar',
+      vocabulary: 'Vocabulary',
+      fluency: 'Fluency'
+    },
     repeatScenario: 'Repeat Scenario',
     newScenario: 'Other Scenarios',
     naturalExpressionsTitle: 'Recommended Natural Expressions',
@@ -1387,6 +1886,155 @@ const EN: Translations = {
     flaggedPhonemesTitle: 'Flagged Phoneme Hotspots',
     flaggedPhonemesHint: 'Automatically added to your Recurring Phoneme Hotspots panel.',
     listenUs: 'Listen US'
+  },
+  listening: {
+    title: 'Guided Listening (General US)',
+    backToCatalog: 'Sessions',
+    generatorTitle: 'Generate Listening Session with AI',
+    generatorPlaceholder: 'Conversation topic (e.g., Ordering lunch, Sprint planning, Airport check-in)...',
+    levelLabel: 'CEFR Level',
+    generateBtn: 'Generate',
+    generating: 'Generating...',
+    generateError: 'Failed to generate guided listening session.',
+    startSessionBtn: 'Start Guided Listening',
+    listenColumnTitle: 'Listen',
+    turnsSuffix: 'turns',
+    wordsSuffix: 'words',
+    showTranscript: 'Show transcript',
+    hideTranscript: 'Hide transcript',
+    playTurn: 'Play turn',
+    playAll: 'Play All',
+    playingAll: 'Playing',
+    prevTurn: 'Previous turn',
+    nextTurn: 'Next turn',
+    turnBadgePrefix: 'Turn',
+    containsSnippetBadge: 'Contains phrase',
+    steps: {
+      context: 'Context',
+      main_idea: 'Main Idea',
+      details: 'Details',
+      chunks: 'Chunks',
+      transcript: 'Transcript'
+    },
+    contextLabel: 'Conversation Context',
+    contextInstruction:
+      'Preview the expressions below, then play the dialogue on the left without revealing the text.',
+    keyExpressionsLabel: 'Key Expressions in this Dialogue',
+    goToMainIdea: 'Continue to Main Idea',
+    mainIdeaBadge: 'Main Idea',
+    goToDetails: 'Continue to Details',
+    detailBadge: 'Detail',
+    goToChunks: 'Continue to Chunking',
+    chunksHint:
+      'Tap each spoken chunk to hear connected speech in isolation and save useful chunks to your Phrasebook.',
+    chunksPrefetching: 'Warming audio',
+    chunksPrefetchReady: 'Audio ready',
+    goToTranscript: 'Reveal Transcript & Finish',
+    comprehensionSummary: 'Listening Comprehension',
+    questionsCorrect: 'questions correct',
+    completeSessionBtn: 'Complete & Save Session',
+    sessionSaved: 'Session saved to history!',
+    chooseAnother: 'Choose Another Session',
+    modeGuided: 'Guided Listening',
+    modeDiagnostic: 'Diagnostic',
+    diagnostic: {
+      introTitle: 'Listening Diagnostic (4 Dimensions — General US)',
+      introSubtitle:
+        'Find out in 3 minutes why spoken English breaks down: auditory word recognition, speech segmentation, comprehension, or natural speed.',
+      startBatteryBtn: 'Start Diagnostic',
+      backToBatteries: 'Batteries',
+      aiGeneratorTitle: 'Generate Custom Diagnostic Battery with AI',
+      aiGeneratorPlaceholder: 'Optional theme (e.g., tech interview, airport, medical visit)...',
+      aiGenerateBtn: 'Generate Battery',
+      aiGeneratingBtn: 'Generating...',
+      aiGenerateError: 'Failed to generate AI diagnostic battery.',
+      aiBadge: 'AI',
+      historyTitle: 'Diagnostic History & Progress',
+      historyEmpty:
+        'No diagnostics saved yet. Complete a battery above to record your baseline in SQLite.',
+      previousDeltaLabel: 'vs. previous',
+      stepLabels: {
+        recognition: '1. Recognition',
+        segmentation: '2. Segmentation',
+        comprehension: '3. Comprehension',
+        speed: '4. Speed',
+        report: 'Report'
+      },
+      listenAt1x: 'Listen at 1.0x (US)',
+      listenAtSlow: 'Listen at 0.75x (US)',
+      stopAudio: 'Stop Audio',
+      loadingAudio: 'Synthesizing...',
+      replaysLabel: 'plays',
+      recognitionPrompt: 'Listen, then tap the words you recognize:',
+      recognitionHint:
+        'No typing needed — tap only words you actually heard (distractors are included).',
+      segmentationPrompt: 'Listen and tap the chunks in the exact spoken order:',
+      segmentationHint:
+        'Tap chunks below to rebuild the connected sentence (1 chunk is a distractor). Click a placed chunk to remove it.',
+      selectedOrderLabel: 'Your sequence',
+      clearSelection: 'Clear',
+      comprehensionPrompt: 'Listen without text and answer about the real meaning:',
+      speedPromptNormal: 'Phase 1/2 — Listen at natural speed (1.0x) and answer:',
+      speedPromptSlowBanner:
+        'Natural speed (1.0x) was tricky. Listen again at 0.75x and retry so we can check if speed is the main bottleneck!',
+      checkStepBtn: 'Check Step',
+      checkNormalBtn: 'Check at 1.0x',
+      checkSlowBtn: 'Check at 0.75x',
+      nextStepBtn: 'Next Step',
+      seeReportBtn: 'View Diagnostic Report',
+      correctBadge: 'Correct',
+      wrongBadge: 'Distractor / Incorrect',
+      missedBadge: 'Missed',
+      expectedSentenceLabel: 'Full audio:',
+      reportTitle: 'Listening Diagnostic Report',
+      overallLabel: 'Overall Index',
+      bottleneckTitle: 'Primary Bottleneck Detected',
+      savedNotice: 'Diagnostic saved to local SQLite history.',
+      runAnotherBtn: 'Run Another Battery',
+      dimensionNames: {
+        recognition: 'Auditory Recognition',
+        segmentation: 'Speech Segmentation',
+        comprehension: 'Comprehension',
+        speed: 'Natural Speed (1.0x)'
+      },
+      bottlenecks: {
+        recognition: {
+          title: 'Auditory Word Recognition',
+          summary:
+            'You may recognize words when reading, yet spoken US forms still fail to trigger instant recognition. Focus on audio-first drills and short dictation.',
+          actionLabel: 'Train in Dictation Mode'
+        },
+        segmentation: {
+          title: 'Speech Segmentation (Connected Speech)',
+          summary:
+            'Spoken words blend together in real time. Your biggest gain comes from practicing spoken chunks and linking inside Guided Listening.',
+          actionLabel: 'Practice Chunks in Guided Listening'
+        },
+        comprehension: {
+          title: 'Real-Time Meaning Comprehension',
+          summary:
+            'Even when catching individual words, parts of the overall message slipped away. Focus on Main Idea and Detail rounds before revealing text.',
+          actionLabel: 'Open Guided Listening'
+        },
+        speed: {
+          title: 'Processing Speed (1.0x vs 0.75x)',
+          summary:
+            'You understand the message at 0.75x, but natural 1.0x pace moves too fast. Alternate 0.85x → 1.0x shadowing and chunking drills.',
+          actionLabel: 'Train Rhythm in Guided Listening'
+        },
+        balanced: {
+          title: 'Balanced Listening at This Level',
+          summary:
+            'Strong balance across all 4 dimensions! Try the next battery or generate a more challenging AI dialogue.',
+          actionLabel: 'Go to Guided Listening'
+        }
+      },
+      speedOutcomes: {
+        natural_ok: 'Understood directly at natural speed (1.0x).',
+        speed_bottleneck: 'Missed at 1.0x, succeeded at 0.75x — clear speed bottleneck.',
+        missed_both: 'Missed at both 1.0x and 0.75x — points to recognition/vocabulary rather than speed alone.'
+      }
+    }
   },
   stats: {
     title: 'Progress & Study Statistics',
@@ -1509,6 +2157,7 @@ const EN: Translations = {
       cheatSheet: 'Cheat Sheet',
       shadowing: '1. Shadowing',
       listening_repeat: '2. Listening',
+      listening_comprehension: '2. Comprehension',
       open_qa: '3. Open Q&A',
       micro_writing: '4. Writing',
       roleplay: '5. Roleplay'
@@ -1523,6 +2172,7 @@ const EN: Translations = {
     listenNative: 'Listen Native',
     analyzeAudio: 'Evaluate with AI',
     analyzing: 'Evaluating...',
+    checkListeningBtn: 'Check Comprehension',
     checkWriting: 'Evaluate Writing',
     showSampleAnswer: 'Show sample answer',
     hideSampleAnswer: 'Hide sample answer',

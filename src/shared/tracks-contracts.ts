@@ -6,7 +6,7 @@ import {
   RoleplayChatItemSchema
 } from './ai-response-contracts.ts'
 
-export const CefrLevelSchema = z.enum(['A2', 'B1', 'B2', 'C1'])
+export const CefrLevelSchema = z.enum(['A1', 'A2', 'B1', 'B2', 'C1'])
 export type CefrLevel = z.infer<typeof CefrLevelSchema>
 
 export const TrackSourceTypeSchema = z.enum(['seed', 'custom_text'])
@@ -35,6 +35,29 @@ export const ListeningRepeatPayloadSchema = z.object({
   contextHint: z.string().trim().min(3).max(300),
   connectedSpeechNote: z.string().trim().min(3).max(400)
 })
+
+export const ListeningComprehensionQuestionSchema = z.object({
+  promptEn: z.string().trim().min(3).max(240),
+  promptPt: z.string().trim().min(3).max(260),
+  options: z.array(z.string().trim().min(1).max(220)).min(3).max(4),
+  correctIndex: z.number().int().min(0).max(3),
+  explanationPt: z.string().trim().min(3).max(360)
+})
+export type ListeningComprehensionQuestion = z.infer<
+  typeof ListeningComprehensionQuestionSchema
+>
+
+export const ListeningComprehensionPayloadSchema = z.object({
+  type: z.literal('listening_comprehension'),
+  audioText: z.string().trim().min(5).max(420),
+  translationPt: z.string().trim().min(5).max(480),
+  contextHintPt: z.string().trim().min(3).max(300),
+  connectedSpeechNotePt: z.string().trim().min(3).max(400),
+  questions: z.array(ListeningComprehensionQuestionSchema).min(2).max(3)
+})
+export type ListeningComprehensionPayload = z.infer<
+  typeof ListeningComprehensionPayloadSchema
+>
 
 export const OpenQaPayloadSchema = z.object({
   type: z.literal('open_qa'),
@@ -67,6 +90,7 @@ export const RoleplayPayloadSchema = z.object({
 export const ActivityPayloadSchema = z.discriminatedUnion('type', [
   ShadowingPayloadSchema,
   ListeningRepeatPayloadSchema,
+  ListeningComprehensionPayloadSchema,
   OpenQaPayloadSchema,
   MicroWritingPayloadSchema,
   RoleplayPayloadSchema
@@ -76,6 +100,7 @@ export type ActivityPayload = z.infer<typeof ActivityPayloadSchema>
 export const LessonActivityTypeSchema = z.enum([
   'shadowing',
   'listening_repeat',
+  'listening_comprehension',
   'open_qa',
   'micro_writing',
   'roleplay'
@@ -122,6 +147,12 @@ export const ActivityAttemptDataSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('listening_repeat'),
     result: AnalyzePronunciationResponseSchema
+  }),
+  z.object({
+    type: z.literal('listening_comprehension'),
+    selectedIndices: z.array(z.number().int().min(0).max(3)).min(1).max(4),
+    correctCount: z.number().int().min(0).max(4),
+    totalQuestions: z.number().int().min(1).max(4)
   }),
   z.object({
     type: z.literal('open_qa'),

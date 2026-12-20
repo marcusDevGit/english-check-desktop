@@ -7,7 +7,23 @@ import {
   type EvaluateOpenQaResponse
 } from './ai-response-contracts.ts'
 import type { BackupActionResult, ExportBackupRequest } from './backup-contracts.ts'
+import type {
+  GenerateGuidedListeningRequest,
+  GuidedListeningSession
+} from './guided-listening-contracts.ts'
+import type {
+  GenerateListeningDiagnosticRequest,
+  ListeningDiagnosticRecord,
+  ListeningDiagnosticSet,
+  SaveListeningDiagnosticRequest
+} from './listening-diagnostic-contracts.ts'
 import { IPC_CHANNELS } from './ipc-channels.ts'
+import {
+  RoleplayActiveListeningMetricsSchema,
+  RoleplayListeningCheckSchema,
+  RoleplaySkillBreakdownSchema
+} from './roleplay-utils.ts'
+import { VoiceVariantSchema } from './seed-audio.ts'
 import {
   CefrLevelSchema,
   TrackSourceTypeSchema,
@@ -21,6 +37,9 @@ export { IPC_CHANNELS }
 export type { IpcChannel } from './ipc-channels.ts'
 export * from './ai-response-contracts.ts'
 export * from './backup-contracts.ts'
+export * from './guided-listening-contracts.ts'
+export * from './listening-diagnostic-contracts.ts'
+export * from './roleplay-utils.ts'
 export * from './seed-audio.ts'
 export * from './tracks-contracts.ts'
 
@@ -111,7 +130,8 @@ export const RoleplayTurnRequestSchema = z
     history: z.array(RoleplayMessageSchema).min(1).max(16),
     userMessage: z.string().trim().max(1500).optional(),
     audio: Uint8ArraySchema.optional(),
-    mimeType: z.string().trim().min(1).optional()
+    mimeType: z.string().trim().min(1).optional(),
+    activeListeningMode: z.boolean().optional()
   })
   .refine(
     (value) =>
@@ -128,7 +148,8 @@ export const RoleplayTurnResponseSchema = z.object({
   assistantReply: z.string(),
   achievedObjectives: z.array(z.string()),
   turnFeedback: z.string(),
-  suggestedScore: z.number().min(0).max(100)
+  suggestedScore: z.number().min(0).max(100),
+  listeningCheck: RoleplayListeningCheckSchema.nullable().optional()
 })
 export type RoleplayTurnResponse = z.infer<typeof RoleplayTurnResponseSchema>
 
@@ -138,7 +159,8 @@ export const SummarizeRoleplayRequestSchema = z.object({
   objectives: z.array(z.string().trim().min(1)).min(1).max(5),
   achievedObjectives: z.array(z.string()).max(5).default([]),
   history: z.array(RoleplayMessageSchema).min(2).max(30),
-  durationSeconds: z.number().int().nonnegative().default(60)
+  durationSeconds: z.number().int().nonnegative().default(60),
+  activeListeningMetrics: RoleplayActiveListeningMetricsSchema.optional()
 })
 export type SummarizeRoleplayRequest = z.infer<
   typeof SummarizeRoleplayRequestSchema
@@ -147,6 +169,7 @@ export type SummarizeRoleplayRequest = z.infer<
 export const SummarizeRoleplayResponseSchema = z.object({
   overallScore: z.number().min(0).max(100),
   summaryPt: z.string().min(1),
+  skills: RoleplaySkillBreakdownSchema,
   naturalExpressions: z
     .array(
       z.object({
@@ -340,7 +363,8 @@ export const PhrasebookSourceSchema = z.enum([
   'writing_check',
   'cheat_sheet',
   'phrase_mode',
-  'word_mode'
+  'word_mode',
+  'dictation'
 ])
 export type PhrasebookSource = z.infer<typeof PhrasebookSourceSchema>
 
@@ -351,9 +375,34 @@ export const SavedPhraseSchema = z.object({
   meaningPt: z.string().nullable(),
   tag: z.string(),
   source: PhrasebookSourceSchema,
-  createdAt: z.string()
+  createdAt: z.string(),
+  audioAttemptsCount: z.number().int().nonnegative().default(0),
+  audioCorrectCount: z.number().int().nonnegative().default(0),
+  nextReviewAt: z.string().nullable().default(null),
+  fsrsState: FsrsStateSchema.default('new'),
+  fsrsStability: z.number().nonnegative().default(0),
+  fsrsDifficulty: z.number().nonnegative().default(0),
+  fsrsReps: z.number().int().nonnegative().default(0),
+  fsrsLapses: z.number().int().nonnegative().default(0),
+  lastReviewedAt: z.string().nullable().default(null)
 })
 export type SavedPhrase = z.infer<typeof SavedPhraseSchema>
+
+export const AudioFlashcardRatingSchema = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4)
+])
+export type AudioFlashcardRating = z.infer<typeof AudioFlashcardRatingSchema>
+
+export const ReviewPhrasebookAudioRequestSchema = z.object({
+  id: z.number().int().positive(),
+  rating: AudioFlashcardRatingSchema
+})
+export type ReviewPhrasebookAudioRequest = z.infer<
+  typeof ReviewPhrasebookAudioRequestSchema
+>
 
 export const SavePhrasebookItemRequestSchema = z.object({
   phrase: z.string().trim().min(1, 'Phrase is required').max(300),
@@ -479,7 +528,8 @@ export type SaveAiSettingsRequest = z.infer<typeof SaveAiSettingsRequestSchema>
 
 export const GetOfflineAudioRequestSchema = z.object({
   text: z.string().trim().min(1).max(1000),
-  accent: AccentSchema
+  accent: AccentSchema,
+  voiceVariant: VoiceVariantSchema.optional()
 })
 export type GetOfflineAudioRequest = z.infer<typeof GetOfflineAudioRequestSchema>
 
@@ -523,11 +573,20 @@ export const PrepareWordResponseSchema = z.object({
 })
 export type PrepareWordResponse = z.infer<typeof PrepareWordResponseSchema>
 
+export const DictationErrorCauseSchema = z.enum([
+  'unknown_word',
+  'auditory_recognition',
+  'segmentation',
+  'meaning_comprehension'
+])
+export type DictationErrorCause = z.infer<typeof DictationErrorCauseSchema>
+
 export const ExplainDictationRequestSchema = z.object({
   expectedSentence: z.string().trim().min(2).max(400),
   userTranscript: z.string().trim().min(1).max(500),
   missingWords: z.array(z.string().trim().min(1)).max(30).default([]),
-  wrongWords: z.array(z.string().trim().min(1)).max(30).default([])
+  wrongWords: z.array(z.string().trim().min(1)).max(30).default([]),
+  errorCause: DictationErrorCauseSchema.optional()
 })
 export type ExplainDictationRequest = z.infer<typeof ExplainDictationRequestSchema>
 
@@ -612,6 +671,12 @@ export interface EnglishChecksApi {
   summarizeRoleplay: (
     payload: SummarizeRoleplayRequest
   ) => Promise<IpcResult<SummarizeRoleplayResponse>>
+  generateGuidedListening: (
+    payload: GenerateGuidedListeningRequest
+  ) => Promise<IpcResult<GuidedListeningSession>>
+  generateListeningDiagnostic: (
+    payload: GenerateListeningDiagnosticRequest
+  ) => Promise<IpcResult<ListeningDiagnosticSet>>
   generateCustomTrack: (
     payload: GenerateCustomTrackRequest
   ) => Promise<IpcResult<LearningTrackProgress>>
@@ -659,6 +724,13 @@ export interface EnglishChecksApi {
   exportPhrasebookAnki: (
     payload?: ExportPhrasebookAnkiRequest
   ) => Promise<IpcResult<ExportPhrasebookAnkiResult>>
+  reviewPhrasebookAudio: (
+    payload: ReviewPhrasebookAudioRequest
+  ) => Promise<IpcResult<SavedPhrase>>
+  getListeningDiagnostics: () => Promise<IpcResult<ListeningDiagnosticRecord[]>>
+  saveListeningDiagnostic: (
+    payload: SaveListeningDiagnosticRequest
+  ) => Promise<IpcResult<ListeningDiagnosticRecord>>
   exportDatabaseBackup: (
     payload: ExportBackupRequest
   ) => Promise<IpcResult<BackupActionResult>>

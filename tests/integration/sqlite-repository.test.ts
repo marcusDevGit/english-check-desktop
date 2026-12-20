@@ -17,13 +17,16 @@ import {
   completeLessonActivity,
   deleteSavedPhrase,
   getLearningTracksProgress,
+  getListeningDiagnostics,
   getPhonemeErrors,
   getPracticeItems,
   getSavedPhrases,
   getStudyStats,
   getTrackLessons,
   resolvePhonemeError,
+  reviewPhrasebookAudio,
   saveCustomPracticePhrase,
+  saveListeningDiagnostic,
   savePhrasebookItem,
   saveStudySession,
   updatePracticeReview,
@@ -358,5 +361,101 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     assert.deepEqual(deleteSavedPhrase({ id: first.item.id }), { deleted: true })
     assert.equal(getSavedPhrases().length, 0)
     assert.deepEqual(deleteSavedPhrase({ id: first.item.id }), { deleted: false })
+  })
+
+  it('persists and lists listening diagnostics in descending chronological order and logs a study session', () => {
+    const first = saveListeningDiagnostic({
+      setId: 'daily-work-core',
+      level: 'A2-B1',
+      recognitionScore: 75,
+      segmentationScore: 50,
+      comprehensionScore: 50,
+      speedScore: 45,
+      overallScore: 55,
+      primaryBottleneck: 'speed',
+      speedOutcome: 'speed_bottleneck',
+      durationSeconds: 180
+    })
+
+    const second = saveListeningDiagnostic({
+      setId: 'meetings-connected-speech',
+      level: 'B1-B2',
+      recognitionScore: 90,
+      segmentationScore: 85,
+      comprehensionScore: 100,
+      speedScore: 100,
+      overallScore: 94,
+      primaryBottleneck: 'balanced',
+      speedOutcome: 'natural_ok',
+      durationSeconds: 210
+    })
+
+    const records = getListeningDiagnostics()
+    assert.equal(records.length, 2)
+    assert.equal(records[0]?.id, second.id)
+    assert.equal(records[0]?.primaryBottleneck, 'balanced')
+    assert.equal(records[1]?.id, first.id)
+    assert.equal(records[1]?.speedOutcome, 'speed_bottleneck')
+
+    const stats = getStudyStats()
+    assert.equal(stats.totalSessions, 2)
+  })
+
+  it('updates Phrasebook audio flashcard FSRS scheduling and recognition counters', () => {
+    const created = savePhrasebookItem({
+      phrase: 'got caught up',
+      meaningPt: 'acabei ficando enrolado',
+      tag: 'listening',
+      source: 'dictation'
+    })
+    assert.equal(created.item.fsrsState, 'new')
+    assert.equal(created.item.audioAttemptsCount, 0)
+    assert.equal(created.item.audioCorrectCount, 0)
+
+    const missed = reviewPhrasebookAudio({ id: created.item.id, rating: 1 })
+    assert.equal(missed.fsrsState, 'learning')
+    assert.equal(missed.audioAttemptsCount, 1)
+    assert.equal(missed.audioCorrectCount, 0)
+    assert.ok(missed.nextReviewAt)
+
+    const recognized = reviewPhrasebookAudio({ id: created.item.id, rating: 4 })
+    assert.equal(recognized.fsrsState, 'review')
+    assert.equal(recognized.audioAttemptsCount, 2)
+    assert.equal(recognized.audioCorrectCount, 1)
+    assert.ok(recognized.fsrsStability >= missed.fsrsStability)
+    assert.ok(recognized.fsrsDifficulty < missed.fsrsDifficulty)
+    assert.ok(Date.parse(recognized.nextReviewAt!) > Date.parse(missed.nextReviewAt!))
+  })
+
+  it('seeds Listening Foundations (A1) track and persists listening_comprehension attempts', () => {
+    const tracks = getLearningTracksProgress()
+    const a1Track = tracks.find((track) => track.slug === 'listening-foundations-a1')
+    assert.ok(a1Track, 'A1 Foundations track must be seeded')
+    assert.equal(a1Track.level, 'A1')
+    assert.equal(a1Track.totalLessons, 3)
+    assert.equal(a1Track.totalItems, 8)
+
+    const lessons = getTrackLessons({ trackId: a1Track.id })
+    assert.equal(lessons.length, 3)
+
+    const compActivity = lessons[0]?.activities.find(
+      (activity) => activity.activityType === 'listening_comprehension'
+    )
+    assert.ok(compActivity, 'A1 lesson should include a listening_comprehension activity')
+
+    const completed = completeLessonActivity({
+      activityId: compActivity.id,
+      score: 100,
+      attempt: {
+        type: 'listening_comprehension',
+        selectedIndices: [0, 0],
+        correctCount: 2,
+        totalQuestions: 2
+      }
+    })
+    assert.equal(completed.activity.completed, true)
+    assert.equal(completed.activity.score, 100)
+    assert.equal(completed.activity.attempts.length, 1)
+    assert.equal(completed.activity.attempts[0]?.activityType, 'listening_comprehension')
   })
 })

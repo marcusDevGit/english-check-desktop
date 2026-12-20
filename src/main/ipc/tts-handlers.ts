@@ -15,7 +15,7 @@ export function registerTtsHandlers(): void {
   registerValidatedHandler(
     IPC_CHANNELS.TTS_GET_OFFLINE_AUDIO,
     GetOfflineAudioRequestSchema,
-    (input) => getOrSynthesizeNeuralSpeech(input.text, input.accent)
+    (input) => getOrSynthesizeNeuralSpeech(input.text, input.accent, input.voiceVariant)
   )
 
   registerValidatedHandler(

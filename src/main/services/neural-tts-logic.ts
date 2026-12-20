@@ -1,5 +1,8 @@
 import type { Accent, OfflineAudioClip } from '../../shared/ipc-contracts.ts'
-import { normalizeSeedAudioText } from '../../shared/seed-audio.ts'
+import {
+  normalizeSeedAudioText,
+  type VoiceVariant
+} from '../../shared/seed-audio.ts'
 import {
   readCachedDynamicAudioClip,
   writeCachedDynamicAudioClip
@@ -14,6 +17,7 @@ export interface SpeechResolverDeps {
     apiKey: string
     text: string
     accent: Accent
+    voiceVariant: VoiceVariant
   }) => Promise<{ wavBytes: Uint8Array; voiceLabel: string }>
   maxCachedClips?: number
 }
@@ -26,23 +30,26 @@ export function createSpeechResolver(deps: SpeechResolverDeps) {
 
   return async function resolveSpeechClip(
     rawText: string,
-    accent: Accent
+    accent: Accent,
+    voiceVariant: VoiceVariant = 'default'
   ): Promise<OfflineAudioClip | null> {
     const text = normalizeSeedAudioText(rawText)
     if (!text) return null
 
-    const seedClip = deps.getSeedClip(text, accent)
-    if (seedClip) {
-      return seedClip
+    if (voiceVariant === 'default') {
+      const seedClip = deps.getSeedClip(text, accent)
+      if (seedClip) {
+        return seedClip
+      }
     }
 
     const cacheDir = deps.getCacheDir()
-    const cachedClip = readCachedDynamicAudioClip(cacheDir, text, accent)
+    const cachedClip = readCachedDynamicAudioClip(cacheDir, text, accent, voiceVariant)
     if (cachedClip) {
       return cachedClip
     }
 
-    const requestKey = buildSeedAudioKey(text, accent)
+    const requestKey = buildSeedAudioKey(text, accent, voiceVariant)
     const activePromise = inFlight.get(requestKey)
     if (activePromise) {
       return activePromise
@@ -55,14 +62,20 @@ export function createSpeechResolver(deps: SpeechResolverDeps) {
           return null
         }
 
-        const { wavBytes } = await deps.synthesize({ apiKey, text, accent })
+        const { wavBytes } = await deps.synthesize({
+          apiKey,
+          text,
+          accent,
+          voiceVariant
+        })
         return (
           writeCachedDynamicAudioClip(
             cacheDir,
             text,
             accent,
             wavBytes,
-            deps.maxCachedClips
+            deps.maxCachedClips,
+            voiceVariant
           ) ?? null
         )
       } catch {

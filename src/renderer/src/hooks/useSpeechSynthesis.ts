@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Accent, AppLanguage } from '../../../shared/ipc-contracts'
+import type { Accent, AppLanguage, VoiceVariant } from '../../../shared/ipc-contracts'
 import { getTranslations } from '../i18n/translations'
 import { SHADOWING_LOOP_GAP_MS } from '../utils/audio-playback-sequence'
 
@@ -7,6 +7,7 @@ export type SpeechPlaybackSource = 'offline-neural' | 'speech-synthesis'
 
 export interface SpeakOptions {
   loop?: boolean
+  voiceVariant?: VoiceVariant
   onEnded?: () => void
   onError?: () => void
 }
@@ -52,6 +53,8 @@ export function useSpeechSynthesis(
   const audioElementRef = useRef<HTMLAudioElement | null>(null)
   const objectUrlRef = useRef<string | null>(null)
   const loopTimerRef = useRef<number | null>(null)
+  const sapiStartTimerRef = useRef<number | null>(null)
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
   const requestSeqRef = useRef(0)
 
   const clearLoopTimer = useCallback(() => {
@@ -61,8 +64,17 @@ export function useSpeechSynthesis(
     }
   }, [])
 
+  const clearSapiStartTimer = useCallback(() => {
+    if (sapiStartTimerRef.current !== null) {
+      window.clearTimeout(sapiStartTimerRef.current)
+      sapiStartTimerRef.current = null
+    }
+  }, [])
+
   const cleanupOfflineAudio = useCallback(() => {
     clearLoopTimer()
+    clearSapiStartTimer()
+    activeUtteranceRef.current = null
     if (audioElementRef.current) {
       audioElementRef.current.onended = null
       audioElementRef.current.onerror = null
@@ -74,7 +86,7 @@ export function useSpeechSynthesis(
       URL.revokeObjectURL(objectUrlRef.current)
       objectUrlRef.current = null
     }
-  }, [clearLoopTimer])
+  }, [clearLoopTimer, clearSapiStartTimer])
 
   useEffect(() => {
     setOfflineVoiceLabel(null)
@@ -143,16 +155,25 @@ export function useSpeechSynthesis(
       setAudioSource('speech-synthesis')
       setOfflineVoiceLabel(null)
       setIsLoadingAudio(false)
-      window.speechSynthesis.cancel()
+      clearSapiStartTimer()
+
+      const synth = window.speechSynthesis
+      const needsCancel = synth.speaking || synth.pending
+      if (needsCancel) {
+        synth.cancel()
+      }
 
       const utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = targetAccent === 'UK' ? 'en-GB' : 'en-US'
       utterance.rate = rate
 
-      const voice = findBestVoice(voices, targetAccent)
+      const availableVoices = voices.length > 0 ? voices : synth.getVoices()
+      const voice = findBestVoice(availableVoices, targetAccent)
       if (voice) {
         utterance.voice = voice
       }
+
+      activeUtteranceRef.current = utterance
 
       utterance.onstart = () => {
         if (requestSeqRef.current === seq) {
@@ -160,6 +181,9 @@ export function useSpeechSynthesis(
         }
       }
       utterance.onend = () => {
+        if (activeUtteranceRef.current === utterance) {
+          activeUtteranceRef.current = null
+        }
         if (requestSeqRef.current !== seq) return
         if (options?.loop) {
           loopTimerRef.current = window.setTimeout(() => {
@@ -174,15 +198,34 @@ export function useSpeechSynthesis(
         options?.onEnded?.()
       }
       utterance.onerror = () => {
+        if (activeUtteranceRef.current === utterance) {
+          activeUtteranceRef.current = null
+        }
         if (requestSeqRef.current === seq) {
           setIsSpeaking(false)
           options?.onError?.()
         }
       }
 
-      window.speechSynthesis.speak(utterance)
+      const startUtterance = (): void => {
+        if (requestSeqRef.current !== seq) return
+        if (synth.paused) {
+          synth.resume()
+        }
+        synth.speak(utterance)
+      }
+
+      if (needsCancel) {
+        // Delay one short tick after cancel() to avoid Chromium/Windows SAPI dropping the new utterance silently.
+        sapiStartTimerRef.current = window.setTimeout(() => {
+          sapiStartTimerRef.current = null
+          startUtterance()
+        }, 40)
+      } else {
+        startUtterance()
+      }
     },
-    [voices]
+    [clearSapiStartTimer, voices]
   )
 
   const speak = useCallback(
@@ -199,7 +242,11 @@ export function useSpeechSynthesis(
       requestSeqRef.current = seq
 
       cleanupOfflineAudio()
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      if (
+        typeof window !== 'undefined' &&
+        'speechSynthesis' in window &&
+        (window.speechSynthesis.speaking || window.speechSynthesis.pending)
+      ) {
         window.speechSynthesis.cancel()
       }
       setOfflineVoiceLabel(null)
@@ -214,7 +261,11 @@ export function useSpeechSynthesis(
       setIsLoadingAudio(true)
 
       void api
-        .getOfflineAudio({ text: normalized, accent: targetAccent })
+        .getOfflineAudio({
+          text: normalized,
+          accent: targetAccent,
+          voiceVariant: options?.voiceVariant
+        })
         .then((res) => {
           if (requestSeqRef.current !== seq) return
           setIsLoadingAudio(false)

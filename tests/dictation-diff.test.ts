@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   evaluateDictation,
+  extractSaveableMissedWords,
   normalizeDictationToken
 } from '../src/renderer/src/utils/dictation-diff.ts'
 
@@ -44,5 +45,12 @@ describe('Dictation LCS Diff & Scoring', () => {
     assert.ok(result.tokens.some((t) => t.kind === 'extra' && t.actual === 'evening'))
     assert.ok(result.missingWords.includes('schedule'))
     assert.ok(result.wrongWords.includes('evening'))
+  })
+
+  it('extracts deduplicated, punctuation-free missed words for Phrasebook quick-save', () => {
+    const words = extractSaveableMissedWords({
+      missingWords: ['“Schedule,”', 'schedule!', 'a', 'thought.', "I've", "i’ve"]
+    })
+    assert.deepEqual(words, ['Schedule', 'thought', "I've"])
   })
 })

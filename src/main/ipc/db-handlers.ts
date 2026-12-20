@@ -8,7 +8,9 @@ import {
   GetTrackLessonsRequestSchema,
   IPC_CHANNELS,
   ResolvePhonemeErrorRequestSchema,
+  ReviewPhrasebookAudioRequestSchema,
   SaveCustomPhraseRequestSchema,
+  SaveListeningDiagnosticRequestSchema,
   SavePhrasebookItemRequestSchema,
   SaveSessionRequestSchema,
   UpdatePracticeReviewRequestSchema
@@ -21,13 +23,16 @@ import {
   completeLessonActivity,
   deleteSavedPhrase,
   getLearningTracksProgress,
+  getListeningDiagnostics,
   getPhonemeErrors,
   getPracticeItems,
   getSavedPhrases,
   getStudyStats,
   getTrackLessons,
   resolvePhonemeError,
+  reviewPhrasebookAudio,
   saveCustomPracticePhrase,
+  saveListeningDiagnostic,
   savePhrasebookItem,
   saveStudySession,
   updatePracticeReview
@@ -148,6 +153,22 @@ export function registerDbHandlers(): void {
         exportedCount: filtered.length
       }
     }
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_REVIEW_PHRASEBOOK_AUDIO,
+    ReviewPhrasebookAudioRequestSchema,
+    (input) => reviewPhrasebookAudio(input)
+  )
+
+  registerValidatedHandler(IPC_CHANNELS.DB_GET_LISTENING_DIAGNOSTICS, null, () =>
+    getListeningDiagnostics()
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DB_SAVE_LISTENING_DIAGNOSTIC,
+    SaveListeningDiagnosticRequestSchema,
+    (input) => saveListeningDiagnostic(input)
   )
 
   registerValidatedHandler(

@@ -1,47 +1,45 @@
-# English Checks Desktop (`v1.7.0`)
+# English Checks Desktop (`v2.0.0`)
 
-Estúdio pessoal desktop (Windows) para treino de **pronúncia**, **listening**, **escrita**, **vocabulário** e **conversação por voz em inglês (General US)**, com avaliação por IA focada em falantes de **Português Brasileiro (`pt-BR`)**, repetição espaçada **FSRS-4.5**, Pomodoro integrado à bandeja do Windows, currículo estruturado offline CEFR (`A2`–`C1`), suíte de testes automatizados e instalador Windows NSIS (`.exe`) com auto-update via GitHub Releases.
+Estúdio pessoal desktop (Windows) para aquisição ativa de inglês em **General US** — unindo **Listening Comprehension Studio**, **pronúncia IPA por áudio**, **escrita**, **revisão auditiva com FSRS-4.5**, **trilhas estruturadas CEFR (`A1`–`C1`)** e **conversação por voz com escuta ativa**, pensado para falantes de **Português Brasileiro (`pt-BR`)**, com banco **100% local (SQLite + Drizzle ORM)**, Pomodoro na bandeja do Windows e instalador Windows NSIS (`.exe`) com auto-update via GitHub Releases.
 
 ---
 
-## Principais Recursos (`v1.7.0`)
+## Principais Recursos (`v2.0.0` — Listening Comprehension Studio)
 
-- **Laboratório de Pronúncia & Listening (4 Modos — General US):**
+- **Escuta Guiada & Diagnóstico de Escuta (`Listening` — General US):**
+  - **Guided Listening (Escuta Guiada):** tela dividida (*Ouvir Diálogo* à esquerda + *Aplicar* à direita) com diálogos multi-voz US (`Kore` / `Puck`), 5 etapas progressivas (**Contexto**, **Ideia Principal**, **Detalhes**, **Segmentação em Chunks** com prefetch controlado e **Transcrição** com *connected speech*), sincronização visual expressão ↔ fala e gerador sob demanda por tema (`A1`–`C1`) via Gemini.
+  - **Listening Diagnostic (Diagnóstico de 4 Dimensões):** avalia separadamente **Reconhecimento Auditivo** (*tap-the-words* sem digitar), **Segmentação (Chunks)**, **Compreensão** e **Velocidade Natural (`1.0x → 0.75x`)**, com **4 baterias curadas offline** (`A2–B1` e `B1–B2`), gerador de baterias inéditas com IA, prefetch sequencial dos 4 áudios e histórico comparativo no SQLite (`listening_diagnostics`) com deltas de evolução e identificação do principal gargalo.
+- **Laboratório de Pronúncia & Ditado (4 Modos — General US):**
+  - **Toolbar em 2 linhas (`LabToolbar`):** modos e controles de áudio na linha superior; seletor de trilha, filtro adaptativo de categorias (dropdown compacto quando há >6 categorias; chips com quebra de linha nas trilhas específicas) e navegação na linha inferior.
   - **Drills:** prática guiada por trilha e categoria nos formatos **Pronúncia**, **Pares Mínimos**, **Shadowing** (texto oculto) e **Active Recall (`PT-BR → EN`)**.
   - **Modo Frase:** entrada livre de qualquer frase em inglês com geração de IPA General US, tradução `pt-BR`, dica articulatória e envio ao Deck FSRS.
-  - **Modo Palavra:** estudo de vocabulário isolado com IPA General US, divisão silábica com sílaba tônica (`SCHED-ule`), classe gramatical, significado, frase de exemplo em contexto, áudio independente (palavra e exemplo) e seletor de alvo de gravação.
-  - **Modo Ditado (`Listening Blind Drill`):** ouça às cegas em `1.0x` ou `0.8x`, transcreva e receba diff visual palavra por palavra (alinhamento LCS local, instantâneo e offline), atualização automática no FSRS e explicação opcional de *connected speech* com IA.
+  - **Modo Palavra:** vocabulário isolado com IPA General US, divisão silábica com sílaba tônica (`SCHED-ule`), classe gramatical, significado, exemplo em contexto e áudio independente.
+  - **Modo Ditado (`Listening Blind Drill`):** ouça às cegas em **`1.0x / 0.85x / 0.75x`**, transcreva com diff LCS local instantâneo, classifique o motivo da dificuldade em **4 causas** (*Palavra desconhecida*, *Reconhecimento auditivo*, *Segmentação* ou *Interpretação*), receba explicação contextual de *connected speech* com IA, prefetch automático das palavras erradas e atalho de 1 clique para salvar no Phrasebook.
   - **Experiência de Áudio & Microfone:**
-    - Pipeline de TTS em camadas: **áudio neural offline pré-gerado (`seed-audio`) → cache LRU local (`userData/tts-cache`, limite 150 clipes) → Gemini TTS sob demanda → fallback Windows SAPI**.
-    - Comparação sequencial (**Nativo → Minha Voz**), **Loop de Shadowing**, seletor de velocidade (`1.0x`/`0.8x`) e **áudio por clique** em cada palavra da Análise Palavra por Palavra.
+    - Pipeline de TTS em 4 camadas: **áudio neural offline (`seed-audio`) → cache LRU local (`userData/tts-cache`, limite `300` clipes) → Gemini TTS sob demanda → fallback Windows SAPI**.
+    - Comparação sequencial (**Nativo → Minha Voz**), **Loop de Shadowing**, seletor de velocidade (`1.0x / 0.85x / 0.75x`) e **áudio por clique** em cada palavra da Análise Palavra por Palavra.
     - Captura via Web Audio API / `MediaRecorder` (sem `Web Speech API`) com waveform em tempo real, **VU Meter sob demanda (`Testar Mic`)**, alerta de áudio mudo/baixo/curto e proteção de teto (`60s` / `10 MiB`).
     - Atalhos: `Espaço` (gravar/parar), `R` (refazer), `Ctrl+R` (aleatório), `Enter` (próxima frase).
-- **Simulador de Conversação & Entrevistas por Voz (`Roleplay Livre`):**
+- **Simulador de Conversação & Entrevistas (`Roleplay Livre` — General US):**
   - Catálogo com **5 cenários prontos** (*Daily Standup*, *Pull Request Review*, *Entrevista Técnica STAR*, *Negociação de Prazo & Escopo*, *Check-in de Viagem & Hotel*) + **criador de cenário personalizado**.
-  - Conversa multi-turno por voz ou texto com toggle **Auto-falar US** e objetivos verificáveis.
-  - Relatório final com score geral, resumo em `pt-BR`, expressões naturais salváveis no Phrasebook com 1 clique, destaques de gramática e registro automático de fonemas críticos em `phoneme_errors`.
-- **Phrasebook Pessoal:**
-  - Coleção pesquisável de expressões úteis em SQLite (`saved_phrases`, deduplicação *case-insensitive*) com filtros por tags legíveis (*Trabalho & Tech*, *Reuniões*, *Phrasal Verbs*, *Viagens*, *Vocabulário*, *Geral*).
-  - Atalhos **"Salvar"** direto no **Writing Check**, nos **Cheat Sheets** das trilhas e no relatório do **Roleplay**.
-  - Playback **Ouvir US**, atalho **Praticar no Lab** (abrindo no Modo Palavra ou Modo Frase) e **exportação CSV compatível com Anki** (UTF-8 com BOM).
-- **Rich Curriculum Engine (Trilhas `A2`–`C1`):**
-  - Pipeline *build-time* (`npm run generate:tracks`) validado por Zod gerando `curriculum-seed.json` 100% offline.
-  - Modelo SQLite em 3 níveis (`learning_tracks` → `lessons` → `lesson_activities`) + histórico de tentativas (`lesson_activity_attempts`), **Pre-Lesson Cheat Sheet**, **Starter Chips** e player em 5 etapas (**Shadowing**, **Listening Repeat**, **Open Q&A**, **Micro-Writing** e **Roleplay**).
-  - **"+ Criar Trilha de um Conteúdo Meu":** transforma artigos técnicos, anotações ou transcrições em trilhas offline via Gemini.
+  - **Modo Escuta Ativa (opcional):** oculta a fala do interlocutor até você responder ou clicar em **Revelar legenda**, oferece controle de velocidade (`1.0x / 0.85x / 0.75x`) e **checkpoint rápido de compreensão** (offline no Turno 0 dos presets e gerado na mesma chamada de turno do Gemini com embaralhamento determinístico das alternativas).
+  - **Relatório Final com 5 Indicadores Independentes (`0–100`):** avalia separadamente **Listening**, **Speaking**, **Grammar**, **Vocabulary** e **Fluency** (com telemetria real de independência de legenda e acertos nos checkpoints), destacando automaticamente o **Foco prioritário**, expressões salváveis no Phrasebook, correções gramaticais e fonemas críticos em `phoneme_errors`.
+- **Phrasebook Pessoal & Audio Flashcards (FSRS-4.5):**
+  - Coleção pesquisável de expressões em SQLite (`saved_phrases`, deduplicação *case-insensitive*) com tags legíveis (*Trabalho & Tech*, *Reuniões*, *Phrasal Verbs*, *Viagens*, *Vocabulário*, *Listening*, *Geral*), salvamento direto no **Writing Check**, **Cheat Sheets**, **Ditado**, **Escuta Guiada** e **Roleplay**, e **exportação CSV compatível com Anki** (UTF-8 com BOM).
+  - **Audio Flashcards (`Revisar por Áudio`):** frente somente com áudio em General US (`1.0x / 0.85x / 0.75x`, auto-play, prefetch dos próximos 3 cartões e atalhos `Espaço` / `Enter` / `1–4`), verso com texto/IPA/tradução e agendamento FSRS-4.5 dedicado por reconhecimento auditivo.
+- **Rich Curriculum Engine (Trilhas `A1`–`C1`):**
+  - Inclui a trilha offline **Listening Foundations (`A1`)** com 3 lições completas + 8 Quick Drills `A1` e o tipo de atividade independente **`listening_comprehension`** (compreensão auditiva determinística separada de pronúncia).
+  - Modelo SQLite em 3 níveis (`learning_tracks` → `lessons` → `lesson_activities`) + histórico de tentativas (`lesson_activity_attempts`), **Pre-Lesson Cheat Sheet**, **Starter Chips** e player em 5 etapas.
+  - **"+ Criar Trilha de um Conteúdo Meu":** transforma artigos técnicos, anotações ou transcrições em trilhas offline (`A1`–`C1`) via Gemini.
 - **Revisão de Escrita (`Writing Check`):**
-  - Avaliação por contexto (*Trabalho / Tech*, *E-mail*, *Conversa*, *Acadêmico*) com nota de naturalidade, versão corrigida, alternativas naturais, explicações de calques do português (`Ctrl+Enter`) e salvamento no Phrasebook.
+  - Avaliação por contexto (*Trabalho / Tech*, *E-mail*, *Conversa*, *Acadêmico*) com nota de naturalidade, versão corrigida, alternativas naturais, explicações de interferências do português (`Ctrl+Enter`) e salvamento no Phrasebook.
 - **Deck FSRS-4.5, Erros Recorrentes & Progresso Longitudinal:**
-  - Algoritmo **FSRS-4.5** (`new | learning | review | relearning`, estabilidade, dificuldade, retenção-alvo `90%`) com ordenação automática por prioridade de revisão e gerador de treinos personalizados com IA.
-  - Painel **Erros Recorrentes de Pronúncia** deduplicado por palavra com ações **Ouvir US**, **Praticar** e **Resolver**.
-  - Gráficos longitudinais de evolução (`14`/`30` dias), progresso por categoria fonética e histórico de sessões.
-- **Pomodoro Avançado & Windows System Tray:**
-  - Timer centralizado no Main Process baseado em **`deadline` absoluto (`Date.now()`)** (preciso mesmo após suspensão do Windows), com foco, pausa curta, pausa longa, ciclos e meta diária configuráveis.
-  - Ícone na bandeja do Windows com tooltip ao vivo e menu de contexto; fechar a janela oculta para a bandeja mantendo `Ctrl+Shift+E` ativo.
-- **Quick Check Overlay (`Ctrl+Shift+E`):**
-  - Janela flutuante compacta (`560x340`, `alwaysOnTop`) para checagem rápida de pronúncia ou gramática de qualquer tela do Windows, com seleção livre e botão **Copiar** nos resultados (`Esc` limpa a gravação e oculta).
-- **Configurações, Backup & Auto-Update:**
-  - Bilíngue (`PT-BR` / `EN`), seletor de modelo Gemini + fallback automático de cota, gestão do cache TTS e verificação de atualizações via GitHub Releases (`electron-updater`).
-  - **Backup & Restauração SQLite:** exportação e restauração em `.db` (via SQLite Online Backup API com staging WAL, `quick_check`, `foreign_key_check` e rollback automático) e `.json` versionado.
+  - Algoritmo **FSRS-4.5** (`new | learning | review | relearning`, retenção-alvo `90%`) com ordenação automática por prioridade e gerador de treinos com IA.
+  - Painel **Erros Recorrentes de Pronúncia** deduplicado por palavra com **Ouvir US**, **Praticar** e **Resolver**, além de gráficos longitudinais (`14`/`30` dias).
+- **Pomodoro Avançado, Quick Check Overlay (`Ctrl+Shift+E`) & Backup:**
+  - Timer centralizado no Main Process baseado em **`deadline` absoluto (`Date.now()`)**, sincronizado com o Windows System Tray.
+  - Janela flutuante `Quick Check Overlay` (`560x340`, `alwaysOnTop`) para checagem rápida de pronúncia ou gramática com botão **Copiar**.
+  - Bilíngue (`PT-BR` / `EN`), seletor de modelo Gemini + fallback automático de cota (`429`), backup/restauração SQLite (`.db` online com validação WAL/`quick_check`/`foreign_key_check` e `.json` versionado) e auto-update via GitHub Releases (`electron-updater`).
 
 ---
 
@@ -52,7 +50,7 @@ src/
 ├── main/        # Main Process (Electron, SQLite/Drizzle + migrations, @google/genai, safeStorage, TTS cache, Pomodoro, Tray, Updater)
 ├── preload/     # Ponte segura (contextBridge -> window.englishChecks) com sandbox: true
 ├── renderer/    # Interface React 19 + TypeScript + Tailwind CSS v4 + Lucide Icons
-└── shared/      # Canais IPC e contratos Zod (Single Source of Truth)
+└── shared/      # Canais IPC, helpers puros e contratos Zod (Single Source of Truth)
 ```
 
 - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
@@ -81,8 +79,8 @@ npm run dev
 
 - `npm run dev` — inicia `electron-vite` em modo desenvolvimento.
 - `npm run typecheck` — executa `tsc --noEmit` separado para Node (`tsconfig.node.json`) e Web (`tsconfig.web.json`).
-- `npm test` — executa os testes unitários e de contrato (`node --test tests/*.test.ts` — `59` testes em `14` suítes).
-- `npm run test:integration` — executa os testes de integração SQLite/Drizzle (`tsx --test tests/integration/*.test.ts` — `10` testes em `1` suíte).
+- `npm test` — executa os testes unitários e de contrato (`node --test tests/*.test.ts` — `80` testes em `18` suítes).
+- `npm run test:integration` — executa os testes de integração SQLite/Drizzle (`tsx --test tests/integration/*.test.ts` — `13` testes em `1` suíte).
 - `npm run test:smoke:e2e` — executa smoke E2E no binário Windows empacotado via `scripts/smoke-e2e.ps1` (`agent-desktop`).
 - `npm run generate:tracks` — regenera `curriculum-seed.json` via Gemini (`scripts/generate-tracks.ts`).
 - `npm run generate:seed-audio` — sintetiza clipes WAV offline do currículo (`scripts/generate-seed-audio.ts`).

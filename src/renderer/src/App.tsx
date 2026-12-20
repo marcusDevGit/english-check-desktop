@@ -8,6 +8,7 @@ import { SidebarRail, type StudioView } from './components/layout/SidebarRail'
 import { TitleBar } from './components/layout/TitleBar'
 import { PomodoroModal } from './components/pomodoro/PomodoroModal'
 import { SettingsModal } from './components/settings/SettingsModal'
+import { GuidedListeningView } from './views/GuidedListeningView'
 import { PhrasebookView } from './views/PhrasebookView'
 import { ProgressStatsView } from './views/ProgressStatsView'
 import { PronunciationLabView } from './views/PronunciationLabView'
@@ -221,6 +222,14 @@ export default function App() {
             />
           )}
 
+          {activeView === 'guided-listening' && (
+            <GuidedListeningView
+              language={language}
+              onSessionRecorded={refreshStreak}
+              onOpenPronunciationLab={() => setActiveView('pronunciation-lab')}
+            />
+          )}
+
           {activeView === 'tracks' && (
             <TracksView
               language={language}
@@ -255,6 +264,7 @@ export default function App() {
             <PhrasebookView
               language={language}
               onPracticePhrase={handlePracticeWordFromDeck}
+              onSessionRecorded={refreshStreak}
             />
           )}
 

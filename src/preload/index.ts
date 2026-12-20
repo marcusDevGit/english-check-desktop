@@ -26,6 +26,12 @@ const englishChecksApi: EnglishChecksApi = {
   summarizeRoleplay: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_SUMMARIZE_ROLEPLAY, payload),
 
+  generateGuidedListening: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_GUIDED_LISTENING, payload),
+
+  generateListeningDiagnostic: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_LISTENING_DIAGNOSTIC, payload),
+
   generateCustomTrack: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_CUSTOM_TRACK, payload),
 
@@ -80,6 +86,15 @@ const englishChecksApi: EnglishChecksApi = {
 
   exportPhrasebookAnki: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_EXPORT_PHRASEBOOK_ANKI, payload ?? {}),
+
+  reviewPhrasebookAudio: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_REVIEW_PHRASEBOOK_AUDIO, payload),
+
+  getListeningDiagnostics: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_GET_LISTENING_DIAGNOSTICS),
+
+  saveListeningDiagnostic: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_SAVE_LISTENING_DIAGNOSTIC, payload),
 
   exportDatabaseBackup: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_EXPORT_BACKUP, payload),

@@ -13,6 +13,8 @@ import {
   ExportBackupRequestSchema,
   GeminiModelInfoSchema,
   GenerateCustomTrackRequestSchema,
+  GenerateGuidedListeningRequestSchema,
+  GenerateListeningDiagnosticRequestSchema,
   GetOfflineAudioRequestSchema,
   HasSeedAudioRequestSchema,
   LessonActivityRecordSchema,
@@ -24,10 +26,12 @@ import {
   PrepareWordRequestSchema,
   PrepareWordResponseSchema,
   ResolvePhonemeErrorRequestSchema,
+  ReviewPhrasebookAudioRequestSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
   SaveCustomPhraseRequestSchema,
+  SaveListeningDiagnosticRequestSchema,
   SavePhrasebookItemRequestSchema,
   SettingsStatusSchema,
   SummarizeRoleplayRequestSchema,
@@ -568,6 +572,13 @@ describe('IPC Zod Contracts', () => {
       SummarizeRoleplayResponseSchema.safeParse({
         overallScore: 88,
         summaryPt: 'Boa clareza ao explicar a entrega e os próximos passos.',
+        skills: {
+          listening: { score: 85, notePt: 'Entendeu bem a pergunta da daily.' },
+          speaking: { score: 88, notePt: 'Resposta objetiva e clara.' },
+          grammar: { score: 86, notePt: 'Estrutura verbal correta.' },
+          vocabulary: { score: 90, notePt: 'Vocabulário técnico adequado.' },
+          fluency: { score: 89, notePt: 'Fluxo natural de atualização.' }
+        },
         naturalExpressions: [
           {
             phrase: 'I wrapped up the feature yesterday',
@@ -582,6 +593,141 @@ describe('IPC Zod Contracts', () => {
             userIssue: 'Evite vogal extra antes de sc-.'
           }
         ]
+      }).success,
+      true
+    )
+  })
+
+  it('validates GenerateGuidedListeningRequestSchema and optional voiceVariant in TTS requests', () => {
+    const parsed = GenerateGuidedListeningRequestSchema.parse({
+      topic: 'Sprint planning call'
+    })
+    assert.equal(parsed.level, 'B1')
+    assert.equal(
+      GenerateGuidedListeningRequestSchema.safeParse({ topic: 'hi' }).success,
+      false
+    )
+
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: 'Hello there',
+        accent: 'US',
+        voiceVariant: 'alt'
+      }).success,
+      true
+    )
+    assert.equal(
+      GetOfflineAudioRequestSchema.safeParse({
+        text: 'Hello there',
+        accent: 'US',
+        voiceVariant: 'invalid'
+      }).success,
+      false
+    )
+  })
+
+  it('validates SaveListeningDiagnosticRequestSchema bounds and bottleneck enums', () => {
+    assert.equal(
+      SaveListeningDiagnosticRequestSchema.safeParse({
+        setId: 'daily-work-core',
+        level: 'A2-B1',
+        recognitionScore: 75,
+        segmentationScore: 50,
+        comprehensionScore: 100,
+        speedScore: 45,
+        overallScore: 68,
+        primaryBottleneck: 'speed',
+        speedOutcome: 'speed_bottleneck',
+        durationSeconds: 190
+      }).success,
+      true
+    )
+
+    assert.equal(
+      SaveListeningDiagnosticRequestSchema.safeParse({
+        setId: 'daily-work-core',
+        level: 'A2-B1',
+        recognitionScore: 120,
+        segmentationScore: 50,
+        comprehensionScore: 100,
+        speedScore: 45,
+        overallScore: 68,
+        primaryBottleneck: 'speed',
+        speedOutcome: 'speed_bottleneck'
+      }).success,
+      false
+    )
+
+    const genDefaults = GenerateListeningDiagnosticRequestSchema.parse({})
+    assert.equal(genDefaults.level, 'A2-B1')
+    assert.equal(
+      GenerateListeningDiagnosticRequestSchema.safeParse({
+        topic: 'Tech interview',
+        level: 'B1-B2'
+      }).success,
+      true
+    )
+    assert.equal(
+      GenerateListeningDiagnosticRequestSchema.safeParse({
+        level: 'C2'
+      }).success,
+      false
+    )
+  })
+
+  it('validates ExplainDictationRequestSchema optional errorCause and dictation Phrasebook source', () => {
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: 'Grab this quick cup of coffee.',
+        userTranscript: 'Graps this cup of coffee',
+        missingWords: ['Grab', 'quick'],
+        wrongWords: ['Graps'],
+        errorCause: 'segmentation'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      ExplainDictationRequestSchema.safeParse({
+        expectedSentence: 'Grab this quick cup of coffee.',
+        userTranscript: 'Graps this cup of coffee',
+        errorCause: 'invalid_cause'
+      }).success,
+      false
+    )
+
+    assert.equal(
+      SavePhrasebookItemRequestSchema.safeParse({
+        phrase: 'caught up',
+        tag: 'listening',
+        source: 'dictation'
+      }).success,
+      true
+    )
+
+    assert.equal(
+      ReviewPhrasebookAudioRequestSchema.safeParse({ id: 4, rating: 3 }).success,
+      true
+    )
+    assert.equal(
+      ReviewPhrasebookAudioRequestSchema.safeParse({ id: 4, rating: 5 }).success,
+      false
+    )
+
+    assert.equal(
+      ActivityAttemptDataSchema.safeParse({
+        type: 'listening_comprehension',
+        selectedIndices: [0, 1],
+        correctCount: 2,
+        totalQuestions: 2
+      }).success,
+      true
+    )
+
+    assert.equal(
+      GenerateGuidedListeningRequestSchema.safeParse({
+        topic: 'Buying coffee',
+        level: 'A1'
       }).success,
       true
     )

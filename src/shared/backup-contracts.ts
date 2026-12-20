@@ -19,6 +19,7 @@ export type BackupActionResult = z.infer<typeof BackupActionResultSchema>
 const LessonActivityTypeValues = [
   'shadowing',
   'listening_repeat',
+  'listening_comprehension',
   'open_qa',
   'micro_writing',
   'roleplay'
@@ -45,7 +46,7 @@ export const DatabaseBackupPayloadSchema = z.object({
         titleEn: z.string(),
         descriptionPt: z.string(),
         descriptionEn: z.string(),
-        level: z.enum(['A2', 'B1', 'B2', 'C1']),
+        level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1']),
         category: z.string(),
         sourceType: z.enum(['seed', 'custom_text']),
         orderIndex: z.number().int()
@@ -133,8 +134,41 @@ export const DatabaseBackupPayloadSchema = z.object({
             'writing_check',
             'cheat_sheet',
             'phrase_mode',
-            'word_mode'
+            'word_mode',
+            'dictation'
           ]),
+          createdAt: z.string(),
+          audioAttemptsCount: z.number().int().nonnegative().default(0),
+          audioCorrectCount: z.number().int().nonnegative().default(0),
+          nextReviewAt: z.string().nullable().default(null),
+          fsrsState: z.enum(['new', 'learning', 'review', 'relearning']).default('new'),
+          fsrsStability: z.number().nonnegative().default(0),
+          fsrsDifficulty: z.number().nonnegative().default(0),
+          fsrsReps: z.number().int().nonnegative().default(0),
+          fsrsLapses: z.number().int().nonnegative().default(0),
+          lastReviewedAt: z.string().nullable().default(null)
+        })
+      )
+      .default([]),
+    listeningDiagnostics: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          setId: z.string(),
+          level: z.enum(['A2-B1', 'B1-B2']),
+          recognitionScore: z.number().int().min(0).max(100),
+          segmentationScore: z.number().int().min(0).max(100),
+          comprehensionScore: z.number().int().min(0).max(100),
+          speedScore: z.number().int().min(0).max(100),
+          overallScore: z.number().int().min(0).max(100),
+          primaryBottleneck: z.enum([
+            'recognition',
+            'segmentation',
+            'comprehension',
+            'speed',
+            'balanced'
+          ]),
+          speedOutcome: z.enum(['natural_ok', 'speed_bottleneck', 'missed_both']),
           createdAt: z.string()
         })
       )

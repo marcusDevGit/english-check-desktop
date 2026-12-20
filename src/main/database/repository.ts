@@ -13,12 +13,15 @@ import {
   type LearningTrackProgress,
   type LessonActivityRecord,
   type LessonSummary,
+  type ListeningDiagnosticRecord,
   type PhonemeCategoryStats,
   type PhonemeError,
   type PracticeItem,
   type ResolvePhonemeErrorRequest,
+  type ReviewPhrasebookAudioRequest,
   type SaveCustomPhraseRequest,
   type SaveCustomPhraseResponse,
+  type SaveListeningDiagnosticRequest,
   type SavePhrasebookItemRequest,
   type SavePhrasebookItemResponse,
   type SaveSessionRequest,
@@ -28,13 +31,14 @@ import {
   type TrackSourceType,
   type UpdatePracticeReviewRequest
 } from '../../shared/ipc-contracts'
-import { scheduleFsrsReview } from '../services/fsrs'
+import { scheduleFsrsByRating, scheduleFsrsReview } from '../services/fsrs'
 import { getDb } from './connection'
 import {
   learningTracks,
   lessonActivities,
   lessonActivityAttempts,
   lessons,
+  listeningDiagnostics,
   phonemeErrors,
   practiceItems,
   savedPhrases,
@@ -940,18 +944,29 @@ function normalizePhrasebookTag(raw: string): string {
   return cleaned || 'general'
 }
 
+const SAVED_PHRASE_PROJECTION = {
+  id: savedPhrases.id,
+  phrase: savedPhrases.phrase,
+  ipa: savedPhrases.ipa,
+  meaningPt: savedPhrases.meaningPt,
+  tag: savedPhrases.tag,
+  source: savedPhrases.source,
+  createdAt: savedPhrases.createdAt,
+  audioAttemptsCount: savedPhrases.audioAttemptsCount,
+  audioCorrectCount: savedPhrases.audioCorrectCount,
+  nextReviewAt: savedPhrases.nextReviewAt,
+  fsrsState: savedPhrases.fsrsState,
+  fsrsStability: savedPhrases.fsrsStability,
+  fsrsDifficulty: savedPhrases.fsrsDifficulty,
+  fsrsReps: savedPhrases.fsrsReps,
+  fsrsLapses: savedPhrases.fsrsLapses,
+  lastReviewedAt: savedPhrases.lastReviewedAt
+}
+
 export function getSavedPhrases(): SavedPhrase[] {
   const db = getDb()
   return db
-    .select({
-      id: savedPhrases.id,
-      phrase: savedPhrases.phrase,
-      ipa: savedPhrases.ipa,
-      meaningPt: savedPhrases.meaningPt,
-      tag: savedPhrases.tag,
-      source: savedPhrases.source,
-      createdAt: savedPhrases.createdAt
-    })
+    .select(SAVED_PHRASE_PROJECTION)
     .from(savedPhrases)
     .orderBy(desc(savedPhrases.createdAt), desc(savedPhrases.id))
     .all()
@@ -966,15 +981,7 @@ export function savePhrasebookItem(
   const normalizedTag = normalizePhrasebookTag(input.tag)
 
   const existing = db
-    .select({
-      id: savedPhrases.id,
-      phrase: savedPhrases.phrase,
-      ipa: savedPhrases.ipa,
-      meaningPt: savedPhrases.meaningPt,
-      tag: savedPhrases.tag,
-      source: savedPhrases.source,
-      createdAt: savedPhrases.createdAt
-    })
+    .select(SAVED_PHRASE_PROJECTION)
     .from(savedPhrases)
     .where(eq(savedPhrases.normalizedPhrase, normalizedKey))
     .get()
@@ -994,18 +1001,59 @@ export function savePhrasebookItem(
       source: input.source,
       createdAt: new Date().toISOString()
     })
-    .returning({
-      id: savedPhrases.id,
-      phrase: savedPhrases.phrase,
-      ipa: savedPhrases.ipa,
-      meaningPt: savedPhrases.meaningPt,
-      tag: savedPhrases.tag,
-      source: savedPhrases.source,
-      createdAt: savedPhrases.createdAt
-    })
+    .returning(SAVED_PHRASE_PROJECTION)
     .get()
 
   return { item: inserted, alreadyExists: false }
+}
+
+export function reviewPhrasebookAudio(
+  input: ReviewPhrasebookAudioRequest
+): SavedPhrase {
+  const db = getDb()
+
+  return db.transaction((tx) => {
+    const existing = tx
+      .select()
+      .from(savedPhrases)
+      .where(eq(savedPhrases.id, input.id))
+      .get()
+
+    if (!existing) {
+      throw new Error(`Saved phrase #${input.id} not found`)
+    }
+
+    const scheduled = scheduleFsrsByRating(
+      {
+        state: existing.fsrsState,
+        stability: existing.fsrsStability,
+        difficulty: existing.fsrsDifficulty,
+        reps: existing.fsrsReps,
+        lapses: existing.fsrsLapses,
+        lastReviewedAt: existing.lastReviewedAt
+      },
+      input.rating
+    )
+
+    const recognized = input.rating >= 3 ? 1 : 0
+
+    return tx
+      .update(savedPhrases)
+      .set({
+        audioAttemptsCount: existing.audioAttemptsCount + 1,
+        audioCorrectCount: existing.audioCorrectCount + recognized,
+        nextReviewAt: scheduled.nextReviewAt,
+        fsrsState: scheduled.state,
+        fsrsStability: scheduled.stability,
+        fsrsDifficulty: scheduled.difficulty,
+        fsrsReps: scheduled.reps,
+        fsrsLapses: scheduled.lapses,
+        lastReviewedAt: scheduled.lastReviewedAt
+      })
+      .where(eq(savedPhrases.id, input.id))
+      .returning(SAVED_PHRASE_PROJECTION)
+      .get()
+  })
 }
 
 export function deleteSavedPhrase(
@@ -1018,4 +1066,51 @@ export function deleteSavedPhrase(
     .returning({ id: savedPhrases.id })
     .get()
   return { deleted: Boolean(deleted) }
+}
+
+export function getListeningDiagnostics(): ListeningDiagnosticRecord[] {
+  const db = getDb()
+  return db
+    .select()
+    .from(listeningDiagnostics)
+    .orderBy(desc(listeningDiagnostics.createdAt), desc(listeningDiagnostics.id))
+    .limit(30)
+    .all()
+}
+
+export function saveListeningDiagnostic(
+  input: SaveListeningDiagnosticRequest
+): ListeningDiagnosticRecord {
+  const db = getDb()
+  const now = new Date().toISOString()
+
+  return db.transaction((tx) => {
+    const inserted = tx
+      .insert(listeningDiagnostics)
+      .values({
+        setId: input.setId,
+        level: input.level,
+        recognitionScore: input.recognitionScore,
+        segmentationScore: input.segmentationScore,
+        comprehensionScore: input.comprehensionScore,
+        speedScore: input.speedScore,
+        overallScore: input.overallScore,
+        primaryBottleneck: input.primaryBottleneck,
+        speedOutcome: input.speedOutcome,
+        createdAt: now
+      })
+      .returning()
+      .get()
+
+    tx.insert(studySessions)
+      .values({
+        type: 'pronunciation',
+        durationSeconds: Math.max(30, input.durationSeconds),
+        score: input.overallScore,
+        createdAt: now
+      })
+      .run()
+
+    return inserted
+  })
 }
