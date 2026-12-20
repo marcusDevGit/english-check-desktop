@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   computeRetrievability,
+  scheduleFsrsByRating,
   scheduleFsrsReview,
   scoreToFsrsRating,
   type FsrsCardSnapshot
@@ -94,5 +95,18 @@ describe('FSRS Adaptive Spaced Repetition Scheduler', () => {
   it('approaches 90% retrievability when elapsed days equal stability', () => {
     const r = computeRetrievability(10, 10)
     assert.ok(Math.abs(r - 0.9) < 0.0001)
+  })
+
+  it('schedules explicit FSRS ratings (1-4) directly for audio flashcards', () => {
+    const t0 = new Date('2026-12-20T12:00:00.000Z')
+    const missed = scheduleFsrsByRating(NEW_CARD, 1, t0)
+    const hard = scheduleFsrsByRating(NEW_CARD, 2, t0)
+    const good = scheduleFsrsByRating(NEW_CARD, 3, t0)
+    const easy = scheduleFsrsByRating(NEW_CARD, 4, t0)
+
+    assert.equal(missed.nextReviewAt, '2026-12-20T16:00:00.000Z')
+    assert.equal(hard.nextReviewAt, '2026-12-21T00:00:00.000Z')
+    assert.equal(good.state, 'review')
+    assert.ok(easy.intervalDays > good.intervalDays)
   })
 })

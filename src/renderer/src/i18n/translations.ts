@@ -346,6 +346,34 @@ export interface Translations {
       word_mode: string
       dictation: string
     }
+    modeList: string
+    modeAudioFlashcards: string
+    flashcards: {
+      emptyPhrasebookTitle: string
+      emptyPhrasebookHint: string
+      allCaughtUpTitle: string
+      allCaughtUpHint: string
+      practiceAllBtn: string
+      backToListBtn: string
+      sessionDoneTitle: string
+      recognizedSummarySuffix: string
+      reviewAgainBtn: string
+      cardHistorySuffix: string
+      autoPlayLabel: string
+      frontPrompt: string
+      playAudioBtn: string
+      stopAudio: string
+      loadingAudio: string
+      shortcutsHint: string
+      revealAnswerBtn: string
+      ratePrompt: string
+      ratings: {
+        1: { label: string; hint: string }
+        2: { label: string; hint: string }
+        3: { label: string; hint: string }
+        4: { label: string; hint: string }
+      }
+    }
   }
   roleplay: {
     title: string
@@ -1001,6 +1029,36 @@ const PT_BR: Translations = {
       phrase_mode: 'Modo Frase',
       word_mode: 'Modo Palavra',
       dictation: 'Ditado'
+    },
+    modeList: 'Lista',
+    modeAudioFlashcards: 'Revisar por Áudio',
+    flashcards: {
+      emptyPhrasebookTitle: 'Nenhuma expressão no Phrasebook ainda',
+      emptyPhrasebookHint:
+        'Salve expressões na Escuta Guiada, Ditado, Escrita ou manualmente para treinar reconhecimento auditivo com FSRS.',
+      allCaughtUpTitle: 'Revisão auditiva em dia!',
+      allCaughtUpHint:
+        'Nenhum cartão vencido ou novo no momento. Você pode voltar à lista ou praticar todos os cartões antecipadamente.',
+      practiceAllBtn: 'Praticar Todos Agora',
+      backToListBtn: 'Voltar à Lista',
+      sessionDoneTitle: 'Rodada de Áudio Concluída!',
+      recognizedSummarySuffix: 'reconhecidos de primeira',
+      reviewAgainBtn: 'Revisar Novamente',
+      cardHistorySuffix: 'acertos',
+      autoPlayLabel: 'Auto-tocar',
+      frontPrompt: 'Ouça sem ler: o que você escutou e qual é o significado?',
+      playAudioBtn: 'Ouvir Expressão (US)',
+      stopAudio: 'Parar Áudio',
+      loadingAudio: 'Gerando voz...',
+      shortcutsHint: 'Atalhos: Espaço (Ouvir) • Enter (Revelar) • 1–4 (Avaliar)',
+      revealAnswerBtn: 'Revelar Resposta',
+      ratePrompt: 'Como foi o reconhecimento auditivo?',
+      ratings: {
+        1: { label: 'Não reconheci', hint: '~4h' },
+        2: { label: 'Difícil', hint: '~12h' },
+        3: { label: 'Bom', hint: 'FSRS' },
+        4: { label: 'Fácil', hint: 'FSRS+' }
+      }
     }
   },
   roleplay: {
@@ -1694,6 +1752,36 @@ const EN: Translations = {
       phrase_mode: 'Phrase Mode',
       word_mode: 'Word Mode',
       dictation: 'Dictation'
+    },
+    modeList: 'List',
+    modeAudioFlashcards: 'Audio Review',
+    flashcards: {
+      emptyPhrasebookTitle: 'Your Phrasebook is empty',
+      emptyPhrasebookHint:
+        'Save expressions from Guided Listening, Dictation, Writing Check, or manually to practice audio-first FSRS recall.',
+      allCaughtUpTitle: 'All audio flashcards caught up!',
+      allCaughtUpHint:
+        'No due or new cards right now. Return to the list or practice all saved cards ahead of schedule.',
+      practiceAllBtn: 'Practice All Now',
+      backToListBtn: 'Back to List',
+      sessionDoneTitle: 'Audio Review Complete!',
+      recognizedSummarySuffix: 'recognized smoothly',
+      reviewAgainBtn: 'Review Again',
+      cardHistorySuffix: 'recognized',
+      autoPlayLabel: 'Auto-play',
+      frontPrompt: 'Listen without text: what did you hear and what does it mean?',
+      playAudioBtn: 'Listen Expression (US)',
+      stopAudio: 'Stop Audio',
+      loadingAudio: 'Synthesizing...',
+      shortcutsHint: 'Shortcuts: Space (Listen) • Enter (Reveal) • 1–4 (Rate)',
+      revealAnswerBtn: 'Reveal Answer',
+      ratePrompt: 'How well did you recognize the audio?',
+      ratings: {
+        1: { label: 'Missed it', hint: '~4h' },
+        2: { label: 'Hard', hint: '~12h' },
+        3: { label: 'Good', hint: 'FSRS' },
+        4: { label: 'Easy', hint: 'FSRS+' }
+      }
     }
   },
   roleplay: {

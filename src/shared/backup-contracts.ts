@@ -136,7 +136,16 @@ export const DatabaseBackupPayloadSchema = z.object({
             'word_mode',
             'dictation'
           ]),
-          createdAt: z.string()
+          createdAt: z.string(),
+          audioAttemptsCount: z.number().int().nonnegative().default(0),
+          audioCorrectCount: z.number().int().nonnegative().default(0),
+          nextReviewAt: z.string().nullable().default(null),
+          fsrsState: z.enum(['new', 'learning', 'review', 'relearning']).default('new'),
+          fsrsStability: z.number().nonnegative().default(0),
+          fsrsDifficulty: z.number().nonnegative().default(0),
+          fsrsReps: z.number().int().nonnegative().default(0),
+          fsrsLapses: z.number().int().nonnegative().default(0),
+          lastReviewedAt: z.string().nullable().default(null)
         })
       )
       .default([]),

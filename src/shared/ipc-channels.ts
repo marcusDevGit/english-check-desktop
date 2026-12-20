@@ -23,6 +23,7 @@ export const IPC_CHANNELS = {
   DB_SAVE_PHRASEBOOK_ITEM: 'db:save-phrasebook-item',
   DB_DELETE_SAVED_PHRASE: 'db:delete-saved-phrase',
   DB_EXPORT_PHRASEBOOK_ANKI: 'db:export-phrasebook-anki',
+  DB_REVIEW_PHRASEBOOK_AUDIO: 'db:review-phrasebook-audio',
   DB_GET_LISTENING_DIAGNOSTICS: 'db:get-listening-diagnostics',
   DB_SAVE_LISTENING_DIAGNOSTIC: 'db:save-listening-diagnostic',
   DB_EXPORT_BACKUP: 'db:export-backup',

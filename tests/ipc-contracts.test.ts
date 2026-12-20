@@ -26,6 +26,7 @@ import {
   PrepareWordRequestSchema,
   PrepareWordResponseSchema,
   ResolvePhonemeErrorRequestSchema,
+  ReviewPhrasebookAudioRequestSchema,
   RoleplayTurnRequestSchema,
   SaveAiSettingsRequestSchema,
   SaveApiKeyRequestSchema,
@@ -695,6 +696,15 @@ describe('IPC Zod Contracts', () => {
         source: 'dictation'
       }).success,
       true
+    )
+
+    assert.equal(
+      ReviewPhrasebookAudioRequestSchema.safeParse({ id: 4, rating: 3 }).success,
+      true
+    )
+    assert.equal(
+      ReviewPhrasebookAudioRequestSchema.safeParse({ id: 4, rating: 5 }).success,
+      false
     )
   })
 })

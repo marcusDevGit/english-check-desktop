@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   Bookmark,
   Download,
+  Headphones,
   Plus,
   RefreshCw,
   Search,
@@ -11,11 +12,14 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { AppLanguage, SavedPhrase } from '../../../shared/ipc-contracts'
+import { AudioFlashcardsPlayer } from '../components/phrasebook/AudioFlashcardsPlayer'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
+import { countDueAudioFlashcards } from '../utils/phrasebook-audio-queue'
 
 const PRESET_TAGS = [
   'general',
+  'listening',
   'work_tech',
   'meetings',
   'phrasal_verbs',
@@ -25,6 +29,7 @@ const PRESET_TAGS = [
 
 const TAG_LABELS_PT: Record<string, string> = {
   general: 'Geral',
+  listening: 'Escuta',
   work_tech: 'Trabalho & Tech',
   meetings: 'Reuniões',
   phrasal_verbs: 'Phrasal Verbs',
@@ -37,6 +42,7 @@ const TAG_LABELS_PT: Record<string, string> = {
 
 const TAG_LABELS_EN: Record<string, string> = {
   general: 'General',
+  listening: 'Listening',
   work_tech: 'Work & Tech',
   meetings: 'Meetings',
   phrasal_verbs: 'Phrasal Verbs',
@@ -55,7 +61,10 @@ function formatTagLabel(tag: string, language: AppLanguage): string {
 interface PhrasebookViewProps {
   language: AppLanguage
   onPracticePhrase: (phrase: string) => void
+  onSessionRecorded?: () => void
 }
+
+type PhrasebookMode = 'list' | 'audio_flashcards'
 
 function formatSavedDate(iso: string, language: AppLanguage): string {
   const parsed = new Date(iso)
@@ -66,10 +75,15 @@ function formatSavedDate(iso: string, language: AppLanguage): string {
   })
 }
 
-export function PhrasebookView({ language, onPracticePhrase }: PhrasebookViewProps) {
+export function PhrasebookView({
+  language,
+  onPracticePhrase,
+  onSessionRecorded
+}: PhrasebookViewProps) {
   const t = getTranslations(language).phrasebook
   const tts = useSpeechSynthesis('US', language)
 
+  const [mode, setMode] = useState<PhrasebookMode>('list')
   const [phrases, setPhrases] = useState<SavedPhrase[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -106,6 +120,12 @@ export function PhrasebookView({ language, onPracticePhrase }: PhrasebookViewPro
       setSpeakingId(null)
     }
   }, [tts.isSpeaking])
+
+  const dueAudioCount = useMemo(() => countDueAudioFlashcards(phrases), [phrases])
+
+  const handleCardReviewed = useCallback((updated: SavedPhrase) => {
+    setPhrases((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
+  }, [])
 
   const availableTags = useMemo(() => {
     const tagSet = new Set<string>(phrases.map((item) => item.tag))
@@ -209,44 +229,101 @@ export function PhrasebookView({ language, onPracticePhrase }: PhrasebookViewPro
     <div className="flex h-full w-full flex-col gap-3 overflow-hidden p-3">
       {/* Top Toolbar */}
       <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-surface-container-high bg-surface-container-low px-3.5 py-2 shadow-md">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Bookmark className="h-4 w-4 text-primary" />
           <span className="text-xs font-semibold text-on-surface">{t.title}</span>
           <span className="rounded-full bg-surface-container px-2 py-0.5 font-mono text-[10px] text-outline">
             {phrases.length} {t.countSuffix}
           </span>
+
+          <div className="ml-1 flex items-center rounded-lg bg-surface-container p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                tts.stopSpeaking()
+                setMode('list')
+              }}
+              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                mode === 'list'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {t.modeList}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                tts.stopSpeaking()
+                setMode('audio_flashcards')
+              }}
+              className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                mode === 'audio_flashcards'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <Headphones className="h-3 w-3" />
+              <span>{t.modeAudioFlashcards}</span>
+              {dueAudioCount > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.2 font-mono text-[9px] ${
+                    mode === 'audio_flashcards'
+                      ? 'bg-on-primary/20 text-on-primary'
+                      : 'bg-secondary/20 text-secondary'
+                  }`}
+                >
+                  {dueAudioCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowAddForm((prev) => !prev)}
-            className="flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1 text-[11px] font-semibold text-on-primary-container transition-all hover:brightness-110"
-          >
-            {showAddForm ? <X className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-            <span>{showAddForm ? t.cancelAdd : t.addPhraseBtn}</span>
-          </button>
+        {mode === 'list' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddForm((prev) => !prev)}
+              className="flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1 text-[11px] font-semibold text-on-primary-container transition-all hover:brightness-110"
+            >
+              {showAddForm ? <X className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+              <span>{showAddForm ? t.cancelAdd : t.addPhraseBtn}</span>
+            </button>
 
-          <button
-            type="button"
-            disabled={isExporting || filteredPhrases.length === 0}
-            onClick={() => void handleExportAnki()}
-            className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 text-[11px] font-medium text-secondary transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Download className="h-3 w-3" />
-            <span>{isExporting ? t.exportingAnki : t.exportAnki}</span>
-          </button>
+            <button
+              type="button"
+              disabled={isExporting || filteredPhrases.length === 0}
+              onClick={() => void handleExportAnki()}
+              className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 text-[11px] font-medium text-secondary transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Download className="h-3 w-3" />
+              <span>{isExporting ? t.exportingAnki : t.exportAnki}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => void loadPhrases()}
-            className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
-          >
-            <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>{t.refresh}</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => void loadPhrases()}
+              className="flex items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1 text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
+            >
+              <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
+              <span>{t.refresh}</span>
+            </button>
+          </div>
+        )}
       </section>
+
+      {mode === 'audio_flashcards' ? (
+        <AudioFlashcardsPlayer
+          language={language}
+          phrases={phrases}
+          onCardReviewed={handleCardReviewed}
+          onPracticePhrase={onPracticePhrase}
+          onSessionRecorded={onSessionRecorded}
+          onExitToList={() => setMode('list')}
+        />
+      ) : (
+        <>
 
       {notice && (
         <div
@@ -408,6 +485,11 @@ export function PhrasebookView({ language, onPracticePhrase }: PhrasebookViewPro
                     <div className="flex items-center gap-1.5 font-mono text-[10px] text-outline">
                       <span>{t.sources[item.source]}</span>
                       {formattedDate && <span>• {formattedDate}</span>}
+                      {item.audioAttemptsCount > 0 && (
+                        <span className="rounded bg-secondary/15 px-1.5 py-0.2 text-[9px] text-secondary">
+                          {item.audioCorrectCount}/{item.audioAttemptsCount} 🎧
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -451,6 +533,8 @@ export function PhrasebookView({ language, onPracticePhrase }: PhrasebookViewPro
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   )
 }

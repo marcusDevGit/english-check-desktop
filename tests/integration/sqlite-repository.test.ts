@@ -24,6 +24,7 @@ import {
   getStudyStats,
   getTrackLessons,
   resolvePhonemeError,
+  reviewPhrasebookAudio,
   saveCustomPracticePhrase,
   saveListeningDiagnostic,
   savePhrasebookItem,
@@ -398,5 +399,31 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
 
     const stats = getStudyStats()
     assert.equal(stats.totalSessions, 2)
+  })
+
+  it('updates Phrasebook audio flashcard FSRS scheduling and recognition counters', () => {
+    const created = savePhrasebookItem({
+      phrase: 'got caught up',
+      meaningPt: 'acabei ficando enrolado',
+      tag: 'listening',
+      source: 'dictation'
+    })
+    assert.equal(created.item.fsrsState, 'new')
+    assert.equal(created.item.audioAttemptsCount, 0)
+    assert.equal(created.item.audioCorrectCount, 0)
+
+    const missed = reviewPhrasebookAudio({ id: created.item.id, rating: 1 })
+    assert.equal(missed.fsrsState, 'learning')
+    assert.equal(missed.audioAttemptsCount, 1)
+    assert.equal(missed.audioCorrectCount, 0)
+    assert.ok(missed.nextReviewAt)
+
+    const recognized = reviewPhrasebookAudio({ id: created.item.id, rating: 4 })
+    assert.equal(recognized.fsrsState, 'review')
+    assert.equal(recognized.audioAttemptsCount, 2)
+    assert.equal(recognized.audioCorrectCount, 1)
+    assert.ok(recognized.fsrsStability >= missed.fsrsStability)
+    assert.ok(recognized.fsrsDifficulty < missed.fsrsDifficulty)
+    assert.ok(Date.parse(recognized.nextReviewAt!) > Date.parse(missed.nextReviewAt!))
   })
 })
