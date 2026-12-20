@@ -18,6 +18,11 @@ import type {
   SaveListeningDiagnosticRequest
 } from './listening-diagnostic-contracts.ts'
 import { IPC_CHANNELS } from './ipc-channels.ts'
+import {
+  RoleplayActiveListeningMetricsSchema,
+  RoleplayListeningCheckSchema,
+  RoleplaySkillBreakdownSchema
+} from './roleplay-utils.ts'
 import { VoiceVariantSchema } from './seed-audio.ts'
 import {
   CefrLevelSchema,
@@ -34,6 +39,7 @@ export * from './ai-response-contracts.ts'
 export * from './backup-contracts.ts'
 export * from './guided-listening-contracts.ts'
 export * from './listening-diagnostic-contracts.ts'
+export * from './roleplay-utils.ts'
 export * from './seed-audio.ts'
 export * from './tracks-contracts.ts'
 
@@ -124,7 +130,8 @@ export const RoleplayTurnRequestSchema = z
     history: z.array(RoleplayMessageSchema).min(1).max(16),
     userMessage: z.string().trim().max(1500).optional(),
     audio: Uint8ArraySchema.optional(),
-    mimeType: z.string().trim().min(1).optional()
+    mimeType: z.string().trim().min(1).optional(),
+    activeListeningMode: z.boolean().optional()
   })
   .refine(
     (value) =>
@@ -141,7 +148,8 @@ export const RoleplayTurnResponseSchema = z.object({
   assistantReply: z.string(),
   achievedObjectives: z.array(z.string()),
   turnFeedback: z.string(),
-  suggestedScore: z.number().min(0).max(100)
+  suggestedScore: z.number().min(0).max(100),
+  listeningCheck: RoleplayListeningCheckSchema.nullable().optional()
 })
 export type RoleplayTurnResponse = z.infer<typeof RoleplayTurnResponseSchema>
 
@@ -151,7 +159,8 @@ export const SummarizeRoleplayRequestSchema = z.object({
   objectives: z.array(z.string().trim().min(1)).min(1).max(5),
   achievedObjectives: z.array(z.string()).max(5).default([]),
   history: z.array(RoleplayMessageSchema).min(2).max(30),
-  durationSeconds: z.number().int().nonnegative().default(60)
+  durationSeconds: z.number().int().nonnegative().default(60),
+  activeListeningMetrics: RoleplayActiveListeningMetricsSchema.optional()
 })
 export type SummarizeRoleplayRequest = z.infer<
   typeof SummarizeRoleplayRequestSchema
@@ -160,6 +169,7 @@ export type SummarizeRoleplayRequest = z.infer<
 export const SummarizeRoleplayResponseSchema = z.object({
   overallScore: z.number().min(0).max(100),
   summaryPt: z.string().min(1),
+  skills: RoleplaySkillBreakdownSchema,
   naturalExpressions: z
     .array(
       z.object({

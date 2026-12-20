@@ -1,32 +1,28 @@
 import {
   ArrowLeft,
-  Award,
-  BookmarkPlus,
-  Check,
-  CheckCircle2,
+  Headphones,
   Loader2,
   MessagesSquare,
-  Play,
-  RotateCcw,
-  Sparkles,
   Volume2,
   VolumeX
 } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type {
   AppLanguage,
+  RoleplayActiveListeningMetrics,
   RoleplayChatItem,
+  RoleplayListeningCheck,
   SummarizeRoleplayResponse
 } from '../../../shared/ipc-contracts'
 import { MicInputWarningBanner } from '../components/audio/MicInputWarningBanner'
+import { RoleplayReportView } from '../components/roleplay/RoleplayReportView'
+import { RoleplaySetupPanel } from '../components/roleplay/RoleplaySetupPanel'
 import { RoleplayStep } from '../components/tracks/RoleplayStep'
-import {
-  ROLEPLAY_SCENARIO_PRESETS,
-  type RoleplayScenarioPreset
-} from '../data/roleplay-scenarios'
+import type { RoleplayScenarioPreset } from '../data/roleplay-scenarios'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
+import type { SupportedPlaybackRate } from '../utils/audio-playback-sequence'
 
 interface RoleplaySimulatorViewProps {
   language: AppLanguage
@@ -39,6 +35,7 @@ interface ActiveScenario {
   persona: string
   scenario: string
   openingLine: string
+  openingListeningCheck?: RoleplayListeningCheck
   objectives: string[]
   starterChips: string[]
 }
@@ -50,7 +47,6 @@ export function RoleplaySimulatorView({
   onSessionRecorded
 }: RoleplaySimulatorViewProps) {
   const t = getTranslations(language).roleplay
-  const tPhrasebook = getTranslations(language).phrasebook
   const isPt = language === 'pt-BR'
 
   const [phase, setPhase] = useState<SimulatorPhase>('setup')
@@ -60,8 +56,23 @@ export function RoleplaySimulatorView({
   const [isSubmittingTurn, setIsSubmittingTurn] = useState(false)
   const [isSummarizing, setIsSummarizing] = useState(false)
   const [autoSpeakReply, setAutoSpeakReply] = useState(true)
+  const [activeListeningMode, setActiveListeningMode] = useState(true)
+  const [playbackRate, setPlaybackRate] = useState<SupportedPlaybackRate>(1.0)
+  const [revealedAssistantIndices, setRevealedAssistantIndices] = useState<number[]>([])
+  const [revealedBeforeReplyingIndices, setRevealedBeforeReplyingIndices] = useState<
+    number[]
+  >([])
+  const [listeningChecksByTurn, setListeningChecksByTurn] = useState<
+    Record<number, RoleplayListeningCheck>
+  >({})
+  const [selectedCheckpointAnswers, setSelectedCheckpointAnswers] = useState<
+    Record<number, number>
+  >({})
   const [summaryReport, setSummaryReport] =
     useState<SummarizeRoleplayResponse | null>(null)
+  const [lastListeningMetrics, setLastListeningMetrics] =
+    useState<RoleplayActiveListeningMetrics | null>(null)
+  const [activeSpeakingLine, setActiveSpeakingLine] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [savedExpressions, setSavedExpressions] = useState<Record<string, boolean>>({})
 
@@ -74,23 +85,63 @@ export function RoleplaySimulatorView({
   const recorder = useAudioRecorder(language)
   const tts = useSpeechSynthesis('US', language)
 
+  const speakAssistantLine = useCallback(
+    (line: string, rate: SupportedPlaybackRate = playbackRate) => {
+      setActiveSpeakingLine(line)
+      tts.speak(line, 'US', rate, {
+        onEnded: () => setActiveSpeakingLine(null),
+        onError: () => setActiveSpeakingLine(null)
+      })
+    },
+    [playbackRate, tts]
+  )
+
+  const stopAssistantSpeech = useCallback(() => {
+    tts.stopSpeaking()
+    setActiveSpeakingLine(null)
+  }, [tts])
+
+  const handleToggleActiveListening = useCallback(() => {
+    setActiveListeningMode((prev) => {
+      const next = !prev
+      if (next) {
+        setAutoSpeakReply(true)
+      }
+      return next
+    })
+  }, [])
+
   const startScenario = useCallback(
     (scenario: ActiveScenario) => {
-      tts.stopSpeaking()
+      stopAssistantSpeech()
       recorder.clearRecording()
       setActiveScenario(scenario)
       setHistory([{ role: 'assistant', content: scenario.openingLine }])
       setAchievedObjectives([])
+      setRevealedAssistantIndices([])
+      setRevealedBeforeReplyingIndices([])
+      setListeningChecksByTurn(
+        scenario.openingListeningCheck ? { 0: scenario.openingListeningCheck } : {}
+      )
+      setSelectedCheckpointAnswers({})
       setSummaryReport(null)
+      setLastListeningMetrics(null)
       setSavedExpressions({})
       setErrorMessage(null)
       sessionStartRef.current = Date.now()
       setPhase('active')
-      if (autoSpeakReply) {
-        tts.speak(scenario.openingLine, 'US', 1.0)
+      if (autoSpeakReply || activeListeningMode) {
+        speakAssistantLine(scenario.openingLine, playbackRate)
       }
     },
-    [autoSpeakReply, recorder, tts]
+    [
+      activeListeningMode,
+      autoSpeakReply,
+      playbackRate,
+      recorder,
+      speakAssistantLine,
+      stopAssistantSpeech
+    ]
   )
 
   const handleStartPreset = (preset: RoleplayScenarioPreset): void => {
@@ -100,6 +151,9 @@ export function RoleplaySimulatorView({
       persona: preset.persona,
       scenario: preset.scenario,
       openingLine: preset.openingLine,
+      openingListeningCheck: isPt
+        ? preset.openingListeningCheckPt
+        : preset.openingListeningCheckEn,
       objectives: preset.objectives,
       starterChips: preset.starterChips
     })
@@ -136,6 +190,25 @@ export function RoleplaySimulatorView({
     })
   }
 
+  const handleRevealAssistantTurn = useCallback((turnIndex: number) => {
+    setRevealedAssistantIndices((prev) =>
+      prev.includes(turnIndex) ? prev : [...prev, turnIndex]
+    )
+    setRevealedBeforeReplyingIndices((prev) =>
+      prev.includes(turnIndex) ? prev : [...prev, turnIndex]
+    )
+  }, [])
+
+  const handleAnswerCheckpoint = useCallback(
+    (turnIndex: number, optionIndex: number) => {
+      setSelectedCheckpointAnswers((prev) => {
+        if (prev[turnIndex] !== undefined) return prev
+        return { ...prev, [turnIndex]: optionIndex }
+      })
+    },
+    []
+  )
+
   const submitTurn = useCallback(
     async (options: { text?: string; useAudio?: boolean }) => {
       if (!activeScenario || isSubmittingTurn) return
@@ -144,7 +217,12 @@ export function RoleplaySimulatorView({
 
       setIsSubmittingTurn(true)
       setErrorMessage(null)
-      tts.stopSpeaking()
+      stopAssistantSpeech()
+
+      const previousAssistantIndices = history
+        .map((msg, idx) => (msg.role === 'assistant' ? idx : -1))
+        .filter((idx) => idx >= 0)
+      const nextAssistantIndex = history.length + 1
 
       try {
         const res = await window.englishChecks.evaluateRoleplayTurn({
@@ -154,7 +232,8 @@ export function RoleplaySimulatorView({
           history: history.map((m) => ({ role: m.role, content: m.content })),
           userMessage: options.useAudio ? undefined : options.text?.trim(),
           audio: options.useAudio ? (recorder.audioBytes ?? undefined) : undefined,
-          mimeType: options.useAudio ? (recorder.mimeType ?? undefined) : undefined
+          mimeType: options.useAudio ? (recorder.mimeType ?? undefined) : undefined,
+          activeListeningMode
         })
 
         if (res.ok) {
@@ -171,14 +250,25 @@ export function RoleplaySimulatorView({
               content: turn.assistantReply
             }
           ])
+          // Auto-reveal previous assistant turns now that the learner has replied
+          setRevealedAssistantIndices((prev) =>
+            Array.from(new Set([...prev, ...previousAssistantIndices]))
+          )
+          if (turn.listeningCheck) {
+            const check = turn.listeningCheck
+            setListeningChecksByTurn((prev) => ({
+              ...prev,
+              [nextAssistantIndex]: check
+            }))
+          }
           setAchievedObjectives((prev) =>
             Array.from(new Set([...prev, ...turn.achievedObjectives]))
           )
           if (options.useAudio) {
             recorder.clearRecording()
           }
-          if (autoSpeakReply && turn.assistantReply.trim()) {
-            tts.speak(turn.assistantReply, 'US', 1.0)
+          if ((autoSpeakReply || activeListeningMode) && turn.assistantReply.trim()) {
+            speakAssistantLine(turn.assistantReply, playbackRate)
           }
         } else {
           setErrorMessage(res.error)
@@ -189,7 +279,18 @@ export function RoleplaySimulatorView({
         setIsSubmittingTurn(false)
       }
     },
-    [activeScenario, autoSpeakReply, history, isSubmittingTurn, recorder, t.turnError, tts]
+    [
+      activeListeningMode,
+      activeScenario,
+      autoSpeakReply,
+      history,
+      isSubmittingTurn,
+      playbackRate,
+      recorder,
+      speakAssistantLine,
+      stopAssistantSpeech,
+      t.turnError
+    ]
   )
 
   const handleFinishSession = useCallback(async () => {
@@ -200,7 +301,7 @@ export function RoleplaySimulatorView({
       return
     }
 
-    tts.stopSpeaking()
+    stopAssistantSpeech()
     if (recorder.isRecording) {
       recorder.stopRecording()
     }
@@ -212,6 +313,36 @@ export function RoleplaySimulatorView({
       Math.round((Date.now() - sessionStartRef.current) / 1000)
     )
 
+    let lastUserIndex = -1
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].role === 'user') {
+        lastUserIndex = i
+        break
+      }
+    }
+
+    const repliedAssistantIndices = history
+      .map((msg, idx) => (msg.role === 'assistant' && idx < lastUserIndex ? idx : -1))
+      .filter((idx) => idx >= 0)
+
+    const revealedRepliedCount = repliedAssistantIndices.filter((idx) =>
+      revealedBeforeReplyingIndices.includes(idx)
+    ).length
+
+    const answeredIndices = Object.keys(selectedCheckpointAnswers).map(Number)
+    const checkpointsCorrect = answeredIndices.filter((idx) => {
+      const check = listeningChecksByTurn[idx]
+      return check !== undefined && selectedCheckpointAnswers[idx] === check.correctIndex
+    }).length
+
+    const activeListeningMetrics: RoleplayActiveListeningMetrics = {
+      enabled: activeListeningMode,
+      totalAssistantTurns: repliedAssistantIndices.length,
+      revealedBeforeReplyingCount: revealedRepliedCount,
+      checkpointsTotal: answeredIndices.length,
+      checkpointsCorrect
+    }
+
     try {
       const res = await window.englishChecks.summarizeRoleplay({
         persona: activeScenario.persona,
@@ -219,11 +350,13 @@ export function RoleplaySimulatorView({
         objectives: activeScenario.objectives,
         achievedObjectives,
         history: history.map((m) => ({ role: m.role, content: m.content })),
-        durationSeconds: elapsedSeconds
+        durationSeconds: elapsedSeconds,
+        activeListeningMetrics
       })
 
       if (res.ok) {
         setSummaryReport(res.data)
+        setLastListeningMetrics(activeListeningMetrics)
         setPhase('summary')
         onSessionRecorded?.()
       } else {
@@ -236,14 +369,18 @@ export function RoleplaySimulatorView({
     }
   }, [
     achievedObjectives,
+    activeListeningMode,
     activeScenario,
     history,
     isSummarizing,
+    listeningChecksByTurn,
     onSessionRecorded,
     recorder,
+    revealedBeforeReplyingIndices,
+    selectedCheckpointAnswers,
+    stopAssistantSpeech,
     t.needOneTurn,
-    t.summaryError,
-    tts
+    t.summaryError
   ])
 
   const handleSaveExpression = async (phrase: string, notePt: string): Promise<void> => {
@@ -259,7 +396,7 @@ export function RoleplaySimulatorView({
   }
 
   const handleBackToSetup = (): void => {
-    tts.stopSpeaking()
+    stopAssistantSpeech()
     recorder.clearRecording()
     setPhase('setup')
     setErrorMessage(null)
@@ -279,7 +416,22 @@ export function RoleplaySimulatorView({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {phase === 'active' && (
+            <button
+              type="button"
+              onClick={handleToggleActiveListening}
+              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                activeListeningMode
+                  ? 'bg-primary/15 text-primary'
+                  : 'bg-surface-container text-outline hover:text-on-surface'
+              }`}
+            >
+              <Headphones className="h-3.5 w-3.5" />
+              <span>{t.activeListeningToggle}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setAutoSpeakReply((prev) => !prev)}
@@ -316,89 +468,28 @@ export function RoleplaySimulatorView({
         </div>
       )}
 
-      {/* Phase 1: Scenario Picker & Custom Form */}
-      {phase === 'setup' && (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
-            {ROLEPLAY_SCENARIO_PRESETS.map((preset) => (
-              <article
-                key={preset.id}
-                className="flex flex-col justify-between gap-2.5 rounded-xl border border-surface-container-high bg-surface-container-low p-3.5 shadow-sm transition-colors hover:border-primary/40"
-              >
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-on-surface">
-                      {isPt ? preset.titlePt : preset.titleEn}
-                    </span>
-                    <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
-                      {preset.level}
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-medium text-secondary">
-                    {preset.persona}
-                  </span>
-                  <p className="text-[11px] leading-relaxed text-on-surface-variant">
-                    {preset.scenario}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleStartPreset(preset)}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-[11px] font-semibold text-on-primary-container transition-all hover:brightness-110"
-                >
-                  <Play className="h-3 w-3 fill-current" />
-                  <span>{t.startScenario}</span>
-                </button>
-              </article>
-            ))}
-          </div>
-
-          {/* Custom Scenario Builder */}
-          <section className="flex flex-col gap-2.5 rounded-xl border border-surface-container-high bg-surface-container-low p-3.5 shadow-sm">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <h2 className="text-xs font-semibold text-on-surface">{t.customTitle}</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
-              <input
-                type="text"
-                value={customPersona}
-                onChange={(e) => setCustomPersona(e.target.value)}
-                maxLength={120}
-                placeholder={t.customPersonaPlaceholder}
-                className="rounded-lg border border-surface-container-high bg-surface-container-lowest px-3 py-2 text-xs text-on-surface placeholder:text-outline focus:border-primary focus:outline-none lg:col-span-4"
-              />
-              <input
-                type="text"
-                value={customScenario}
-                onChange={(e) => setCustomScenario(e.target.value)}
-                maxLength={400}
-                placeholder={t.customScenarioPlaceholder}
-                className="rounded-lg border border-surface-container-high bg-surface-container-lowest px-3 py-2 text-xs text-on-surface placeholder:text-outline focus:border-primary focus:outline-none lg:col-span-4"
-              />
-              <input
-                type="text"
-                value={customObjectivesText}
-                onChange={(e) => setCustomObjectivesText(e.target.value)}
-                maxLength={300}
-                placeholder={t.customObjectivesPlaceholder}
-                className="rounded-lg border border-surface-container-high bg-surface-container-lowest px-3 py-2 text-xs text-on-surface placeholder:text-outline focus:border-primary focus:outline-none lg:col-span-3"
-              />
-              <button
-                type="button"
-                disabled={!customPersona.trim() || !customScenario.trim()}
-                onClick={handleStartCustom}
-                className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 lg:col-span-1"
-              >
-                {t.startCustom}
-              </button>
-            </div>
-          </section>
+      {tts.voiceWarning && phase === 'active' && (
+        <div className="rounded-xl border border-tertiary/30 bg-tertiary-container/20 px-3 py-1.5 text-[11px] text-tertiary">
+          {tts.voiceWarning}
         </div>
       )}
 
-      {/* Phase 2: Active Multi-Turn Conversation */}
+      {phase === 'setup' && (
+        <RoleplaySetupPanel
+          language={language}
+          activeListeningMode={activeListeningMode}
+          onToggleActiveListening={handleToggleActiveListening}
+          customPersona={customPersona}
+          customScenario={customScenario}
+          customObjectivesText={customObjectivesText}
+          onChangeCustomPersona={setCustomPersona}
+          onChangeCustomScenario={setCustomScenario}
+          onChangeCustomObjectives={setCustomObjectivesText}
+          onStartPreset={handleStartPreset}
+          onStartCustom={handleStartCustom}
+        />
+      )}
+
       {phase === 'active' && activeScenario && (
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
           {!recorder.isRecording && Boolean(recorder.audioBytes) && (
@@ -432,11 +523,13 @@ export function RoleplaySimulatorView({
               achievedObjectives={achievedObjectives}
               isRecording={recorder.isRecording}
               isPlayingRecording={recorder.isPlayingRecording}
-              hasRecording={Boolean(recorder.audioBytes && recorder.audioBytes.byteLength > 0)}
+              hasRecording={Boolean(
+                recorder.audioBytes && recorder.audioBytes.byteLength > 0
+              )}
               isSubmitting={isSubmittingTurn || isSummarizing}
-              onSpeakLine={(line) => tts.speak(line, 'US', 1.0)}
+              onSpeakLine={(line) => speakAssistantLine(line, playbackRate)}
               onToggleRecording={() => {
-                tts.stopSpeaking()
+                stopAssistantSpeech()
                 void recorder.toggleRecording()
               }}
               onTogglePlayback={() => {
@@ -447,166 +540,34 @@ export function RoleplaySimulatorView({
               onSendVoiceTurn={() => void submitTurn({ useAudio: true })}
               onFinishRoleplay={() => void handleFinishSession()}
               onRestartRoleplay={() => startScenario(activeScenario)}
+              activeListeningMode={activeListeningMode}
+              playbackRate={playbackRate}
+              onChangePlaybackRate={setPlaybackRate}
+              revealedAssistantIndices={revealedAssistantIndices}
+              onRevealAssistantTurn={handleRevealAssistantTurn}
+              listeningChecksByTurn={listeningChecksByTurn}
+              selectedCheckpointAnswers={selectedCheckpointAnswers}
+              onAnswerCheckpoint={handleAnswerCheckpoint}
+              isLoadingAudio={tts.isLoadingAudio}
+              isSpeakingAudio={tts.isSpeaking}
+              activeSpeakingLine={activeSpeakingLine}
+              onStopSpeaking={stopAssistantSpeech}
             />
           </div>
         </div>
       )}
 
-      {/* Phase 3: Final Coaching Report */}
       {phase === 'summary' && summaryReport && activeScenario && (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondary/30 bg-surface-container-low p-4 shadow-md">
-            <div className="flex items-center gap-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary/15 font-mono text-lg font-bold text-secondary">
-                {Math.round(summaryReport.overallScore)}%
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center gap-1.5">
-                  <Award className="h-4 w-4 text-secondary" />
-                  <h2 className="text-sm font-semibold text-on-surface">
-                    {t.reportTitle}
-                  </h2>
-                </div>
-                <p className="max-w-2xl text-xs leading-relaxed text-on-surface-variant">
-                  {summaryReport.summaryPt}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => startScenario(activeScenario)}
-                className="flex items-center gap-1.5 rounded-lg bg-surface-container px-3 py-1.5 text-xs font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>{t.repeatScenario}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleBackToSetup}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary hover:brightness-110"
-              >
-                <span>{t.newScenario}</span>
-              </button>
-            </div>
-          </section>
-
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            {/* Natural Expressions -> Phrasebook */}
-            <section className="flex flex-col gap-2 rounded-xl border border-surface-container-high bg-surface-container-low p-3.5">
-              <h3 className="text-xs font-semibold text-on-surface">
-                {t.naturalExpressionsTitle}
-              </h3>
-              <div className="flex flex-col gap-2">
-                {summaryReport.naturalExpressions.map((expr) => {
-                  const isSaved = Boolean(savedExpressions[expr.phrase])
-                  return (
-                    <div
-                      key={expr.phrase}
-                      className="flex items-start justify-between gap-2 rounded-lg bg-surface-container-lowest p-2.5"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-primary">
-                          “{expr.phrase}”
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-on-surface-variant">
-                          {expr.notePt}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => tts.speak(expr.phrase, 'US', 1.0)}
-                          className="rounded-md bg-surface-container p-1.5 text-outline hover:text-primary"
-                          title={t.listenUs}
-                        >
-                          <Volume2 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void handleSaveExpression(expr.phrase, expr.notePt)
-                          }
-                          className={`flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium ${
-                            isSaved
-                              ? 'bg-secondary-container/25 text-secondary'
-                              : 'bg-surface-container text-on-surface-variant hover:text-primary'
-                          }`}
-                        >
-                          {isSaved ? (
-                            <Check className="h-3 w-3" />
-                          ) : (
-                            <BookmarkPlus className="h-3 w-3" />
-                          )}
-                          <span>
-                            {isSaved ? tPhrasebook.savedShort : tPhrasebook.saveShort}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-
-            {/* Grammar & Phonemes */}
-            <section className="flex flex-col gap-3 rounded-xl border border-surface-container-high bg-surface-container-low p-3.5">
-              <div>
-                <h3 className="text-xs font-semibold text-on-surface">
-                  {t.grammarHighlightsTitle}
-                </h3>
-                {summaryReport.grammarHighlights.length === 0 ? (
-                  <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-secondary">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>{t.noGrammarIssues}</span>
-                  </p>
-                ) : (
-                  <div className="mt-2 flex flex-col gap-2">
-                    {summaryReport.grammarHighlights.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-lg bg-surface-container-lowest p-2.5 text-[11px]"
-                      >
-                        <p className="text-error line-through">{item.original}</p>
-                        <p className="mt-0.5 font-semibold text-secondary">
-                          → {item.improved}
-                        </p>
-                        <p className="mt-1 text-on-surface-variant">{item.tipPt}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {summaryReport.flaggedPhonemes.length > 0 && (
-                <div className="border-t border-surface-container-high/50 pt-2.5">
-                  <h3 className="text-xs font-semibold text-on-surface">
-                    {t.flaggedPhonemesTitle}
-                  </h3>
-                  <p className="mt-0.5 text-[10px] text-outline">
-                    {t.flaggedPhonemesHint}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {summaryReport.flaggedPhonemes.map((ph, idx) => (
-                      <button
-                        key={`${ph.word}-${idx}`}
-                        type="button"
-                        onClick={() => tts.speak(ph.word, 'US', 1.0)}
-                        title={ph.userIssue}
-                        className="flex items-center gap-1 rounded-md bg-tertiary-container/20 px-2 py-1 text-[11px] text-tertiary hover:bg-tertiary-container/30"
-                      >
-                        <Volume2 className="h-3 w-3" />
-                        <span className="font-semibold text-on-surface">{ph.word}</span>
-                        <span className="font-mono text-[10px]">{ph.expectedSound}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </section>
-          </div>
-        </div>
+        <RoleplayReportView
+          language={language}
+          report={summaryReport}
+          activeListeningMetrics={lastListeningMetrics}
+          savedExpressions={savedExpressions}
+          onSpeakUs={(text) => tts.speak(text, 'US', 1.0)}
+          onSaveExpression={(phrase, notePt) => void handleSaveExpression(phrase, notePt)}
+          onRepeatScenario={() => startScenario(activeScenario)}
+          onNewScenario={handleBackToSetup}
+        />
       )}
     </div>
   )

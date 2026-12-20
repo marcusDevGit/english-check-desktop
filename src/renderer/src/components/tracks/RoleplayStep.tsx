@@ -1,6 +1,9 @@
 import {
   Award,
   CheckCircle2,
+  Eye,
+  Headphones,
+  Loader2,
   MessageSquare,
   Mic,
   RotateCcw,
@@ -14,9 +17,12 @@ import type {
   ActivityAttemptRecord,
   ActivityPayload,
   AppLanguage,
-  RoleplayChatItem
+  RoleplayChatItem,
+  RoleplayListeningCheck
 } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
+import type { SupportedPlaybackRate } from '../../utils/audio-playback-sequence'
+import { PlaybackRateSwitch } from '../audio/PlaybackRateSwitch'
 import { AttemptHistoryPanel } from './AttemptHistoryPanel'
 import { PlaybackRecordingButton } from './PlaybackRecordingButton'
 
@@ -39,6 +45,18 @@ interface RoleplayStepProps {
   onSendVoiceTurn: () => void
   onFinishRoleplay: () => void
   onRestartRoleplay?: () => void
+  activeListeningMode?: boolean
+  playbackRate?: SupportedPlaybackRate
+  onChangePlaybackRate?: (rate: SupportedPlaybackRate) => void
+  revealedAssistantIndices?: number[]
+  onRevealAssistantTurn?: (turnIndex: number) => void
+  listeningChecksByTurn?: Record<number, RoleplayListeningCheck>
+  selectedCheckpointAnswers?: Record<number, number>
+  onAnswerCheckpoint?: (turnIndex: number, optionIndex: number) => void
+  isLoadingAudio?: boolean
+  isSpeakingAudio?: boolean
+  activeSpeakingLine?: string | null
+  onStopSpeaking?: () => void
 }
 
 export function RoleplayStep({
@@ -57,11 +75,34 @@ export function RoleplayStep({
   onSendTextTurn,
   onSendVoiceTurn,
   onFinishRoleplay,
-  onRestartRoleplay
+  onRestartRoleplay,
+  activeListeningMode = false,
+  playbackRate,
+  onChangePlaybackRate,
+  revealedAssistantIndices = [],
+  onRevealAssistantTurn,
+  listeningChecksByTurn = {},
+  selectedCheckpointAnswers = {},
+  onAnswerCheckpoint,
+  isLoadingAudio = false,
+  isSpeakingAudio = false,
+  activeSpeakingLine = null,
+  onStopSpeaking
 }: RoleplayStepProps) {
-  const t = getTranslations(language).tracks
+  const translations = getTranslations(language)
+  const t = translations.tracks
+  const tLab = translations.lab
+  const tRoleplay = translations.roleplay
   const isPt = language === 'pt-BR'
   const [inputText, setInputText] = useState('')
+
+  let lastAssistantIndex = -1
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (history[i].role === 'assistant') {
+      lastAssistantIndex = i
+      break
+    }
+  }
 
   const handleSubmitText = (): void => {
     const trimmed = inputText.trim()
@@ -111,37 +152,202 @@ export function RoleplayStep({
       </div>
 
       <div className="min-h-[180px] flex-1 space-y-2.5 overflow-y-auto rounded-xl border border-surface-container-high bg-surface-container-lowest p-3">
-        {history.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`flex flex-col gap-1 ${
-              msg.role === 'user' ? 'items-end' : 'items-start'
-            }`}
-          >
+        {history.map((msg, idx) => {
+          const isAssistant = msg.role === 'assistant'
+          const isHiddenCaption =
+            isAssistant &&
+            activeListeningMode &&
+            !revealedAssistantIndices.includes(idx)
+          const isLatestAssistant = idx === lastAssistantIndex
+          const isLineLoading = Boolean(
+            isAssistant && isLoadingAudio && activeSpeakingLine === msg.content
+          )
+          const isLineSpeaking = Boolean(
+            isAssistant && isSpeakingAudio && activeSpeakingLine === msg.content
+          )
+          const check = isAssistant ? listeningChecksByTurn[idx] : undefined
+          const selectedAnswer = selectedCheckpointAnswers[idx]
+          const showCheckpoint =
+            Boolean(activeListeningMode && check) &&
+            (isLatestAssistant || selectedAnswer !== undefined)
+
+          return (
             <div
-              className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
-                msg.role === 'user'
-                  ? 'bg-primary text-on-primary'
-                  : 'bg-surface-container text-on-surface'
+              key={idx}
+              className={`flex flex-col gap-1.5 ${
+                msg.role === 'user' ? 'items-end' : 'items-start'
               }`}
             >
-              <p>{msg.content}</p>
-              {msg.role === 'assistant' && (
-                <button
-                  type="button"
-                  onClick={() => onSpeakLine(msg.content)}
-                  className="mt-1 inline-flex items-center gap-1 text-[10px] text-primary hover:underline"
-                >
-                  <Volume2 className="h-3 w-3" />
-                  <span>{t.listenNative}</span>
-                </button>
+              <div
+                className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                  msg.role === 'user'
+                    ? 'bg-primary text-on-primary'
+                    : 'bg-surface-container text-on-surface'
+                }`}
+              >
+                {isHiddenCaption ? (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                      <Headphones className="h-3 w-3" />
+                      <span>{tRoleplay.activeListeningBadge}</span>
+                    </div>
+                    <p className="text-[11px] text-on-surface-variant">
+                      {tRoleplay.activeListeningHiddenHint}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if ((isLineLoading || isLineSpeaking) && onStopSpeaking) {
+                            onStopSpeaking()
+                          } else {
+                            onSpeakLine(msg.content)
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/25"
+                      >
+                        {isLineLoading ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : isLineSpeaking ? (
+                          <Square className="h-3 w-3 fill-current" />
+                        ) : (
+                          <Volume2 className="h-3.5 w-3.5" />
+                        )}
+                        <span>
+                          {isLineLoading
+                            ? tLab.loadingAudio
+                            : isLineSpeaking
+                              ? tLab.stopNative
+                              : t.listenNative}
+                        </span>
+                      </button>
+
+                      {playbackRate && onChangePlaybackRate && (
+                        <PlaybackRateSwitch
+                          rate={playbackRate}
+                          onChange={onChangePlaybackRate}
+                        />
+                      )}
+
+                      {onRevealAssistantTurn && (
+                        <button
+                          type="button"
+                          onClick={() => onRevealAssistantTurn(idx)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-2 py-1 text-[10px] font-medium text-on-surface-variant hover:text-on-surface"
+                        >
+                          <Eye className="h-3 w-3" />
+                          <span>{tRoleplay.revealCaption}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p>{msg.content}</p>
+                    {isAssistant && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if ((isLineLoading || isLineSpeaking) && onStopSpeaking) {
+                              onStopSpeaking()
+                            } else {
+                              onSpeakLine(msg.content)
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline"
+                        >
+                          {isLineLoading ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : isLineSpeaking ? (
+                            <Square className="h-2.5 w-2.5 fill-current" />
+                          ) : (
+                            <Volume2 className="h-3 w-3" />
+                          )}
+                          <span>
+                            {isLineLoading
+                              ? tLab.loadingAudio
+                              : isLineSpeaking
+                                ? tLab.stopNative
+                                : t.listenNative}
+                          </span>
+                        </button>
+
+                        {isLatestAssistant && playbackRate && onChangePlaybackRate && (
+                          <PlaybackRateSwitch
+                            rate={playbackRate}
+                            onChange={onChangePlaybackRate}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {showCheckpoint && check && (
+                <div className="w-full max-w-[85%] rounded-xl border border-primary/25 bg-surface-container/60 p-2.5">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wide text-primary">
+                    {tRoleplay.checkpointTitle}
+                  </p>
+                  <p className="mt-1 text-[11px] font-medium text-on-surface">
+                    {check.questionPt}
+                  </p>
+                  <div className="mt-2 flex flex-col gap-1.5">
+                    {check.options.map((option, optIdx) => {
+                      const answered = selectedAnswer !== undefined
+                      const isChosen = selectedAnswer === optIdx
+                      const isCorrect = optIdx === check.correctIndex
+
+                      let style =
+                        'border-surface-container-high bg-surface-container-lowest text-on-surface-variant hover:border-primary/50 hover:text-on-surface'
+                      if (answered) {
+                        if (isCorrect) {
+                          style =
+                            'border-secondary/60 bg-secondary/15 font-medium text-secondary'
+                        } else if (isChosen) {
+                          style = 'border-error/60 bg-error-container/20 text-error'
+                        } else {
+                          style =
+                            'border-surface-container-high/50 bg-surface-container-lowest/60 text-outline'
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={optIdx}
+                          type="button"
+                          disabled={answered}
+                          onClick={() => onAnswerCheckpoint?.(idx, optIdx)}
+                          className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition-colors ${style}`}
+                        >
+                          {option}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {selectedAnswer !== undefined && (
+                    <p
+                      className={`mt-1.5 text-[10px] font-medium ${
+                        selectedAnswer === check.correctIndex
+                          ? 'text-secondary'
+                          : 'text-tertiary'
+                      }`}
+                    >
+                      {selectedAnswer === check.correctIndex
+                        ? tRoleplay.checkpointCorrect
+                        : tRoleplay.checkpointWrong}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {msg.feedback && (
+                <p className="max-w-[85%] text-[10px] text-outline">💡 {msg.feedback}</p>
               )}
             </div>
-            {msg.feedback && (
-              <p className="max-w-[85%] text-[10px] text-outline">💡 {msg.feedback}</p>
-            )}
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       <div className="flex flex-wrap gap-1.5">

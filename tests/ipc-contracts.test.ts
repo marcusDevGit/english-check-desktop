@@ -572,6 +572,13 @@ describe('IPC Zod Contracts', () => {
       SummarizeRoleplayResponseSchema.safeParse({
         overallScore: 88,
         summaryPt: 'Boa clareza ao explicar a entrega e os próximos passos.',
+        skills: {
+          listening: { score: 85, notePt: 'Entendeu bem a pergunta da daily.' },
+          speaking: { score: 88, notePt: 'Resposta objetiva e clara.' },
+          grammar: { score: 86, notePt: 'Estrutura verbal correta.' },
+          vocabulary: { score: 90, notePt: 'Vocabulário técnico adequado.' },
+          fluency: { score: 89, notePt: 'Fluxo natural de atualização.' }
+        },
         naturalExpressions: [
           {
             phrase: 'I wrapped up the feature yesterday',
