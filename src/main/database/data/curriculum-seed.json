@@ -1,5 +1,408 @@
 [
   {
+    "slug": "listening-foundations-a1",
+    "level": "A1",
+    "category": "listening",
+    "titlePt": "Listening Foundations (A1)",
+    "titleEn": "Listening Foundations (A1)",
+    "descriptionPt": "Base essencial de escuta em General US: números, horários, datas, contrações do cotidiano (I'm, don't, gonna, wanna) e diálogos curtos familiares.",
+    "descriptionEn": "Essential General US listening foundation: numbers, times, dates, core contractions (I'm, don't, gonna, wanna), and short everyday dialogues.",
+    "orderIndex": 0,
+    "lessons": [
+      {
+        "slug": "a1-numbers-time-personal",
+        "titlePt": "Números, Horários, Datas & Dados Pessoais",
+        "titleEn": "Numbers, Times, Dates & Personal Info",
+        "xpReward": 80,
+        "cheatSheet": [
+          {
+            "term": "eight thirty",
+            "ipa": "/eɪt ˈθɜːrti/",
+            "meaningPt": "oito e meia (8:30)",
+            "example": "My bus leaves at eight thirty on Tuesday."
+          },
+          {
+            "term": "fifteen vs. fifty",
+            "ipa": "/ˌfɪfˈtiːn/ vs. /ˈfɪfti/",
+            "meaningPt": "quinze vs. cinquenta (atenção à sílaba tônica)",
+            "example": "Room fifteen is on the first floor, not room fifty."
+          },
+          {
+            "term": "phone number",
+            "ipa": "/foʊn ˈnʌmbər/",
+            "meaningPt": "número de telefone",
+            "example": "My phone number ends in four seven two."
+          }
+        ],
+        "activities": [
+          {
+            "stepOrder": 1,
+            "payload": {
+              "type": "shadowing",
+              "sentence": "My name is Alex, and my class starts at eight thirty on Tuesday.",
+              "ipa": "/maɪ neɪm ɪz ˈælɪks ænd maɪ klæs stɑːrts æt eɪt ˈθɜːrti ɑːn ˈtuːzdeɪ/",
+              "ptTranslation": "Meu nome é Alex e minha aula começa às oito e meia na terça-feira.",
+              "phoneticsTip": "Em 'eight thirty', segure o /t/ de 'eight' sem soltar vogal e faça /θ/ em 'thirty'. No inglês americano, 'thirty' tem som de /ɾ/ suave no meio ('thirsty' vs. 'thirty')."
+            }
+          },
+          {
+            "stepOrder": 2,
+            "payload": {
+              "type": "listening_comprehension",
+              "audioText": "Hi, my name is Sarah. I live on Oak Street, apartment fifteen. My English class starts at eight thirty on Tuesday morning, and my phone number ends in four nine two.",
+              "translationPt": "Oi, meu nome é Sarah. Eu moro na Rua Oak, apartamento quinze. Minha aula de inglês começa às oito e meia na terça de manhã, e meu telefone termina em quatro nove dois.",
+              "contextHintPt": "Uma apresentação curta com endereço, número de apartamento e horário de aula.",
+              "connectedSpeechNotePt": "Repare na ênfase em 'fif-TEEN' (sílaba final forte) diferente de 'FIF-ty', e na ligação rápida de 'starts at eight' (/stɑːrts‿æt‿eɪt/).",
+              "questions": [
+                {
+                  "promptEn": "Which apartment does Sarah live in?",
+                  "promptPt": "Em qual apartamento Sarah mora?",
+                  "options": [
+                    "Apartment 15",
+                    "Apartment 50",
+                    "Apartment 14",
+                    "Apartment 40"
+                  ],
+                  "correctIndex": 0,
+                  "explanationPt": "Ela diz claramente: 'apartment fifteen' (15)."
+                },
+                {
+                  "promptEn": "When does her English class start?",
+                  "promptPt": "Quando começa a aula de inglês dela?",
+                  "options": [
+                    "Tuesday at 8:30 AM",
+                    "Thursday at 8:30 AM",
+                    "Tuesday at 9:30 AM"
+                  ],
+                  "correctIndex": 0,
+                  "explanationPt": "No áudio: 'starts at eight thirty on Tuesday morning'."
+                }
+              ]
+            }
+          },
+          {
+            "stepOrder": 3,
+            "payload": {
+              "type": "open_qa",
+              "question": "Introduce yourself in 2 or 3 short sentences: say your name, what time you usually wake up, and your favorite day of the week.",
+              "ptContext": "Responda de forma simples usando frases curtas em inglês (ex.: 'My name is...', 'I wake up at...', 'My favorite day is...').",
+              "suggestedSeconds": 20,
+              "expectedTopics": [
+                "Say your name",
+                "Mention a wake-up time using numbers",
+                "Name a day of the week"
+              ],
+              "starterChips": [
+                "Hi, my name is...",
+                "I usually wake up at...",
+                "My favorite day of the week is..."
+              ]
+            }
+          },
+          {
+            "stepOrder": 4,
+            "payload": {
+              "type": "micro_writing",
+              "scenario": "You are confirming your appointment time and apartment number by text message.",
+              "taskPrompt": "Write 2 short sentences confirming the day, time (e.g. 8:30), and apartment number.",
+              "targetExpressions": [
+                "eight thirty",
+                "Tuesday",
+                "apartment"
+              ],
+              "starterChips": [
+                "Hi! I can meet on Tuesday at...",
+                "My address is Oak Street, apartment...",
+                "See you at eight thirty!"
+              ],
+              "sampleAnswer": "Hi! I can meet on Tuesday at eight thirty in the morning. I live in apartment fifteen on Oak Street."
+            }
+          },
+          {
+            "stepOrder": 5,
+            "payload": {
+              "type": "roleplay",
+              "persona": "Sam, a friendly receptionist checking you in at a language school.",
+              "scenario": "Sam wants to confirm your name, class time, and phone number.",
+              "openingLine": "Good morning! Welcome to the school. What is your name, and what time does your class start?",
+              "objectives": [
+                "Say your name clearly",
+                "State your class start time (e.g., eight thirty)",
+                "Give a simple 3-digit or 4-digit ending for your phone number"
+              ],
+              "starterChips": [
+                "Hi, my name is...",
+                "My class starts at eight thirty.",
+                "My phone number ends in..."
+              ],
+              "maxTurns": 4
+            }
+          }
+        ]
+      },
+      {
+        "slug": "a1-essential-contractions",
+        "titlePt": "Contrações Essenciais (I'm, don't, can't, gonna, wanna)",
+        "titleEn": "Core Contractions & Everyday Reductions",
+        "xpReward": 80,
+        "cheatSheet": [
+          {
+            "term": "I'm gonna",
+            "ipa": "/aɪm ˈɡʌnə/",
+            "meaningPt": "Eu vou (contração falada de 'I am going to')",
+            "example": "I'm gonna call you after dinner."
+          },
+          {
+            "term": "I don't wanna",
+            "ipa": "/aɪ doʊnt ˈwɑːnə/",
+            "meaningPt": "Eu não quero (fala natural de 'do not want to')",
+            "example": "I don't wanna be late for work."
+          },
+          {
+            "term": "it's / can't",
+            "ipa": "/ɪts/ • /kænt/",
+            "meaningPt": "é / está • não consigo / não posso",
+            "example": "It's raining, so I can't walk to the park."
+          }
+        ],
+        "activities": [
+          {
+            "stepOrder": 1,
+            "payload": {
+              "type": "shadowing",
+              "sentence": "I'm sorry, I can't go tonight, so I'm gonna stay home.",
+              "ipa": "/aɪm ˈsɑːri aɪ kænt ɡoʊ təˈnaɪt soʊ aɪm ˈɡʌnə steɪ hoʊm/",
+              "ptTranslation": "Desculpa, eu não posso ir hoje à noite, então vou ficar em casa.",
+              "phoneticsTip": "Em inglês americano, 'can't' tem vogal bem aberta /æ/ e /t/ travado (stop T), enquanto 'can' costuma reduzir para /kən/. Pratique o ritmo contínuo de 'I'm gonna'."
+            }
+          },
+          {
+            "stepOrder": 2,
+            "payload": {
+              "type": "listening_comprehension",
+              "audioText": "Hey! It's raining really hard outside, and I don't have my umbrella. I'm gonna take the bus home because I don't wanna get wet, and I can't wait for the rain to stop.",
+              "translationPt": "Oi! Está chovendo muito forte lá fora e eu não estou com meu guarda-chuva. Eu vou pegar o ônibus para casa porque não quero me molhar e não posso esperar a chuva parar.",
+              "contextHintPt": "Um áudio rápido explicando como a pessoa vai voltar para casa na chuva usando contrações comuns.",
+              "connectedSpeechNotePt": "'It's raining', 'don't have', 'I'm gonna' e 'don't wanna' aparecem em ritmo natural sem pausas entre as palavras contraídas.",
+              "questions": [
+                {
+                  "promptEn": "How is the speaker going to get home?",
+                  "promptPt": "Como a pessoa vai voltar para casa?",
+                  "options": [
+                    "By walking in the rain",
+                    "By taking the bus",
+                    "By calling a friend for a ride",
+                    "By waiting until the rain stops"
+                  ],
+                  "correctIndex": 1,
+                  "explanationPt": "A pessoa diz: 'I'm gonna take the bus home'."
+                },
+                {
+                  "promptEn": "What item does the speaker NOT have?",
+                  "promptPt": "Qual item a pessoa NÃO tem com ela?",
+                  "options": [
+                    "An umbrella",
+                    "A bus ticket",
+                    "House keys"
+                  ],
+                  "correctIndex": 0,
+                  "explanationPt": "No áudio: 'I don't have my umbrella'."
+                }
+              ]
+            }
+          },
+          {
+            "stepOrder": 3,
+            "payload": {
+              "type": "open_qa",
+              "question": "What are you gonna do tonight, and what is one thing you don't wanna do today?",
+              "ptContext": "Fale 2 frases curtas usando 'I'm gonna...' e 'I don't wanna...' no seu ritmo natural.",
+              "suggestedSeconds": 20,
+              "expectedTopics": [
+                "Mention one plan for tonight using going to / gonna",
+                "Mention one thing you do not want to do today"
+              ],
+              "starterChips": [
+                "Tonight, I'm gonna...",
+                "I don't wanna...",
+                "It's a busy day, so I can't..."
+              ]
+            }
+          },
+          {
+            "stepOrder": 4,
+            "payload": {
+              "type": "micro_writing",
+              "scenario": "Your friend invited you to walk to the park, but it's raining and you prefer to stay home.",
+              "taskPrompt": "Write a short 2-sentence reply using contractions like I'm, it's, can't, or don't.",
+              "targetExpressions": [
+                "I'm",
+                "can't",
+                "it's"
+              ],
+              "starterChips": [
+                "Sorry, I can't go because it's...",
+                "I'm gonna stay home and...",
+                "I don't wanna get wet today."
+              ],
+              "sampleAnswer": "Sorry, I can't go to the park because it's raining outside. I'm gonna stay home and watch a movie instead."
+            }
+          },
+          {
+            "stepOrder": 5,
+            "payload": {
+              "type": "roleplay",
+              "persona": "Jamie, a friend texting/calling you about evening plans.",
+              "scenario": "Jamie wants to grab coffee outside, and you explain what you can or can't do tonight.",
+              "openingLine": "Hey! It's almost six. Do you wanna grab coffee near the park?",
+              "objectives": [
+                "Respond using at least one contraction (I'm, can't, don't, or it's)",
+                "Say what you want or are going to do tonight",
+                "Agree on a simple plan or another day"
+              ],
+              "starterChips": [
+                "I'd love to, but I can't tonight.",
+                "It's raining, so I don't wanna walk.",
+                "I'm gonna be free tomorrow!"
+              ],
+              "maxTurns": 4
+            }
+          }
+        ]
+      },
+      {
+        "slug": "a1-everyday-questions-dialogues",
+        "titlePt": "Perguntas Curtas & Diálogos Familiares",
+        "titleEn": "Short Everyday Questions & Familiar Dialogues",
+        "xpReward": 80,
+        "cheatSheet": [
+          {
+            "term": "How much is this?",
+            "ipa": "/haʊ mʌtʃ ɪz ðɪs/",
+            "meaningPt": "Quanto custa isso?",
+            "example": "Excuse me, how much is this sandwich?"
+          },
+          {
+            "term": "Where is the...?",
+            "ipa": "/wer ɪz ðə/",
+            "meaningPt": "Onde fica o/a...?",
+            "example": "Where is the closest subway station?"
+          },
+          {
+            "term": "Can I have...?",
+            "ipa": "/kæn aɪ hæv/",
+            "meaningPt": "Eu poderia querer / Pode me ver...?",
+            "example": "Can I have a small coffee and a glass of water, please?"
+          }
+        ],
+        "activities": [
+          {
+            "stepOrder": 1,
+            "payload": {
+              "type": "shadowing",
+              "sentence": "Excuse me, can I have a small coffee, and how much is that sandwich?",
+              "ipa": "/ɪkˈskjuːz mi kæn aɪ hæv ə smɔːl ˈkɔːfi ænd haʊ mʌtʃ ɪz ðæt ˈsænwɪtʃ/",
+              "ptTranslation": "Com licença, pode me ver um café pequeno, e quanto custa aquele sanduíche?",
+              "phoneticsTip": "'Can I' frequentemente emenda em /kənaɪ/ e o /d/ de 'sandwich' costuma ficar mudo na fala rápida americana (/ˈsænwɪtʃ/)."
+            }
+          },
+          {
+            "stepOrder": 2,
+            "payload": {
+              "type": "listening_comprehension",
+              "audioText": "Good afternoon! Welcome to City Cafe. A small coffee is three dollars, and the cheese sandwich is six dollars. The restroom is right behind the counter, next to the window.",
+              "translationPt": "Boa tarde! Bem-vindo ao City Cafe. Um café pequeno custa três dólares e o sanduíche de queijo custa seis dólares. O banheiro fica logo atrás do balcão, ao lado da janela.",
+              "contextHintPt": "Um atendente respondendo rapidamente preços e localização dentro de uma cafeteria.",
+              "connectedSpeechNotePt": "Preste atenção em 'three dollars' vs. 'six dollars' e na expressão de lugar 'right behind the counter, next to the window'.",
+              "questions": [
+                {
+                  "promptEn": "How much is the cheese sandwich?",
+                  "promptPt": "Quanto custa o sanduíche de queijo?",
+                  "options": [
+                    "Three dollars",
+                    "Six dollars",
+                    "Nine dollars",
+                    "Sixteen dollars"
+                  ],
+                  "correctIndex": 1,
+                  "explanationPt": "O atendente informa: 'the cheese sandwich is six dollars'."
+                },
+                {
+                  "promptEn": "Where is the restroom?",
+                  "promptPt": "Onde fica o banheiro?",
+                  "options": [
+                    "Outside near the bus stop",
+                    "On the second floor",
+                    "Behind the counter, next to the window"
+                  ],
+                  "correctIndex": 2,
+                  "explanationPt": "No áudio: 'The restroom is right behind the counter, next to the window'."
+                }
+              ]
+            }
+          },
+          {
+            "stepOrder": 3,
+            "payload": {
+              "type": "open_qa",
+              "question": "Imagine you are at a small cafe. Order one drink, one snack, and ask one polite question (like the price or where the restroom is).",
+              "ptContext": "Faça um pedido simples de 2 frases em inglês como se estivesse no balcão da cafeteria.",
+              "suggestedSeconds": 20,
+              "expectedTopics": [
+                "Order a drink politely",
+                "Order a snack or food item",
+                "Ask a simple question about price or location"
+              ],
+              "starterChips": [
+                "Hi! Can I have a...",
+                "How much is the...",
+                "Excuse me, where is the..."
+              ]
+            }
+          },
+          {
+            "stepOrder": 4,
+            "payload": {
+              "type": "micro_writing",
+              "scenario": "You are messaging a small bakery to ask about the price of a cake and what time they close.",
+              "taskPrompt": "Write 2 short, polite questions asking the price and closing time.",
+              "targetExpressions": [
+                "How much",
+                "What time"
+              ],
+              "starterChips": [
+                "Hi! How much is the...",
+                "What time do you close today?",
+                "Thank you so much!"
+              ],
+              "sampleAnswer": "Hi! How much is the small chocolate cake? Also, what time do you close today?"
+            }
+          },
+          {
+            "stepOrder": 5,
+            "payload": {
+              "type": "roleplay",
+              "persona": "Chris, a friendly barista at City Cafe.",
+              "scenario": "You are ordering a drink and a snack and asking for a quick piece of information.",
+              "openingLine": "Good afternoon! Welcome to City Cafe. What can I get for you today?",
+              "objectives": [
+                "Order a drink using 'Can I have...' or 'I'd like...'",
+                "Ask how much the order costs",
+                "Say thank you politely at the end"
+              ],
+              "starterChips": [
+                "Hi! Can I have a small coffee, please?",
+                "How much is that altogether?",
+                "Thanks! Also, where is the restroom?"
+              ],
+              "maxTurns": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "critical-phonetics",
     "level": "A2",
     "category": "phonetics",

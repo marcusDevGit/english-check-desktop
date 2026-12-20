@@ -632,6 +632,7 @@ export interface Translations {
       cheatSheet: string
       shadowing: string
       listening_repeat: string
+      listening_comprehension: string
       open_qa: string
       micro_writing: string
       roleplay: string
@@ -646,6 +647,7 @@ export interface Translations {
     listenNative: string
     analyzeAudio: string
     analyzing: string
+    checkListeningBtn: string
     checkWriting: string
     showSampleAnswer: string
     hideSampleAnswer: string
@@ -1355,6 +1357,7 @@ const PT_BR: Translations = {
       cheatSheet: 'Cheat Sheet',
       shadowing: '1. Shadowing',
       listening_repeat: '2. Listening',
+      listening_comprehension: '2. Compreensão',
       open_qa: '3. Open Q&A',
       micro_writing: '4. Escrita',
       roleplay: '5. Roleplay'
@@ -1369,6 +1372,7 @@ const PT_BR: Translations = {
     listenNative: 'Ouvir Nativo',
     analyzeAudio: 'Avaliar com IA',
     analyzing: 'Avaliando...',
+    checkListeningBtn: 'Verificar Compreensão',
     checkWriting: 'Avaliar Resposta Escrita',
     showSampleAnswer: 'Ver resposta modelo',
     hideSampleAnswer: 'Ocultar resposta modelo',
@@ -2078,6 +2082,7 @@ const EN: Translations = {
       cheatSheet: 'Cheat Sheet',
       shadowing: '1. Shadowing',
       listening_repeat: '2. Listening',
+      listening_comprehension: '2. Comprehension',
       open_qa: '3. Open Q&A',
       micro_writing: '4. Writing',
       roleplay: '5. Roleplay'
@@ -2092,6 +2097,7 @@ const EN: Translations = {
     listenNative: 'Listen Native',
     analyzeAudio: 'Evaluate with AI',
     analyzing: 'Evaluating...',
+    checkListeningBtn: 'Check Comprehension',
     checkWriting: 'Evaluate Writing',
     showSampleAnswer: 'Show sample answer',
     hideSampleAnswer: 'Hide sample answer',

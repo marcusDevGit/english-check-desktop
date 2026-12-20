@@ -426,4 +426,36 @@ describe('SQLite Repository & Drizzle Migrations Integration', () => {
     assert.ok(recognized.fsrsDifficulty < missed.fsrsDifficulty)
     assert.ok(Date.parse(recognized.nextReviewAt!) > Date.parse(missed.nextReviewAt!))
   })
+
+  it('seeds Listening Foundations (A1) track and persists listening_comprehension attempts', () => {
+    const tracks = getLearningTracksProgress()
+    const a1Track = tracks.find((track) => track.slug === 'listening-foundations-a1')
+    assert.ok(a1Track, 'A1 Foundations track must be seeded')
+    assert.equal(a1Track.level, 'A1')
+    assert.equal(a1Track.totalLessons, 3)
+    assert.equal(a1Track.totalItems, 8)
+
+    const lessons = getTrackLessons({ trackId: a1Track.id })
+    assert.equal(lessons.length, 3)
+
+    const compActivity = lessons[0]?.activities.find(
+      (activity) => activity.activityType === 'listening_comprehension'
+    )
+    assert.ok(compActivity, 'A1 lesson should include a listening_comprehension activity')
+
+    const completed = completeLessonActivity({
+      activityId: compActivity.id,
+      score: 100,
+      attempt: {
+        type: 'listening_comprehension',
+        selectedIndices: [0, 0],
+        correctCount: 2,
+        totalQuestions: 2
+      }
+    })
+    assert.equal(completed.activity.completed, true)
+    assert.equal(completed.activity.score, 100)
+    assert.equal(completed.activity.attempts.length, 1)
+    assert.equal(completed.activity.attempts[0]?.activityType, 'listening_comprehension')
+  })
 })

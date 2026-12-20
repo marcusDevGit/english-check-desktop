@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { VoiceVariantSchema } from './seed-audio.ts'
 
-export const GuidedListeningLevelSchema = z.enum(['A2', 'B1', 'B2'])
+export const GuidedListeningLevelSchema = z.enum(['A1', 'A2', 'B1', 'B2'])
 export type GuidedListeningLevel = z.infer<typeof GuidedListeningLevelSchema>
 
 export const GuidedListeningKeyExpressionSchema = z.object({
