@@ -1,4 +1,4 @@
-import { Flame, Minus, Pause, Play, RotateCcw, Settings, SpellCheck, Square, X } from 'lucide-react'
+import { Flame, HelpCircle, Minus, Pause, Play, RotateCcw, Settings, SpellCheck, Square, X } from 'lucide-react'
 import { useState } from 'react'
 import type { AppLanguage, PomodoroState } from '../../../../shared/ipc-contracts'
 import { getTranslations } from '../../i18n/translations'
@@ -12,6 +12,7 @@ interface TitleBarProps {
   onPausePomodoro: () => void
   onResetPomodoro: () => void
   onOpenPomodoro: () => void
+  onOpenGuide: () => void
   onOpenSettings: () => void
 }
 
@@ -31,6 +32,7 @@ export function TitleBar({
   onPausePomodoro,
   onResetPomodoro,
   onOpenPomodoro,
+  onOpenGuide,
   onOpenSettings
 }: TitleBarProps) {
   const t = getTranslations(language).titleBar
@@ -140,6 +142,16 @@ export function TitleBar({
             <RotateCcw className="h-3 w-3" />
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenGuide}
+          title={t.guideTitle}
+          className="flex items-center gap-1 rounded bg-surface-container px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-surface-container-high"
+        >
+          <HelpCircle className="h-3.5 w-3.5" />
+          <span>{t.guideLabel}</span>
+        </button>
 
         <button
           type="button"

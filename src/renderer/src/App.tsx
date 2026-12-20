@@ -4,6 +4,7 @@ import {
   type AppLanguage,
   type PomodoroState
 } from '../../shared/ipc-contracts'
+import { StudyGuideModal } from './components/help/StudyGuideModal'
 import { SidebarRail, type StudioView } from './components/layout/SidebarRail'
 import { TitleBar } from './components/layout/TitleBar'
 import { PomodoroModal } from './components/pomodoro/PomodoroModal'
@@ -41,6 +42,7 @@ export default function App() {
     DEFAULT_POMODORO_STATE
   )
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false)
   const [selectedTrackId, setSelectedTrackId] = useState<number | null>(null)
   const [selectedLabItemId, setSelectedLabItemId] = useState<number | null>(null)
@@ -200,6 +202,7 @@ export default function App() {
         onPausePomodoro={handlePausePomodoro}
         onResetPomodoro={handleResetPomodoro}
         onOpenPomodoro={() => setIsPomodoroOpen(true)}
+        onOpenGuide={() => setIsGuideOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
       <SidebarRail
@@ -277,6 +280,14 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <StudyGuideModal
+        isOpen={isGuideOpen}
+        language={language}
+        activeView={activeView}
+        onNavigateView={setActiveView}
+        onClose={() => setIsGuideOpen(false)}
+      />
 
       <SettingsModal
         isOpen={isSettingsOpen}

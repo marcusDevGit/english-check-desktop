@@ -24,6 +24,8 @@ export interface Translations {
     longBreakLabel: string
     cycleTooltip: string
     openPomodoroAria: string
+    guideLabel: string
+    guideTitle: string
     settingsTitle: string
     pomodoroTooltip: string
     pomodoroStart: string
@@ -764,6 +766,8 @@ const PT_BR: Translations = {
     longBreakLabel: 'Pausa longa',
     cycleTooltip: 'Ciclos de foco até a pausa longa',
     openPomodoroAria: 'Abrir configurações do Pomodoro',
+    guideLabel: 'Guia',
+    guideTitle: 'Abrir Guia Interativo de Uso e Rotina de Estudo',
     settingsTitle: 'Configurações do Estúdio',
     pomodoroTooltip: 'Pomodoro sincronizado com a bandeja do Windows e histórico',
     pomodoroStart: 'Iniciar Pomodoro',
@@ -1567,6 +1571,8 @@ const EN: Translations = {
     longBreakLabel: 'Long break',
     cycleTooltip: 'Focus cycles before long break',
     openPomodoroAria: 'Open Pomodoro settings',
+    guideLabel: 'Guide',
+    guideTitle: 'Open Interactive Study Guide & Daily Routine',
     settingsTitle: 'Studio Settings',
     pomodoroTooltip: 'Pomodoro timer synced with Windows System Tray & history',
     pomodoroStart: 'Start Pomodoro',
