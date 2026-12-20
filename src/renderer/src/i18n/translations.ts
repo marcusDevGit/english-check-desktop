@@ -470,6 +470,23 @@ export interface Translations {
     chooseAnother: string
     modeGuided: string
     modeDiagnostic: string
+    importAudio: {
+      title: string
+      formatsBadge: string
+      step1: string
+      step2: string
+      step3: string
+      hintPlaceholder: string
+      levelAria: string
+      chooseFileBtn: string
+      importingBtn: string
+      importError: string
+      realAudioTag: string
+      playerBadge: string
+      playerHint: string
+      playRealBtn: string
+      pauseRealBtn: string
+    }
     diagnostic: {
       introTitle: string
       introSubtitle: string
@@ -553,8 +570,40 @@ export interface Translations {
     dailyGoalCompleted: string
     todayPomodorosLabel: string
     tabEvolution: string
+    tabListening: string
     tabCategories: string
     tabSessions: string
+    listeningAnalytics: {
+      guideTitle: string
+      guideBody: string
+      openListeningBtn: string
+      openAudioFlashcardsBtn: string
+      diagnosticAvgLabel: string
+      diagnosticsCountSuffix: string
+      naturalSpeedLabel: string
+      speedOkShort: string
+      speedSlowShort: string
+      fsrsAudioAccuracyLabel: string
+      recognizedShort: string
+      dueCardsShort: string
+      dominantBottleneckLabel: string
+      noBottleneckYet: string
+      runFirstDiagnosticHint: string
+      emptyTitle: string
+      emptyBody: string
+      startDiagnosticCta: string
+      dimensionsTitle: string
+      avgPrefix: string
+      latestPrefix: string
+      historyTitle: string
+      colBattery: string
+      colOverall: string
+      colSpeed: string
+      colDate: string
+      speedTagNatural: string
+      speedTagSlow: string
+      speedTagBoth: string
+    }
     practicedOnlyFilter: string
     allCategoriesFilter: string
     noPracticedCategories: string
@@ -1186,6 +1235,24 @@ const PT_BR: Translations = {
     chooseAnother: 'Escolher Outra Sessão',
     modeGuided: 'Escuta Guiada',
     modeDiagnostic: 'Diagnóstico',
+    importAudio: {
+      title: 'Importar Áudio Real (Podcast, Vídeo ou Conversa)',
+      formatsBadge: 'MP3 / WAV / M4A / OGG • máx. 10 MB',
+      step1: 'Escolha um clipe curto em inglês (ideal: 15s a 90s) salvo no seu computador.',
+      step2: 'A IA transcreve o áudio humano, divide em chunks e cria perguntas de compreensão.',
+      step3: 'Ouça a gravação real sem legenda primeiro (1.0x / 0.85x / 0.75x) e pratique os blocos.',
+      hintPlaceholder: 'Contexto opcional (ex.: Trecho de podcast sobre React, Cena de entrevista)...',
+      levelAria: 'Nível CEFR do áudio importado',
+      chooseFileBtn: 'Escolher Áudio (.mp3/.wav)',
+      importingBtn: 'Analisando áudio...',
+      importError: 'Não foi possível importar e analisar o áudio selecionado.',
+      realAudioTag: 'Áudio Real',
+      playerBadge: 'Áudio Humano Original',
+      playerHint:
+        'Ouça o áudio real aqui (use -5s/+5s e velocidade abaixo). Na etapa Chunks, clique em qualquer bloco para treinar a pronúncia isolada.',
+      playRealBtn: 'Ouvir Original',
+      pauseRealBtn: 'Pausar'
+    },
     diagnostic: {
       introTitle: 'Diagnóstico de Escuta (4 Dimensões — General US)',
       introSubtitle:
@@ -1299,8 +1366,42 @@ const PT_BR: Translations = {
     dailyGoalCompleted: 'Meta atingida hoje!',
     todayPomodorosLabel: 'Pomodoros hoje',
     tabEvolution: 'Evolução Longitudinal',
+    tabListening: 'Listening',
     tabCategories: 'Categorias Fonéticas',
     tabSessions: 'Sessões Recentes',
+    listeningAnalytics: {
+      guideTitle: 'Como ler seu painel de Listening',
+      guideBody:
+        'Cruza seus Diagnósticos de Escuta (4 dimensões e velocidade 1.0x vs 0.75x) com o reconhecimento auditivo nos Audio Flashcards FSRS para mostrar onde focar nesta semana.',
+      openListeningBtn: 'Abrir Listening',
+      openAudioFlashcardsBtn: 'Audio Flashcards',
+      diagnosticAvgLabel: 'Média dos Diagnósticos',
+      diagnosticsCountSuffix: 'diagnósticos salvos',
+      naturalSpeedLabel: 'Compreensão em 1.0x',
+      speedOkShort: 'direto em 1.0x',
+      speedSlowShort: 'precisou 0.75x',
+      fsrsAudioAccuracyLabel: 'Audio Flashcards (FSRS)',
+      recognizedShort: 'acertos',
+      dueCardsShort: 'p/ revisar',
+      dominantBottleneckLabel: 'Gargalo Dominante',
+      noBottleneckYet: 'Aguardando 1º diagnóstico',
+      runFirstDiagnosticHint: 'Faça uma bateria de 3 min na aba Listening → Diagnóstico.',
+      emptyTitle: 'Nenhum diagnóstico de escuta registrado ainda',
+      emptyBody:
+        'Conclua uma bateria rápida na aba Listening → Diagnóstico para descobrir se sua trava principal está no reconhecimento, na segmentação, na compreensão ou na velocidade 1.0x.',
+      startDiagnosticCta: 'Fazer Meu 1º Diagnóstico',
+      dimensionsTitle: 'Desempenho por Dimensão (Média vs. Último)',
+      avgPrefix: 'Média',
+      latestPrefix: 'Último',
+      historyTitle: 'Histórico de Diagnósticos (1.0x vs 0.75x)',
+      colBattery: 'Bateria',
+      colOverall: 'Geral',
+      colSpeed: 'Velocidade',
+      colDate: 'Data',
+      speedTagNatural: '1.0x OK',
+      speedTagSlow: 'Gargalo 1.0x → 0.75x',
+      speedTagBoth: 'Reforçar base'
+    },
     practicedOnlyFilter: 'Somente praticadas',
     allCategoriesFilter: 'Todas',
     noPracticedCategories: 'Nenhuma categoria praticada ainda. Veja "Todas" ou pratique no Laboratório de Pronúncia.',
@@ -1937,6 +2038,24 @@ const EN: Translations = {
     chooseAnother: 'Choose Another Session',
     modeGuided: 'Guided Listening',
     modeDiagnostic: 'Diagnostic',
+    importAudio: {
+      title: 'Import Real Human Audio (Podcast, Video, or Dialogue)',
+      formatsBadge: 'MP3 / WAV / M4A / OGG • max 10 MB',
+      step1: 'Pick a short English audio clip (best: 15s–90s) stored on your computer.',
+      step2: 'AI transcribes the real recording, splits it into chunks, and builds comprehension questions.',
+      step3: 'Listen to the original human voice without captions (1.0x / 0.85x / 0.75x), then study the chunks.',
+      hintPlaceholder: 'Optional context hint (e.g., React podcast snippet, Interview clip)...',
+      levelAria: 'Imported audio CEFR level',
+      chooseFileBtn: 'Choose Audio (.mp3/.wav)',
+      importingBtn: 'Analyzing audio...',
+      importError: 'Could not import and analyze the selected audio file.',
+      realAudioTag: 'Real Audio',
+      playerBadge: 'Original Human Audio',
+      playerHint:
+        'Play the real clip here (use -5s/+5s and speed below). In the Chunks step, click any word group to isolate its sound.',
+      playRealBtn: 'Play Original',
+      pauseRealBtn: 'Pause'
+    },
     diagnostic: {
       introTitle: 'Listening Diagnostic (4 Dimensions — General US)',
       introSubtitle:
@@ -2050,8 +2169,42 @@ const EN: Translations = {
     dailyGoalCompleted: 'Daily goal achieved!',
     todayPomodorosLabel: 'Pomodoros today',
     tabEvolution: 'Longitudinal',
+    tabListening: 'Listening',
     tabCategories: 'Phonetic Categories',
     tabSessions: 'Recent Sessions',
+    listeningAnalytics: {
+      guideTitle: 'How to read your Listening Dashboard',
+      guideBody:
+        'Combines your Listening Diagnostics (4 dimensions and 1.0x vs 0.75x speed) with Phrasebook Audio Flashcards FSRS accuracy so you know exactly what to train next.',
+      openListeningBtn: 'Open Listening',
+      openAudioFlashcardsBtn: 'Audio Flashcards',
+      diagnosticAvgLabel: 'Diagnostic Average',
+      diagnosticsCountSuffix: 'saved diagnostics',
+      naturalSpeedLabel: 'Natural 1.0x Success',
+      speedOkShort: 'passed at 1.0x',
+      speedSlowShort: 'needed 0.75x',
+      fsrsAudioAccuracyLabel: 'Audio Flashcards (FSRS)',
+      recognizedShort: 'recognized',
+      dueCardsShort: 'due now',
+      dominantBottleneckLabel: 'Dominant Bottleneck',
+      noBottleneckYet: 'Waiting for 1st diagnostic',
+      runFirstDiagnosticHint: 'Complete a 3-min battery under Listening → Diagnostic.',
+      emptyTitle: 'No listening diagnostics recorded yet',
+      emptyBody:
+        'Run a quick battery under Listening → Diagnostic to pinpoint whether your bottleneck is auditory recognition, speech segmentation, comprehension, or natural 1.0x speed.',
+      startDiagnosticCta: 'Run My 1st Diagnostic',
+      dimensionsTitle: 'Dimension Breakdown (Average vs. Latest)',
+      avgPrefix: 'Avg',
+      latestPrefix: 'Latest',
+      historyTitle: 'Diagnostic History (1.0x vs 0.75x)',
+      colBattery: 'Battery',
+      colOverall: 'Overall',
+      colSpeed: 'Speed',
+      colDate: 'Date',
+      speedTagNatural: '1.0x OK',
+      speedTagSlow: 'Speed gap 1.0x → 0.75x',
+      speedTagBoth: 'Build recognition'
+    },
     practicedOnlyFilter: 'Practiced only',
     allCategoriesFilter: 'All',
     noPracticedCategories: 'No practiced categories yet. Switch to "All" or practice in Pronunciation Lab.',

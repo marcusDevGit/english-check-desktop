@@ -21,7 +21,9 @@ import {
   GuidedApplyPane,
   type GuidedListeningStepId
 } from '../components/listening/GuidedApplyPane'
+import { ImportAudioPanel } from '../components/listening/ImportAudioPanel'
 import { ListeningDiagnosticPanel } from '../components/listening/ListeningDiagnosticPanel'
+import type { ImportedRealAudio } from '../components/listening/RealAudioPlayer'
 import { GUIDED_LISTENING_SEED_SESSIONS } from '../data/guided-listening-seed'
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
 import { getTranslations } from '../i18n/translations'
@@ -70,10 +72,16 @@ export function GuidedListeningView({
     total: number
   } | null>(null)
 
-  // AI session generator
+  // AI session generator & Real Audio import
   const [topicInput, setTopicInput] = useState('')
   const [selectedLevel, setSelectedLevel] = useState<GuidedListeningLevel>('B1')
   const [isGenerating, setIsGenerating] = useState(false)
+  const [importTopicHint, setImportTopicHint] = useState('')
+  const [importLevel, setImportLevel] = useState<GuidedListeningLevel>('B1')
+  const [isImportingAudio, setIsImportingAudio] = useState(false)
+  const [importedAudioMap, setImportedAudioMap] = useState<
+    Record<string, ImportedRealAudio>
+  >({})
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const playAllSeqRef = useRef(0)
@@ -87,7 +95,38 @@ export function GuidedListeningView({
   }, [stopSpeaking])
 
   useEffect(() => {
-    return () => {
+    const handleImportRealAudio = async (): Promise<void> => {
+    if (isImportingAudio) return
+    setIsImportingAudio(true)
+    setErrorMessage(null)
+
+    try {
+      const res = await window.englishChecks.importGuidedListeningAudio({
+        level: importLevel,
+        topicHint: importTopicHint.trim() || undefined
+      })
+      if (res.ok) {
+        if (!res.data.cancelled) {
+          const { session, audioBytes, mimeType, fileName } = res.data
+          setImportedAudioMap((prev) => ({
+            ...prev,
+            [session.id]: { fileName, mimeType, bytes: audioBytes }
+          }))
+          setSessions((prev) => [session, ...prev])
+          setImportTopicHint('')
+          openSession(session)
+        }
+      } else {
+        setErrorMessage(res.error)
+      }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : t.importAudio.importError)
+    } finally {
+      setIsImportingAudio(false)
+    }
+  }
+
+  return () => {
       playAllSeqRef.current += 1
       stopSpeaking()
     }
@@ -149,7 +188,38 @@ export function GuidedListeningView({
       void runWorker()
     }
 
-    return () => {
+    const handleImportRealAudio = async (): Promise<void> => {
+    if (isImportingAudio) return
+    setIsImportingAudio(true)
+    setErrorMessage(null)
+
+    try {
+      const res = await window.englishChecks.importGuidedListeningAudio({
+        level: importLevel,
+        topicHint: importTopicHint.trim() || undefined
+      })
+      if (res.ok) {
+        if (!res.data.cancelled) {
+          const { session, audioBytes, mimeType, fileName } = res.data
+          setImportedAudioMap((prev) => ({
+            ...prev,
+            [session.id]: { fileName, mimeType, bytes: audioBytes }
+          }))
+          setSessions((prev) => [session, ...prev])
+          setImportTopicHint('')
+          openSession(session)
+        }
+      } else {
+        setErrorMessage(res.error)
+      }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : t.importAudio.importError)
+    } finally {
+      setIsImportingAudio(false)
+    }
+  }
+
+  return () => {
       cancelled = true
     }
   }, [activeSession, activeStep])
@@ -361,6 +431,37 @@ export function GuidedListeningView({
     }
   }
 
+  const handleImportRealAudio = async (): Promise<void> => {
+    if (isImportingAudio) return
+    setIsImportingAudio(true)
+    setErrorMessage(null)
+
+    try {
+      const res = await window.englishChecks.importGuidedListeningAudio({
+        level: importLevel,
+        topicHint: importTopicHint.trim() || undefined
+      })
+      if (res.ok) {
+        if (!res.data.cancelled) {
+          const { session, audioBytes, mimeType, fileName } = res.data
+          setImportedAudioMap((prev) => ({
+            ...prev,
+            [session.id]: { fileName, mimeType, bytes: audioBytes }
+          }))
+          setSessions((prev) => [session, ...prev])
+          setImportTopicHint('')
+          openSession(session)
+        }
+      } else {
+        setErrorMessage(res.error)
+      }
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : t.importAudio.importError)
+    } finally {
+      setIsImportingAudio(false)
+    }
+  }
+
   return (
     <div className="flex h-full w-full flex-col gap-3 overflow-hidden p-3">
       {/* Header bar */}
@@ -489,6 +590,17 @@ export function GuidedListeningView({
             </div>
           </section>
 
+          {/* Import Real Human Audio Panel */}
+          <ImportAudioPanel
+            language={language}
+            topicHint={importTopicHint}
+            selectedLevel={importLevel}
+            isImporting={isImportingAudio}
+            onChangeTopicHint={setImportTopicHint}
+            onChangeLevel={setImportLevel}
+            onImportAudio={() => void handleImportRealAudio()}
+          />
+
           {/* Curated Catalog */}
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
             {sessions.map((session) => (
@@ -501,9 +613,16 @@ export function GuidedListeningView({
                     <span className="text-xs font-semibold text-on-surface">
                       {isPt ? session.titlePt : session.titleEn}
                     </span>
-                    <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
-                      {session.level}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {importedAudioMap[session.id] && (
+                        <span className="rounded bg-secondary/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary">
+                          {t.importAudio.realAudioTag}
+                        </span>
+                      )}
+                      <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                        {session.level}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-[11px] leading-relaxed text-on-surface-variant">
                     {session.contextPt}
@@ -550,6 +669,8 @@ export function GuidedListeningView({
             onTogglePlayAll={handleTogglePlayAll}
             onPrevTurn={handlePrevTurn}
             onNextTurn={handleNextTurn}
+            importedAudio={importedAudioMap[activeSession.id] ?? null}
+            onBeforePlayRealAudio={stopAllPlayback}
           />
 
           <GuidedApplyPane

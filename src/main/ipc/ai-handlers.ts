@@ -1,3 +1,6 @@
+import { BrowserWindow, dialog } from 'electron'
+import { readFile, stat } from 'node:fs/promises'
+import { basename } from 'node:path'
 import {
   AnalyzePronunciationRequestSchema,
   CheckGrammarRequestSchema,
@@ -8,11 +11,16 @@ import {
   GenerateDrillsRequestSchema,
   GenerateGuidedListeningRequestSchema,
   GenerateListeningDiagnosticRequestSchema,
+  IMPORTABLE_AUDIO_EXTENSIONS,
   IPC_CHANNELS,
+  ImportGuidedListeningAudioRequestSchema,
+  MAX_AUDIO_PAYLOAD_BYTES,
   PreparePhraseRequestSchema,
   PrepareWordRequestSchema,
   RoleplayTurnRequestSchema,
-  SummarizeRoleplayRequestSchema
+  SummarizeRoleplayRequestSchema,
+  resolveImportedAudioMimeType,
+  type ImportGuidedListeningAudioResult
 } from '../../shared/ipc-contracts'
 import {
   getLearningTracksProgress,
@@ -26,6 +34,7 @@ import {
 import {
   analyzePronunciation,
   checkWriting,
+  createGuidedListeningFromAudio,
   evaluateActiveRecall,
   evaluateOpenQa,
   evaluateRoleplayTurn,
@@ -38,6 +47,7 @@ import {
   prepareWordForPractice,
   summarizeRoleplaySession
 } from '../services/ai-evaluator'
+import { getAppLanguage } from '../services/settings-store'
 import { registerValidatedHandler } from './safe-handle'
 
 export function registerAiHandlers(): void {
@@ -192,6 +202,84 @@ export function registerAiHandlers(): void {
     IPC_CHANNELS.AI_GENERATE_GUIDED_LISTENING,
     GenerateGuidedListeningRequestSchema,
     (input) => generateGuidedListeningSession(input)
+  )
+
+  registerValidatedHandler(
+    IPC_CHANNELS.AI_IMPORT_GUIDED_LISTENING_AUDIO,
+    ImportGuidedListeningAudioRequestSchema,
+    async (input): Promise<ImportGuidedListeningAudioResult> => {
+      const language = getAppLanguage()
+      const parentWindow = BrowserWindow.getFocusedWindow()
+      const dialogOptions = {
+        title:
+          language === 'pt-BR'
+            ? 'Importar clipe de áudio em inglês (máx. 10 MB)'
+            : 'Import short English audio clip (max 10 MB)',
+        properties: ['openFile' as const],
+        filters: [
+          {
+            name: language === 'pt-BR' ? 'Áudio (MP3, WAV, M4A, OGG, WebM)' : 'Audio Files',
+            extensions: [...IMPORTABLE_AUDIO_EXTENSIONS]
+          }
+        ]
+      }
+      const selection = parentWindow
+        ? await dialog.showOpenDialog(parentWindow, dialogOptions)
+        : await dialog.showOpenDialog(dialogOptions)
+
+      if (selection.canceled || selection.filePaths.length === 0) {
+        return { cancelled: true }
+      }
+
+      const filePath = selection.filePaths[0]!
+      const mimeType = resolveImportedAudioMimeType(filePath)
+      if (!mimeType) {
+        throw new Error(
+          language === 'pt-BR'
+            ? 'Formato não suportado. Use um arquivo .mp3, .wav, .m4a, .ogg ou .webm.'
+            : 'Unsupported format. Please select an .mp3, .wav, .m4a, .ogg, or .webm file.'
+        )
+      }
+
+      const fileInfo = await stat(filePath)
+      if (fileInfo.size <= 0) {
+        throw new Error(
+          language === 'pt-BR'
+            ? 'O arquivo de áudio selecionado está vazio.'
+            : 'The selected audio file is empty.'
+        )
+      }
+      if (fileInfo.size > MAX_AUDIO_PAYLOAD_BYTES) {
+        throw new Error(
+          language === 'pt-BR'
+            ? 'O arquivo excede o limite de 10 MB. Recorte um trecho curto de 15s a 90s para melhor análise.'
+            : 'File exceeds the 10 MB limit. Use a short 15s–90s clip for best comprehension analysis.'
+        )
+      }
+
+      const rawBuffer = await readFile(filePath)
+      const audioBytes = new Uint8Array(
+        rawBuffer.buffer,
+        rawBuffer.byteOffset,
+        rawBuffer.byteLength
+      )
+      const fileName = basename(filePath)
+      const session = await createGuidedListeningFromAudio({
+        audio: audioBytes,
+        mimeType,
+        fileName,
+        level: input.level,
+        topicHint: input.topicHint
+      })
+
+      return {
+        cancelled: false,
+        fileName,
+        mimeType,
+        audioBytes,
+        session
+      }
+    }
   )
 
   registerValidatedHandler(

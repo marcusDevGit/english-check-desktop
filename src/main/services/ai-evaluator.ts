@@ -34,6 +34,7 @@ import {
   type GenerateGuidedListeningRequest,
   type GenerateListeningDiagnosticRequest,
   type GeneratedTrack,
+  type GuidedListeningLevel,
   type GuidedListeningSession,
   type ListeningDiagnosticSet,
   type PhonemeError,
@@ -777,6 +778,76 @@ Requirements:
   const parsed = await generateStructuredJson({
     contents: prompt,
     temperature: 0.45,
+    responseJsonSchema: responseSchema,
+    schema: GuidedListeningSessionSchema
+  })
+
+  const clampQuestionIndex = (
+    q: GuidedListeningSession['mainIdeaQuestion']
+  ): GuidedListeningSession['mainIdeaQuestion'] => ({
+    ...q,
+    correctIndex: Math.min(Math.max(0, q.correctIndex), q.options.length - 1)
+  })
+
+  return {
+    ...parsed,
+    id: slug,
+    level: input.level,
+    mainIdeaQuestion: clampQuestionIndex(parsed.mainIdeaQuestion),
+    detailQuestions: parsed.detailQuestions.map(clampQuestionIndex)
+  }
+}
+
+export async function createGuidedListeningFromAudio(input: {
+  audio: Uint8Array
+  mimeType: string
+  fileName: string
+  level: GuidedListeningLevel
+  topicHint?: string
+}): Promise<GuidedListeningSession> {
+  const responseSchema = z.toJSONSchema(GuidedListeningSessionSchema)
+  const slug = `imported-${Date.now().toString(36)}`
+  const base64Audio = Buffer.from(input.audio).toString('base64')
+  const cleanMimeType = normalizeAudioMimeType(input.mimeType)
+  const topicContext = input.topicHint?.trim()
+    ? `Optional learner context hint: "${input.topicHint.trim()}".`
+    : ''
+
+  const prompt = `You are an English listening comprehension specialist for Brazilian Portuguese (PT-BR) learners.
+Listen carefully to the attached REAL human English audio recording ("${input.fileName}") and transform it into a structured Guided Listening study session.
+${topicContext}
+
+Requirements:
+1. "id": "${slug}".
+2. "titlePt" & "titleEn": Short, natural titles describing what the recording is about (PT-BR and EN).
+3. "level": "${input.level}".
+4. "tag": One short snake_case tag ("work_tech", "meetings", "travel", "general", or "vocabulary").
+5. "contextPt": 1-2 short sentences in pt-BR setting the scene WITHOUT spoiling the specific details tested in the questions.
+6. "keyExpressions": 3 useful expressions/chunks that ACTUALLY appear in the attached audio, with concise pt-BR meanings.
+7. "turns": Transcribe the spoken English faithfully into 3 to 8 sequential segments (turns). Use "Speaker 1" (voiceVariant "default") and "Speaker 2" (voiceVariant "alt") if there are multiple speakers, or split a monologue into 3 to 6 coherent sequential parts labeled "Speaker 1" (voiceVariant "default"). For EVERY segment:
+   - "text": Faithful verbatim English transcript of that segment (under 350 characters).
+   - "translationPt": Natural Brazilian Portuguese translation.
+   - "connectedSpeechNotePt": 1 short pt-BR tip highlighting actual reductions, linking, stress, or fast transitions heard in this recording.
+   - "chunks": Split the ENTIRE segment sequentially into 2 to 6 meaningful spoken chunks, each with "meaningPt" and optional short "reductionNote" in pt-BR.
+8. "mainIdeaQuestion": 1 multiple-choice question testing overall comprehension of the audio (4 English options, valid 0-3 correctIndex, explanationPt in pt-BR).
+9. "detailQuestions": Exactly 2 multiple-choice questions testing concrete details spoken in the audio (3-4 English options each, valid correctIndex, explanationPt in pt-BR).`
+
+  const parsed = await generateStructuredJson({
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          { text: prompt },
+          {
+            inlineData: {
+              data: base64Audio,
+              mimeType: cleanMimeType
+            }
+          }
+        ]
+      }
+    ],
+    temperature: 0.25,
     responseJsonSchema: responseSchema,
     schema: GuidedListeningSessionSchema
   })

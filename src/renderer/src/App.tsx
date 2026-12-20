@@ -269,7 +269,11 @@ export default function App() {
           )}
 
           {activeView === 'progress-stats' && (
-            <ProgressStatsView language={language} />
+            <ProgressStatsView
+              language={language}
+              onOpenListening={() => setActiveView('guided-listening')}
+              onOpenPhrasebook={() => setActiveView('phrasebook')}
+            />
           )}
         </main>
       </div>
