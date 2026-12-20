@@ -29,6 +29,12 @@ const englishChecksApi: EnglishChecksApi = {
   generateGuidedListening: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_GUIDED_LISTENING, payload),
 
+  importGuidedListeningAudio: (payload) =>
+    ipcRenderer.invoke(
+      IPC_CHANNELS.AI_IMPORT_GUIDED_LISTENING_AUDIO,
+      payload ?? { level: 'B1' }
+    ),
+
   generateListeningDiagnostic: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.AI_GENERATE_LISTENING_DIAGNOSTIC, payload),
 

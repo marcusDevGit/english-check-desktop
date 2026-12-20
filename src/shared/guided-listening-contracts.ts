@@ -64,6 +64,24 @@ export type GenerateGuidedListeningRequest = z.infer<
   typeof GenerateGuidedListeningRequestSchema
 >
 
+export const ImportGuidedListeningAudioRequestSchema = z.object({
+  level: GuidedListeningLevelSchema.default('B1'),
+  topicHint: z.string().trim().max(120).optional()
+})
+export type ImportGuidedListeningAudioRequest = z.infer<
+  typeof ImportGuidedListeningAudioRequestSchema
+>
+
+export type ImportGuidedListeningAudioResult =
+  | { cancelled: true }
+  | {
+      cancelled: false
+      fileName: string
+      mimeType: string
+      audioBytes: Uint8Array
+      session: GuidedListeningSession
+    }
+
 /**
  * Computes a deterministic 0-100 comprehension score across Main Idea + Detail questions.
  */
