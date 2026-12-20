@@ -1,6 +1,6 @@
 {
   "name": "english-checks-desktop",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "description": "AI-powered English pronunciation and writing desktop studio",
   "author": "Marcus",
@@ -22,6 +22,9 @@
     "generate:seed-audio": "tsx scripts/generate-seed-audio.ts",
     "audit:deps": "npm audit",
     "postinstall": "install-electron"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
   },
   "dependencies": {
     "@google/genai": "3.3.0",
