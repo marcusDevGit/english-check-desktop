@@ -365,9 +365,34 @@ export const SavedPhraseSchema = z.object({
   meaningPt: z.string().nullable(),
   tag: z.string(),
   source: PhrasebookSourceSchema,
-  createdAt: z.string()
+  createdAt: z.string(),
+  audioAttemptsCount: z.number().int().nonnegative().default(0),
+  audioCorrectCount: z.number().int().nonnegative().default(0),
+  nextReviewAt: z.string().nullable().default(null),
+  fsrsState: FsrsStateSchema.default('new'),
+  fsrsStability: z.number().nonnegative().default(0),
+  fsrsDifficulty: z.number().nonnegative().default(0),
+  fsrsReps: z.number().int().nonnegative().default(0),
+  fsrsLapses: z.number().int().nonnegative().default(0),
+  lastReviewedAt: z.string().nullable().default(null)
 })
 export type SavedPhrase = z.infer<typeof SavedPhraseSchema>
+
+export const AudioFlashcardRatingSchema = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4)
+])
+export type AudioFlashcardRating = z.infer<typeof AudioFlashcardRatingSchema>
+
+export const ReviewPhrasebookAudioRequestSchema = z.object({
+  id: z.number().int().positive(),
+  rating: AudioFlashcardRatingSchema
+})
+export type ReviewPhrasebookAudioRequest = z.infer<
+  typeof ReviewPhrasebookAudioRequestSchema
+>
 
 export const SavePhrasebookItemRequestSchema = z.object({
   phrase: z.string().trim().min(1, 'Phrase is required').max(300),
@@ -689,6 +714,9 @@ export interface EnglishChecksApi {
   exportPhrasebookAnki: (
     payload?: ExportPhrasebookAnkiRequest
   ) => Promise<IpcResult<ExportPhrasebookAnkiResult>>
+  reviewPhrasebookAudio: (
+    payload: ReviewPhrasebookAudioRequest
+  ) => Promise<IpcResult<SavedPhrase>>
   getListeningDiagnostics: () => Promise<IpcResult<ListeningDiagnosticRecord[]>>
   saveListeningDiagnostic: (
     payload: SaveListeningDiagnosticRequest

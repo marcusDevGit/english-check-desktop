@@ -150,11 +150,25 @@ export const savedPhrases = sqliteTable(
       .default('manual'),
     createdAt: text('created_at')
       .notNull()
-      .$defaultFn(() => new Date().toISOString())
+      .$defaultFn(() => new Date().toISOString()),
+    audioAttemptsCount: integer('audio_attempts_count').notNull().default(0),
+    audioCorrectCount: integer('audio_correct_count').notNull().default(0),
+    nextReviewAt: text('next_review_at'),
+    fsrsState: text('fsrs_state', {
+      enum: ['new', 'learning', 'review', 'relearning']
+    })
+      .notNull()
+      .default('new'),
+    fsrsStability: real('fsrs_stability').notNull().default(0),
+    fsrsDifficulty: real('fsrs_difficulty').notNull().default(0),
+    fsrsReps: integer('fsrs_reps').notNull().default(0),
+    fsrsLapses: integer('fsrs_lapses').notNull().default(0),
+    lastReviewedAt: text('last_reviewed_at')
   },
   (table) => [
     uniqueIndex('saved_phrases_normalized_idx').on(table.normalizedPhrase),
-    index('saved_phrases_tag_idx').on(table.tag)
+    index('saved_phrases_tag_idx').on(table.tag),
+    index('saved_phrases_next_review_idx').on(table.nextReviewAt)
   ]
 )
 

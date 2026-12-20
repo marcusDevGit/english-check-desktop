@@ -264,6 +264,7 @@ export default function App() {
             <PhrasebookView
               language={language}
               onPracticePhrase={handlePracticeWordFromDeck}
+              onSessionRecorded={refreshStreak}
             />
           )}
 

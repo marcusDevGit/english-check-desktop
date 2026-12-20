@@ -121,12 +121,11 @@ function addDaysIso(baseDate: Date, days: number): string {
   return new Date(baseDate.getTime() + days * MS_PER_DAY).toISOString()
 }
 
-export function scheduleFsrsReview(
+export function scheduleFsrsByRating(
   card: FsrsCardSnapshot,
-  score: number,
+  rating: FsrsRating,
   now: Date = new Date()
 ): FsrsScheduleResult {
-  const rating = scoreToFsrsRating(score)
   const nowIso = now.toISOString()
   const isFirstReview = card.state === 'new' || card.reps <= 0
 
@@ -180,9 +179,14 @@ export function scheduleFsrsReview(
   const elapsedDays = Number.isFinite(lastMs)
     ? Math.max(0, (now.getTime() - lastMs) / MS_PER_DAY)
     : 1
-  const currentStability = Math.max(0.1, card.stability > 0 ? card.stability : initStability(rating))
+  const currentStability = Math.max(
+    0.1,
+    card.stability > 0 ? card.stability : initStability(rating)
+  )
   const currentDifficulty =
-    card.difficulty >= 1 && card.difficulty <= 10 ? card.difficulty : initDifficulty(rating)
+    card.difficulty >= 1 && card.difficulty <= 10
+      ? card.difficulty
+      : initDifficulty(rating)
   const retrievability = computeRetrievability(elapsedDays, currentStability)
   const updatedDifficulty = round4(nextDifficulty(currentDifficulty, rating))
   const updatedReps = card.reps + 1
@@ -194,7 +198,10 @@ export function scheduleFsrsReview(
     const updatedLapses = card.state === 'review' ? card.lapses + 1 : card.lapses
     return {
       rating,
-      state: card.state === 'review' || card.state === 'relearning' ? 'relearning' : 'learning',
+      state:
+        card.state === 'review' || card.state === 'relearning'
+          ? 'relearning'
+          : 'learning',
       stability: updatedStability,
       difficulty: updatedDifficulty,
       reps: updatedReps,
@@ -221,4 +228,12 @@ export function scheduleFsrsReview(
     lastReviewedAt: nowIso,
     nextReviewAt: addDaysIso(now, intervalDays)
   }
+}
+
+export function scheduleFsrsReview(
+  card: FsrsCardSnapshot,
+  score: number,
+  now: Date = new Date()
+): FsrsScheduleResult {
+  return scheduleFsrsByRating(card, scoreToFsrsRating(score), now)
 }

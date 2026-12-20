@@ -87,6 +87,9 @@ const englishChecksApi: EnglishChecksApi = {
   exportPhrasebookAnki: (payload) =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_EXPORT_PHRASEBOOK_ANKI, payload ?? {}),
 
+  reviewPhrasebookAudio: (payload) =>
+    ipcRenderer.invoke(IPC_CHANNELS.DB_REVIEW_PHRASEBOOK_AUDIO, payload),
+
   getListeningDiagnostics: () =>
     ipcRenderer.invoke(IPC_CHANNELS.DB_GET_LISTENING_DIAGNOSTICS),
 
