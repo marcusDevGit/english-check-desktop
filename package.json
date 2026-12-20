@@ -23,6 +23,9 @@
     "audit:deps": "npm audit",
     "postinstall": "install-electron"
   },
+  "overrides": {
+    "semver": "^7.8.6"
+  },
   "dependencies": {
     "@google/genai": "3.3.0",
     "better-sqlite3": "13.2.0",
