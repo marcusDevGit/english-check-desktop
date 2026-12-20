@@ -378,6 +378,16 @@ export interface Translations {
   roleplay: {
     title: string
     autoSpeakUs: string
+    activeListeningToggle: string
+    activeListeningBadge: string
+    activeListeningCardTitle: string
+    activeListeningCardDesc: string
+    activeListeningHiddenHint: string
+    revealCaption: string
+    hideCaption: string
+    checkpointTitle: string
+    checkpointCorrect: string
+    checkpointWrong: string
     backToScenarios: string
     startScenario: string
     customTitle: string
@@ -390,6 +400,19 @@ export interface Translations {
     turnError: string
     summaryError: string
     reportTitle: string
+    pedagogicalEstimateNote: string
+    skillsSectionTitle: string
+    priorityFocusBadge: string
+    activeListeningSummaryTitle: string
+    audioIndependenceLabel: string
+    checkpointsAccuracyLabel: string
+    skillLabels: {
+      listening: string
+      speaking: string
+      grammar: string
+      vocabulary: string
+      fluency: string
+    }
     repeatScenario: string
     newScenario: string
     naturalExpressionsTitle: string
@@ -1066,6 +1089,18 @@ const PT_BR: Translations = {
   roleplay: {
     title: 'Simulador de Conversação (General US)',
     autoSpeakUs: 'Auto-falar US',
+    activeListeningToggle: 'Escuta Ativa',
+    activeListeningBadge: 'Escuta Ativa (sem legenda)',
+    activeListeningCardTitle: 'Modo Escuta Ativa (recomendado para Listening)',
+    activeListeningCardDesc:
+      'Oculta a fala do interlocutor até você responder ou clicar em "Revelar legenda", com checkpoint rápido de compreensão antes da sua resposta.',
+    activeListeningHiddenHint:
+      'Ouça a fala em General US primeiro. Tente entender o sentido antes de abrir a legenda.',
+    revealCaption: 'Revelar legenda',
+    hideCaption: 'Ocultar legenda',
+    checkpointTitle: 'Checkpoint rápido de compreensão',
+    checkpointCorrect: 'Boa! Você captou a mensagem principal.',
+    checkpointWrong: 'Quase — ouça novamente em 0.85x ou revele a legenda para conferir.',
     backToScenarios: 'Cenários',
     startScenario: 'Iniciar Simulação',
     customTitle: 'Criar Cenário Personalizado',
@@ -1078,6 +1113,20 @@ const PT_BR: Translations = {
     turnError: 'Erro ao processar turno da conversa.',
     summaryError: 'Erro ao gerar relatório final.',
     reportTitle: 'Relatório Final da Simulação',
+    pedagogicalEstimateNote:
+      'Estimativa pedagógica independente por habilidade — compreensão auditiva avaliada separadamente de fala e gramática.',
+    skillsSectionTitle: 'Indicadores Independentes (5 Pilares)',
+    priorityFocusBadge: 'Foco prioritário',
+    activeListeningSummaryTitle: 'Métricas da Escuta Ativa',
+    audioIndependenceLabel: 'Sem legenda antes de responder',
+    checkpointsAccuracyLabel: 'Checkpoints de compreensão',
+    skillLabels: {
+      listening: 'Listening (Escuta)',
+      speaking: 'Speaking (Fala)',
+      grammar: 'Grammar (Gramática)',
+      vocabulary: 'Vocabulary (Vocabulário)',
+      fluency: 'Fluency (Fluência)'
+    },
     repeatScenario: 'Repetir Cenário',
     newScenario: 'Outros Cenários',
     naturalExpressionsTitle: 'Expressões Naturais Recomendadas',
@@ -1791,6 +1840,18 @@ const EN: Translations = {
   roleplay: {
     title: 'Conversation & Interview Simulator (General US)',
     autoSpeakUs: 'Auto-speak US',
+    activeListeningToggle: 'Active Listening',
+    activeListeningBadge: 'Active Listening (captions hidden)',
+    activeListeningCardTitle: 'Active Listening Mode (recommended for Listening)',
+    activeListeningCardDesc:
+      'Hides the interlocutor’s text until you reply or click "Reveal caption", with a quick comprehension checkpoint before you respond.',
+    activeListeningHiddenHint:
+      'Listen to the General US audio first. Grasp the message before revealing captions.',
+    revealCaption: 'Reveal caption',
+    hideCaption: 'Hide caption',
+    checkpointTitle: 'Quick comprehension checkpoint',
+    checkpointCorrect: 'Nice! You caught the core message.',
+    checkpointWrong: 'Almost — replay at 0.85x or reveal the caption to verify.',
     backToScenarios: 'Scenarios',
     startScenario: 'Start Simulation',
     customTitle: 'Build Custom Scenario',
@@ -1803,6 +1864,20 @@ const EN: Translations = {
     turnError: 'Failed to process conversation turn.',
     summaryError: 'Failed to generate final report.',
     reportTitle: 'Final Simulation Report',
+    pedagogicalEstimateNote:
+      'Independent pedagogical estimates per skill — listening comprehension is scored separately from speaking and grammar.',
+    skillsSectionTitle: 'Independent Skill Indicators (5 Pillars)',
+    priorityFocusBadge: 'Priority focus',
+    activeListeningSummaryTitle: 'Active Listening Telemetry',
+    audioIndependenceLabel: 'Answered without captions',
+    checkpointsAccuracyLabel: 'Comprehension checkpoints',
+    skillLabels: {
+      listening: 'Listening',
+      speaking: 'Speaking',
+      grammar: 'Grammar',
+      vocabulary: 'Vocabulary',
+      fluency: 'Fluency'
+    },
     repeatScenario: 'Repeat Scenario',
     newScenario: 'Other Scenarios',
     naturalExpressionsTitle: 'Recommended Natural Expressions',

@@ -15,7 +15,9 @@ import {
   PrepareWordResponseSchema,
   RoleplayTurnResponseSchema,
   SummarizeRoleplayResponseSchema,
+  computeListeningIndependencePct,
   normalizeAndValidateDiagnosticSet,
+  normalizeListeningCheck,
   type AnalyzePronunciationRequest,
   type AnalyzePronunciationResponse,
   type AppLanguage,
@@ -421,14 +423,30 @@ export async function evaluateRoleplayTurn(
   input: RoleplayTurnRequest
 ): Promise<RoleplayTurnResponse> {
   const language = getAppLanguage()
-  const feedbackLang =
-    language === 'pt-BR'
-      ? 'Write "turnFeedback" as 1-2 short coaching sentences in Brazilian Portuguese (pt-BR). Keep "userTranscript" and "assistantReply" in natural conversational English.'
-      : 'Write all fields in clear English.'
+  const isPt = language === 'pt-BR'
+  const feedbackLang = isPt
+    ? 'Write "turnFeedback" as 1-2 short coaching sentences in Brazilian Portuguese (pt-BR). Keep "userTranscript" and "assistantReply" in natural conversational English.'
+    : 'Write all fields in clear English.'
 
   const historyText = input.history
     .map((msg) => `${msg.role === 'assistant' ? 'Persona' : 'Learner'}: ${msg.content}`)
     .join('\n')
+
+  const listeningCheckInstruction = input.activeListeningMode
+    ? `5. Active Listening Mode is ON. Also return "listeningCheck" — a quick 1-question listening comprehension check about YOUR NEW "assistantReply" (what you just asked, requested, or informed) so the learner can verify comprehension before reading captions:
+   - "questionPt": 1 short question in ${isPt ? 'Brazilian Portuguese (pt-BR)' : 'clear English'} about "assistantReply".
+   - "options": array of EXACTLY 3 short distinct answer options in ${isPt ? 'Brazilian Portuguese (pt-BR)' : 'clear English'} (1 accurate, 2 plausible distractors).
+   - "correctIndex": integer 0, 1, or 2 pointing to the accurate option.`
+    : ''
+
+  const listeningCheckShape = input.activeListeningMode
+    ? `,
+  "listeningCheck": {
+    "questionPt": string,
+    "options": [string, string, string],
+    "correctIndex": 0 | 1 | 2
+  }`
+    : ''
 
   const prompt = `You are roleplaying in English as: ${input.persona}
 Scenario: ${input.scenario}
@@ -446,6 +464,7 @@ Instructions:
 2. Reply naturally in character as the persona in "assistantReply" (2-3 conversational sentences advancing the scenario or wrapping up cleanly if all objectives are achieved).
 3. In "achievedObjectives", list the EXACT strings from the Objectives list above that the learner has satisfied across the conversation so far (including this turn).
 4. Give a concise coaching tip on naturalness/pronunciation/grammar in "turnFeedback" and a realistic "suggestedScore" (0-100) reflecting clarity and objective progress.
+${listeningCheckInstruction}
 
 Return ONLY valid JSON:
 {
@@ -453,7 +472,7 @@ Return ONLY valid JSON:
   "assistantReply": string,
   "achievedObjectives": string[],
   "turnFeedback": string,
-  "suggestedScore": number
+  "suggestedScore": number${listeningCheckShape}
 }`
 
   const parts: Array<
@@ -469,11 +488,18 @@ Return ONLY valid JSON:
     })
   }
 
-  return generateStructuredJson({
+  const parsed = await generateStructuredJson({
     contents: [{ role: 'user', parts }],
     temperature: 0.45,
     schema: RoleplayTurnResponseSchema
   })
+
+  return {
+    ...parsed,
+    listeningCheck: input.activeListeningMode
+      ? normalizeListeningCheck(parsed.listeningCheck)
+      : undefined
+  }
 }
 
 const CustomTrackAiPayloadSchema = z.object({
@@ -674,28 +700,45 @@ Requirements (respond in Brazilian Portuguese, pt-BR):
 export async function summarizeRoleplaySession(
   input: SummarizeRoleplayRequest
 ): Promise<SummarizeRoleplayResponse> {
+  const language = getAppLanguage()
+  const feedbackLangLabel =
+    language === 'pt-BR' ? 'Brazilian Portuguese (pt-BR)' : 'clear English'
   const responseSchema = z.toJSONSchema(SummarizeRoleplayResponseSchema)
   const transcriptText = input.history
     .map((m) => `${m.role === 'assistant' ? 'Interlocutor' : 'Learner'}: ${m.content}`)
     .join('\n')
 
+  const listeningMetricsContext = input.activeListeningMetrics?.enabled
+    ? `Active Listening Mode telemetry (audio-first, captions hidden by default):
+- Assistant turns: ${input.activeListeningMetrics.totalAssistantTurns}
+- Turns where learner revealed captions before replying: ${input.activeListeningMetrics.revealedBeforeReplyingCount} (${computeListeningIndependencePct(input.activeListeningMetrics)}% audio-only independence)
+- Quick comprehension checkpoints answered correctly: ${input.activeListeningMetrics.checkpointsCorrect}/${input.activeListeningMetrics.checkpointsTotal}`
+    : 'Active Listening Mode: OFF (captions were visible during the conversation; evaluate Listening strictly from how accurately the learner understood and addressed each interlocutor turn).'
+
   const prompt = `You are a General American (US) English conversation & interview coach for Brazilian Portuguese (PT-BR) speakers.
-Evaluate this completed free-form roleplay conversation and produce a concise coaching report.
+Evaluate this completed free-form roleplay conversation and produce a concise coaching report with 5 INDEPENDENT skill indicators.
 
 Interlocutor persona: ${input.persona}
 Scenario: ${input.scenario}
 Objectives: ${input.objectives.join(' | ')}
 Achieved objectives: ${input.achievedObjectives.join(' | ') || 'none'}
+${listeningMetricsContext}
 
 Conversation transcript:
 ${transcriptText}
 
-Requirements:
-1. "overallScore": Fair 0-100 score based on clarity, naturalness, grammar, and objective completion.
-2. "summaryPt": 2-3 encouraging, concrete sentences in Brazilian Portuguese (pt-BR) summarizing strengths and next focus area.
-3. "naturalExpressions": 2-4 useful General US expressions/phrases directly relevant to this scenario (either strong phrases the learner used or idiomatic upgrades they can save to their Phrasebook), each with "phrase" (English) and "notePt" (short PT-BR meaning/usage).
-4. "grammarHighlights": Up to 3 specific learner utterances that can be phrased more naturally ("original", "improved", "tipPt" in PT-BR). Return an empty array if the learner's English was already clean.
-5. "flaggedPhonemes": Up to 3 challenging English words from the learner's turns that Brazilian speakers commonly mispronounce in this context (with "word", "expectedSound" General US IPA, and "userIssue" short PT-BR coaching note). Return empty array if none stand out.`
+Requirements (write all explanatory notes in ${feedbackLangLabel}):
+1. "overallScore": Fair 0-100 pedagogical estimate reflecting the full session.
+2. "summaryPt": 2-3 encouraging, concrete sentences summarizing strengths and next focus area.
+3. "skills": Evaluate EACH of the 5 dimensions INDEPENDENTLY with its own "score" (0-100) and concise 1-2 sentence "notePt" (do NOT assign identical scores lazily — a learner can understand well yet struggle with grammar or vocabulary):
+   - "listening": Comprehension of what the interlocutor asked, requested, or implied (calibrated by Active Listening Mode checkpoints and caption independence when enabled).
+   - "speaking": Clarity, directness, and task/objective fulfillment in the learner's responses.
+   - "grammar": Sentence structure, verb tenses, prepositions, and Brazilian Portuguese L1 interference.
+   - "vocabulary": Precision, appropriateness, and idiomatic variety for this scenario.
+   - "fluency": Conversational continuity, natural transitions, and flow across turns.
+4. "naturalExpressions": 2-4 useful General US expressions/phrases directly relevant to this scenario (either strong phrases the learner used or idiomatic upgrades they can save to their Phrasebook), each with "phrase" (English) and "notePt" (short meaning/usage).
+5. "grammarHighlights": Up to 3 specific learner utterances that can be phrased more naturally ("original", "improved", "tipPt"). Return an empty array if the learner's English was already clean.
+6. "flaggedPhonemes": Up to 3 challenging English words from the learner's turns that Brazilian speakers commonly mispronounce in this context (with "word", "expectedSound" General US IPA, and "userIssue" short coaching note). Return empty array if none stand out.`
 
   return generateStructuredJson({
     contents: prompt,
