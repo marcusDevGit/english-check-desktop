@@ -1,6 +1,6 @@
 {
   "name": "english-checks-desktop",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "private": true,
   "description": "AI-powered English pronunciation and writing desktop studio",
   "author": "Marcus",
@@ -24,7 +24,10 @@
     "postinstall": "install-electron"
   },
   "overrides": {
-    "semver": "^7.8.6"
+    "semver": "^7.8.6",
+    "tar": "^8.0.2",
+    "plist": "^5.0.1 || ^6.0.0",
+    "minimatch@>=7.0.0 <=11.0.7": "^11.0.8"
   },
   "dependencies": {
     "@google/genai": "3.3.0",
@@ -44,11 +47,11 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
-    "drizzle-kit": "0.31.11",
     "electron": "45.3.2",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "7.0.2",
     "vite": "8.3.8"
   }
